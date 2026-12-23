@@ -1,0 +1,1 @@
+{"name":"Four heroes","short_name":"Four heroes","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"any","background_color":"#170c22","theme_color":"#170c22","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}

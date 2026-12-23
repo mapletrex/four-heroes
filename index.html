@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Four heroes</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Four heroes: a fan-made browser version for people who own the game. Bring your own game file.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Four heroes"><meta name="theme-color" content="#170c22">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#2b1838;--deep:#170c22;--dusk:#8c3b5e;--ember:#f0785a;--lamp:#ffd166;--ink:#fff4e6;--soft:#d9bfd0;--panel:#24132f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:600 16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,.brick{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold",sans-serif;font-weight:400;letter-spacing:.01em}
+#home{min-height:100%;display:grid;grid-template-rows:minmax(200px,40vh) auto;position:relative}
+#home svg.city{position:absolute;inset:0 0 auto 0;width:100%;height:58vh;min-height:330px;display:block}
+.in{position:relative;padding:0 max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));width:100%;max-width:640px;margin:0 auto;grid-row:2}
+h1{font-size:clamp(46px,13vw,76px);line-height:.95;margin:0 0 6px;text-shadow:0 4px 0 #0008}
+.lead{margin:0 0 22px;color:var(--soft);max-width:34em}
+.brick{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:66px;margin-top:20px;border:0;border-radius:8px;background:var(--lamp);color:#3a1a10;font-size:25px;cursor:pointer;box-shadow:inset 0 -7px 0 #d99b2c,inset 0 3px 0 #ffe7a6;padding:4px 18px 10px;text-align:center}
+.brick::before{content:"";position:absolute;left:14px;right:14px;top:-11px;height:12px;background:repeating-linear-gradient(90deg,transparent 0 10px,#d99b2c 10px 11px,#ffdf8a 11px 14px,var(--lamp) 14px 42px,#d99b2c 42px 44px,transparent 44px 54px);border-radius:4px 4px 0 0}
+.brick:active{transform:translateY(3px);box-shadow:inset 0 -4px 0 #d99b2c,inset 0 3px 0 #ffe7a6}
+.brick[disabled]{filter:saturate(.35) brightness(.8)}
+.brick.two{background:var(--dusk);color:var(--ink);font-size:20px;min-height:54px;box-shadow:inset 0 -6px 0 #642543,inset 0 3px 0 #b65b80}
+.brick.two::before{background:repeating-linear-gradient(90deg,transparent 0 10px,#642543 10px 11px,#c26a8f 11px 14px,var(--dusk) 14px 42px,#642543 42px 44px,transparent 44px 54px)}
+.line{margin:14px 0 0;color:var(--soft);font-size:15px}
+.bar{height:16px;border-radius:5px;background:#0006;overflow:hidden;margin-top:16px}.bar i{display:block;height:100%;width:0;background:var(--lamp)}
+.err{background:#5b1326;border-radius:8px;padding:12px 14px;margin:16px 0 0}
+details{margin-top:22px;border-top:2px solid #ffffff1f;padding-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800}details p{margin:0 0 10px;color:var(--soft)}
+a{color:var(--lamp)}[hidden]{display:none!important}
+/* the game */
+#play{position:fixed;inset:0;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#screen,#film{position:absolute;background:#000;display:block}
+.pad{position:absolute;touch-action:none}
+.b{position:absolute;display:grid;place-items:center;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;color:#fff}
+.b.on{background:#ffd166cc;border-color:#ffd166;color:#3a1a10}.b svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.b.pill{border-radius:12px;font-size:13px;font-weight:800}
+#stick{position:absolute;border-radius:50%;border:2px solid #ffffff44;background:#ffffff10}#nub{position:absolute;border-radius:50%;background:#ffffff66;border:2px solid #fff9}
+#ctl{transition:opacity .2s}#ctl.off{opacity:0}#ctl.calm{opacity:.3}#ctl .b,#stick,#nub{animation:in .18s ease-out}@keyframes in{from{opacity:0}}
+#gear{opacity:.6;transition:opacity .3s}.idle{cursor:none}.idle #gear{opacity:0}#gear:focus-visible{opacity:1}
+#note{position:absolute;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 52px);transform:translateX(-50%);background:#000b;border-radius:10px;padding:7px 14px;font-size:15px;pointer-events:none;max-width:86vw;text-align:center}
+.sheet{position:fixed;inset:0;background:#0d0615d9;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}
+.sheet>div{width:100%;max-width:440px;background:var(--panel);border-radius:16px;padding:20px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet h2{font-size:29px;line-height:1.05;margin:0 0 6px}.sheet p{margin:0 0 12px;color:var(--soft)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #ffffff1c}
+.seg{display:flex;background:#0006;border-radius:10px;padding:3px}.seg button{border:0;background:none;min-height:42px;padding:0 12px;border-radius:8px;font-weight:800;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--lamp);color:#3a1a10}
+.slot{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:#ffffff12;padding:12px 14px;margin-top:8px;min-height:62px;cursor:pointer}.slot b{display:block}.slot span{color:var(--soft);font-size:14px;white-space:pre-line}
+.plain{border:2px solid #ffffff40;background:none;border-radius:10px;min-height:48px;padding:0 16px;font-weight:800;width:100%;margin-top:10px;cursor:pointer}
+input[type=text]{width:100%;min-height:54px;border-radius:10px;border:2px solid #ffffff40;background:#0006;padding:0 14px;font-size:24px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+input[type=range]{width:150px;accent-color:#ffd166}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+@media(max-height:520px){#home{grid-template-rows:92px auto}#home svg.city{height:100vh;opacity:.55}h1{font-size:46px}.lead{margin-bottom:8px}}
+@media(min-width:760px){.in{padding-bottom:48px}#home{grid-template-rows:minmax(240px,44vh) auto}}
+</style></head>
+<body>
+<main id="home">
+<svg class="city" viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1838"/><stop offset=".55" stop-color="#8c3b5e"/><stop offset="1" stop-color="#f0785a"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170c22" stop-opacity="0"/><stop offset="1" stop-color="#170c22"/></linearGradient></defs>
+<rect width="800" height="460" fill="url(#s)"/><circle cx="560" cy="150" r="66" fill="#ffd9a0"/><circle cx="584" cy="138" r="13" fill="#f3bf85"/><circle cx="544" cy="172" r="9" fill="#f3bf85"/>
+<path fill="#a8506b" d="M0 330V250h40v-30l14-40 14 40v30h52v-60h60v60h30v-90l20-50 20 50v90h70v-40h50v40h60v-80h50v80h40v-110l24-60 24 60v110h60v-50h70v50h80v-30h62v110z" opacity=".55"/>
+<g id="mid" fill="#5b2a4d"></g><g id="near" fill="#2a1436"></g><g id="lit" fill="#ffd166"></g><rect y="330" width="800" height="130" fill="url(#f)"/></svg>
+<section class="in">
+<h1>Four heroes</h1>
+<p class="lead">LEGO Batman, rebuilt to run right in your browser, with a team of four and instant swapping. It needs your own copy of the PSP game.</p>
+<p class="line" id="tip" hidden></p>
+<div id="ready">
+<button class="brick" id="go">Pick your game file</button>
+<input type="file" id="file" hidden>
+<p class="line" id="hint">Choose the .iso or .cso you already play. It stays on this device.</p>
+</div>
+<div id="work" hidden><p class="line" id="step">Opening your game</p><div class="bar"><i id="prog"></i></div></div>
+<p class="err" id="err" hidden></p>
+<details><summary>How to play</summary>
+<p>Turn your phone sideways. Left thumb moves, right thumb has the four buttons. <b>△</b> swaps to the hero next to you, and <b>SELECT</b> opens the team menu, where you choose who heroes 3 and 4 are.</p>
+<p>A controller works too: connect it and press any button. On a keyboard: arrows or WASD to move, <b>J K L I</b> for □ ✕ ○ △, <b>Q E</b> for L and R, <b>Enter</b> for START, <b>Tab</b> for SELECT.</p>
+<p>The gear at the top holds sound, sharpness, saves and playing with friends.</p></details>
+<details><summary>What this is</summary><p>A fan-made version for people who own the game. No pictures, music or levels from the game are on this page: without your own copy it cannot start. Not made or approved by the companies behind the game. The music decoder is at3_standalone (LGPL, from FFmpeg and PPSSPP).</p></details>
+</section></main>
+<div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div></div>
+<div id="sheets"></div>
+<script src="peerjs.min.js"></script><script>
+const VERSION='0801e880',SITE={"web":1,"game":"game.json?v=0801e880","music":"music.wasm?v=100b8078"};
+/* Loads the player's own game program next to the browser version and connects the two. Used by the page and by the tests. */
+const BASE=0x08804000,DATA0=0x318680,DATA1=0x361108;
+function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer */
+  const BASE=0x08804000-shift;
+  const d=new DataView(elf.buffer,elf.byteOffset,elf.length),u8=new Uint8Array(mem);
+  if(d.getUint32(0)!==0x7F454C46)throw Error('This program file is locked');
+  const phoff=d.getUint32(28,true),shoff=d.getUint32(32,true),phn=d.getUint16(44,true),shn=d.getUint16(48,true),seg=[];
+  for(let i=0;i<phn;i++){const p=phoff+i*32;if(d.getUint32(p,true)===1){const off=d.getUint32(p+4,true),va=d.getUint32(p+8,true),fs=d.getUint32(p+16,true);if(va===0x08804000){seg.push(BASE);continue;}seg.push(BASE+va);u8.set(elf.subarray(off,off+fs),BASE+va);}}
+  if(seg.length===1&&d.getUint32(phoff+8,true)===0x08804000){ /* our own phone version: only its data part is needed */
+    const off=d.getUint32(phoff+4,true);u8.set(elf.subarray(off+DATA0,off+DATA1),BASE+DATA0);return 0;}
+  const m=new DataView(mem);let n=0;
+  for(let i=0;i<shn;i++){const s=shoff+i*40;if(d.getUint32(s+4,true)!==0x700000A0)continue;const off=d.getUint32(s+16,true),sz=d.getUint32(s+20,true);
+    for(let r=off;r<off+sz;r+=8){const o=d.getUint32(r,true),inf=d.getUint32(r+4,true);if((inf&255)===2){const a=o+seg[inf>>8&255];m.setUint32(a,m.getUint32(a,true)+seg[inf>>16&255]+shift,true);n++;}}}
+  return n;
+}
+
+/* the music decoder: a separate module (at3.wasm, LGPL) */
+function makeAt3(mod){
+  const m={pow:Math.pow,sin:Math.sin,cos:Math.cos,_Z6av_logiPKcz:()=>{}};const e={};for(const i of WebAssembly.Module.imports(mod))e[i.name]=m[i.name]||(()=>{throw Error('at3 needs '+i.name);});
+  const x=new WebAssembly.Instance(mod,{env:e}).exports;if(x.__wasm_call_ctors)x.__wasm_call_ctors();
+  return{open(gm,s,plus,ch,al,p,n){new Uint8Array(x.memory.buffer).set(new Uint8Array(gm,p,Math.min(n,64)),x.inbuf());return x.open(s,plus,ch,al,n);},flush:s=>x.flush(s),
+    decode(gm,s,p,n,o){new Uint8Array(x.memory.buffer).set(new Uint8Array(gm,p,n),x.inbuf());const k=x.decode(s,n);if(k>0)new Uint8Array(gm).set(new Uint8Array(x.memory.buffer,x.outbuf(),k*4),o);return k;}};
+}
+
+/* Draws the batches the graphics part prepared, with WebGL2. */
+function makeRenderer(canvas,ex,opt){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',desynchronized:true,preserveDrawingBuffer:!!opt.keep});
+  if(!gl)throw Error('This browser has no WebGL2');
+  const mem=ex.memory.buffer,U=new Uint32Array(mem),W=512,H=416;let S=opt.scale||2,FMIP=opt.mip!==false;
+  const VS=`#version 300 es
+layout(location=0) in vec4 p;layout(location=1) in vec3 t;layout(location=2) in vec4 c;layout(location=3) in vec4 s;
+uniform vec2 K;out vec4 vc;out vec4 vs;out vec3 vt;void main(){gl_Position=p;vc=c;vs=s;vt=vec3(t.xy*K,t.z);}`;
+  const FS=`#version 300 es
+precision highp float;precision highp int;in vec4 vc;in vec4 vs;in vec3 vt;uniform sampler2D T;uniform ivec4 A;uniform ivec3 B;uniform vec3 E;uniform vec3 G;uniform vec2 X;out vec4 o;
+bool cmp(int f,int a,int b){return f==1?true:f==0?false:f==2?a==b:f==3?a!=b:f==4?a<b:f==5?a<=b:f==6?a>b:a>=b;}
+void main(){vec4 c=vc;int fl=A.x;
+if((fl&1)!=0){vec4 t=vt.z==1.0?texture(T,vt.xy):texture(T,vt.xy/vt.z);if((fl&2048)!=0)t.a=1.0;int f=A.y&7;bool al=(A.y&256)!=0;
+if(f==0){c.rgb*=t.rgb;if(al)c.a*=t.a;}else if(f==1){c.rgb=al?mix(c.rgb,t.rgb,t.a):t.rgb;}else if(f==2){c.rgb=mix(c.rgb,E,t.rgb);if(al)c.a*=t.a;}else if(f==3){c.rgb=t.rgb;if(al)c.a=t.a;}else{c.rgb+=t.rgb;if(al)c.a*=t.a;}
+if((A.y&65536)!=0)c.rgb*=2.0;}
+c.rgb+=vs.rgb;c=clamp(c,0.0,1.0);
+if((fl&2)!=0){int m=A.z>>16&255;if(!cmp(A.z&7,int(c.a*255.0+0.5)&m,(A.z>>8&255)&m))discard;}
+if((fl&4)!=0){ivec3 q=ivec3(c.rgb*255.0+0.5);int v=(q.r|q.g<<8|q.b<<16)&B.y,r=B.z&B.y;if(B.x==0||(B.x==2&&v!=r)||(B.x==3&&v==r))discard;}
+if((fl&8)!=0)c.rgb=mix(G,c.rgb,vs.a);
+if((fl&16)!=0)c.a=min(c.a*2.0,1.0);
+o=c;}`;
+  function prog(v,f){const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h);}gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const u={};for(const n of['K','T','A','B','E','G','X','R'])u[n]=gl.getUniformLocation(P,n);return[P,u];}
+  const [P,L]=prog(VS,FS);
+  const [PP,PL]=prog(`#version 300 es
+uniform vec4 R;out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);v=vec2(q.x*R.x,R.y-q.y*R.y);gl_Position=vec4(q*2.0-1.0,0,1);}`,`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D T;uniform vec3 G;out vec4 o;void main(){o=vec4(texture(T,v).rgb*G,1);}`);
+  const NB=4,vao=[],vbo=[],ibo=[];let ring=0;
+  for(let i=0;i<NB;i++){vao[i]=gl.createVertexArray();gl.bindVertexArray(vao[i]);vbo[i]=gl.createBuffer();ibo[i]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo[i]);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo[i]);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,36,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,16);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,36,28);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,36,32);}
+  const empty=gl.createVertexArray();
+  const samp=[];for(let i=0;i<32;i++){const s=gl.createSampler();gl.samplerParameteri(s,gl.TEXTURE_MIN_FILTER,i&1?(i&16?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR):gl.NEAREST);gl.samplerParameteri(s,gl.TEXTURE_MAG_FILTER,i&2?gl.LINEAR:gl.NEAREST);gl.samplerParameteri(s,gl.TEXTURE_WRAP_S,i&4?gl.CLAMP_TO_EDGE:gl.REPEAT);gl.samplerParameteri(s,gl.TEXTURE_WRAP_T,i&8?gl.CLAMP_TO_EDGE:gl.REPEAT);samp[i]=s;}
+  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');if(aniso)for(let i=16;i<32;i++)if(i&1)gl.samplerParameterf(samp[i],aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  const dummy=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dummy);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));const tex=[],fbs=new Map();let depth=null;
+  function fb(a){let f=fbs.get(a);if(f)return f;f={t:gl.createTexture(),f:gl.createFramebuffer()};gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGB10_A2,W*S,H*S);
+    if(!depth){depth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH24_STENCIL8,W*S,H*S);}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,depth);
+    gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);fbs.set(a,f);curfb=-1;return f;}
+  let curfb=-1,scratch=null,copied=0,scene=0,source=0,gain=[1,1,1];
+  function setScale(n){if(n===S)return;S=n;for(const f of fbs.values()){gl.deleteTexture(f.t);gl.deleteFramebuffer(f.f);}fbs.clear();if(depth)gl.deleteRenderbuffer(depth);depth=null;if(scratch){gl.deleteTexture(scratch.t);gl.deleteFramebuffer(scratch.f);scratch=null;}curfb=-1;}
+  const CF=[gl.NEVER,gl.ALWAYS,gl.EQUAL,gl.NOTEQUAL,gl.LESS,gl.LEQUAL,gl.GREATER,gl.GEQUAL];
+  const EQ=[gl.FUNC_ADD,gl.FUNC_SUBTRACT,gl.FUNC_REVERSE_SUBTRACT,gl.MIN,gl.MAX,gl.FUNC_ADD,gl.FUNC_ADD,gl.FUNC_ADD];
+  const FA=[gl.DST_COLOR,gl.ONE_MINUS_DST_COLOR,gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.DST_ALPHA,gl.ONE_MINUS_DST_ALPHA,gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.DST_ALPHA,gl.ONE_MINUS_DST_ALPHA];
+  const FB=FA.slice();FB[0]=gl.SRC_COLOR;FB[1]=gl.ONE_MINUS_SRC_COLOR;
+  const fix=(c,other)=>c===0?gl.ZERO:c===0xFFFFFF?gl.ONE:other;
+  const BW=ex.ge_ptr(9)/4;let draws=0,tris=0,texfb=0;
+  function flush(){
+    const nv=ex.ge_ptr(3),ni=ex.ge_ptr(4),nb=ex.ge_ptr(5);if(!nb||!ni)return;
+    ring=(ring+1)%NB;gl.bindVertexArray(vao[ring]);gl.bindBuffer(gl.ARRAY_BUFFER,vbo[ring]);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(mem,ex.ge_ptr(0),nv*36),gl.STREAM_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(mem,ex.ge_ptr(1),ni),gl.STREAM_DRAW);
+    gl.useProgram(P);gl.uniform1i(L.T,0);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.SCISSOR_TEST);
+    let q=ex.ge_ptr(2)>>2,last={};const set=(k,v,f)=>{if(last[k]!==v){last[k]=v;f();}};const on=(c,v)=>v?gl.enable(c):gl.disable(c);curfb=-1;
+    for(let i=0;i<nb;i++,q+=BW){
+      const fbn=U[q],fl=U[q+1],tx=U[q+2],count=U[q+BW-1],first=U[q+BW-2];if(!count)continue;
+      if((fl&16384)&&(fl&32768)&&tx!==fbn&&i<4){copied=fbn;scene=0;source=tx;const vo=(ex.ge_ptr(0)>>2)+U[(ex.ge_ptr(1)>>2)+first]*9;const vc=U[vo+7],g=(U[q+8]&65536?2:1)/255;gain=[(vc&255)*g,(vc>>8&255)*g,(vc>>16&255)*g];}else if(copied&&fbn===source)scene=fbn;else if(fbn===copied&&!(fl&16384))scene=0;
+      if(fbn!==curfb){const f=fb(fbn);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.viewport(0,0,W*S,H*S);curfb=fbn;last={};if(texfb)gl.bindTexture(gl.TEXTURE_2D,dummy),texfb=0;gl.enable(gl.SCISSOR_TEST);}
+      const s0=U[q+11],s1=U[q+12],x0=s0&1023,y0=s0>>10&1023,x1=(s1&1023)+1,y1=(s1>>10&1023)+1;
+      set('sc',s0*1048576+s1,()=>gl.scissor(x0*S,y0*S,Math.max(0,x1-x0)*S,Math.max(0,y1-y0)*S));
+      let sf=0,kx=1,ky=1;
+      if(fl&2048){const m=fl>>20&7;set('blend',0,()=>gl.disable(gl.BLEND));set('dt',1,()=>gl.enable(gl.DEPTH_TEST));set('df',1,()=>gl.depthFunc(gl.ALWAYS));set('dw',m>>2&1,()=>gl.depthMask(!!(m&4)));set('cull',0,()=>gl.disable(gl.CULL_FACE));set('cm',m&3,()=>{const c=!!(m&1);gl.colorMask(c,c,c,!!(m&2));});}
+      else{
+        if(fl&1){sf=1;let t=tx;if(fl&16384){let f=fb(tx);if(tx===fbn){f=copy(f);gl.bindFramebuffer(gl.FRAMEBUFFER,fb(fbn).f);gl.enable(gl.SCISSOR_TEST);last={};}gl.bindTexture(gl.TEXTURE_2D,f.t);last.tex=-1;texfb=1;kx=U[q+19]/W;ky=U[q+20]/H;sf|=2048;gl.bindFramebuffer(gl.FRAMEBUFFER,fb(fbn).f);curfb=fbn;}
+          else set('tex',tx,()=>gl.bindTexture(gl.TEXTURE_2D,tex[tx]));
+          const sm=(fl>>1&15)|(FMIP&&!(fl&32768)&&!(fl&16384)&&(fl&2)?16:0);set('sm',sm,()=>gl.bindSampler(0,samp[sm]));}
+        const b=U[q+3];
+        if(fl&64){set('blend',1,()=>gl.enable(gl.BLEND));const fa=U[q+4],fbx=U[q+5];set('bf',b+'/'+fa+'/'+fbx,()=>{const sa=b&15,sb=b>>4&15,e=b>>8&7;let A=FA[sa],Bf=FB[sb],cc=-1;
+            if(sa>=10){A=fix(fa,gl.CONSTANT_COLOR);if(A===gl.CONSTANT_COLOR)cc=fa;}
+            if(sb>=10){Bf=fix(fbx,gl.CONSTANT_COLOR);if(Bf===gl.CONSTANT_COLOR){if(cc>=0&&cc!==fbx){if((cc^fbx)===0xFFFFFF)Bf=gl.ONE_MINUS_CONSTANT_COLOR;else Bf=gl.ONE_MINUS_CONSTANT_COLOR;}else cc=fbx;}}
+            if(cc>=0)gl.blendColor((cc&255)/255,(cc>>8&255)/255,(cc>>16&255)/255,1);
+            gl.blendEquationSeparate(EQ[e],gl.FUNC_ADD);gl.blendFuncSeparate(A,Bf,gl.ZERO,gl.ONE);});
+          const sa=b&15,sb=b>>4&15;if((sa>=6&&sa<=9)||(sb>=6&&sb<=9))sf|=16;}
+        else set('blend',0,()=>gl.disable(gl.BLEND));
+        const zt=fl>>7&1;set('dt',zt,()=>on(gl.DEPTH_TEST,zt));if(zt){const z=U[q+7];set('df',z,()=>gl.depthFunc(CF[z]));const zw=fl>>8&1;set('dw',zw,()=>gl.depthMask(!!zw));}
+        const cu=fl>>9&3;set('cull',cu&1?1+(cu>>1):0,()=>{if(cu&1){gl.enable(gl.CULL_FACE);gl.cullFace(cu&2?gl.BACK:gl.FRONT);}else gl.disable(gl.CULL_FACE);});
+        set('cm',9,()=>gl.colorMask(true,true,true,false));
+        if(fl&4096)sf|=2;if(fl&8192)sf|=4;if(fl&32)sf|=8;
+      }
+      const tf=U[q+8],at=U[q+6];
+      set('A',sf+'/'+tf+'/'+at,()=>gl.uniform4i(L.A,sf,tf,at,0));if(sf&4)gl.uniform3i(L.B,U[q+15],U[q+14],U[q+13]);
+      if((tf&7)===2){const e=U[q+9];set('E',e,()=>gl.uniform3f(L.E,(e&255)/255,(e>>8&255)/255,(e>>16&255)/255));}
+      if(sf&8){const g=U[q+10];set('G',g,()=>gl.uniform3f(L.G,(g&255)/255,(g>>8&255)/255,(g>>16&255)/255));}
+      set('K',kx*1e4+ky,()=>gl.uniform2f(L.K,kx,ky));
+      if(!(sf&1)&&last.tex===-1){gl.bindTexture(gl.TEXTURE_2D,dummy);last.tex=0;}
+      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4);draws++;tris+=count/3;
+    }
+    gl.bindSampler(0,null);gl.bindVertexArray(empty);gl.bindTexture(gl.TEXTURE_2D,dummy);texfb=0;
+  }
+  function blank(){return fbx('scratch');}
+  function fbx(){const f={t:gl.createTexture(),f:gl.createFramebuffer()};gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGB10_A2,W*S,H*S);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.t,0);gl.activeTexture(gl.TEXTURE0);return f;}
+  function copy(f){if(!scratch)scratch=fbx();gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,scratch.f);gl.blitFramebuffer(0,0,W*S,H*S,0,0,W*S,H*S,gl.COLOR_BUFFER_BIT,gl.NEAREST);return scratch;}
+  return{
+    gl,flush,setScale,get scale(){return S;},stats(){const r=[draws,tris];draws=tris=0;return r;},
+    tex(id,w,h,p){let t=tex[id];if(!t)t=tex[id]=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(mem,p,w*h*4));if(FMIP)gl.generateMipmap(gl.TEXTURE_2D);},
+    copyfb(s,d,sp,dp,wh){const w=(wh&1023)+1,h=(wh>>10&1023)+1,sx=sp&1023,sy=sp>>10&1023,dx=dp&1023,dy=dp>>10&1023;if(!fbs.has(s)||!fbs.has(d))return;const a=s===d?copy(fb(s)):fb(s),b=fb(d);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,a.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,b.f);gl.blitFramebuffer(sx*S,sy*S,(sx+w)*S,(sy+h)*S,dx*S,dy*S,(dx+w)*S,(dy+h)*S,gl.COLOR_BUFFER_BIT,gl.NEAREST);curfb=-1;},
+    present(a,blankit){let R=[480/W,272/H],g=[1,1,1];if(scene&&fbs.has(scene)&&copied===a){a=scene;R=[1,1];g=gain;}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.colorMask(true,true,true,true);gl.viewport(0,0,canvas.width,canvas.height);
+      const f=fbs.get(a);if(!f||blankit){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return;}
+      gl.useProgram(PP);gl.bindVertexArray(empty);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.bindSampler(0,samp[15]);gl.uniform1i(PL.T,0);gl.uniform3f(PL.G,g[0],g[1],g[2]);gl.uniform4f(PL.R,R[0],R[1],0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindSampler(0,null);curfb=-1;}
+  };
+}
+
+/* Reads the player's own game: .iso, .cso, or the copy kept in this browser. Nothing leaves the device. */
+const CHUNK=1<<19;
+/* unpacks one small deflate block of a CSO file; stops when the block is full, so padding behind it does not matter */
+const INF=(()=>{const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],de=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],or=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  /* table: 15 bits in, symbol*16+length out, first 10 bits direct */
+  const make=(L,n)=>{const c=new Uint16Array(17),nx=new Uint16Array(17);let max=0;for(let i=0;i<n;i++){c[L[i]]++;if(L[i]>max)max=L[i];}c[0]=0;for(let i=1,k=0;i<17;i++){k=(k+c[i-1])<<1;nx[i]=k;}
+    const T=new Uint16Array(1<<max);for(let s=0;s<n;s++){const l=L[s];if(!l)continue;let k=nx[l]++,r=0;for(let i=0;i<l;i++){r=r<<1|k&1;k>>=1;}for(let j=r;j<T.length;j+=1<<l)T[j]=s<<4|l;}return{T,m:T.length-1};};
+  const fl=new Uint8Array(288).fill(8,0,144).fill(9,144,256).fill(7,256,280).fill(8,280),FL=make(fl,288),FD=make(new Uint8Array(30).fill(5),30);return{lb,le,db,de,or,make,FL,FD};})();
+function inflate(u,o){let p=0,b=0,n=0,w=0;const{lb,le,db,de,or,make,FL,FD}=INF,E=o.length;
+  const bits=k=>{while(n<k){b|=(u[p++]||0)<<n;n+=8;}const v=b&(1<<k)-1;b>>>=k;n-=k;return v;},sym=t=>{while(n<15){b|=(u[p++]||0)<<n;n+=8;}const e=t.T[b&t.m],l=e&15;b>>>=l;n-=l;return l?e>>4:-1;};
+  for(let last=0;!last&&w<E&&p<=u.length+4;){last=bits(1);const k=bits(2);let A=FL,B=FD;
+    if(k===0){b>>>=n&7;n-=n&7;const l=bits(16);bits(16);p-=n>>3;b=0;n=0;o.set(u.subarray(p,p+Math.min(l,E-w)),w);p+=l;w+=l;continue;}
+    if(k===2){const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,c=new Uint8Array(19);for(let i=0;i<hc;i++)c[or[i]]=bits(3);const C=make(c,19),L=new Uint8Array(hl+hd);for(let i=0;i<hl+hd;){const s=sym(C);if(s<0)return o;if(s<16)L[i++]=s;else{const v=s===16?L[i-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--&&i<hl+hd)L[i++]=v;}}A=make(L.subarray(0,hl),hl);B=make(L.subarray(hl),hd);}
+    for(;;){let s=sym(A);if(s<0||w>=E&&s!==256)return o;if(s<256){o[w++]=s;continue;}if(s===256)break;s-=257;const l=lb[s]+bits(le[s]);s=sym(B);if(s<0)return o;const d=db[s]+bits(de[s]);for(let i=0;i<l&&w<E;i++,w++)o[w]=o[w-d];}
+  }return o;}
+class Disc{
+  constructor(src){this.src=src;this.files=new Map();this.open=[];this.cache=new Map();this.want=null;this.max=96;}
+  static async fromFile(f){
+    const head=new DataView(await f.slice(0,24).arrayBuffer());
+    let read;
+    if(head.byteLength>=24&&head.getUint32(0)===0x4349534F){ /* CSO: packed blocks */
+      const total=Number(head.getBigUint64(8,true)),bs=head.getUint32(16,true),sh=head.getUint8(21),n=Math.ceil(total/bs);const ix=new Uint32Array(await f.slice(24,24+(n+1)*4).arrayBuffer());
+      const at=i=>(ix[i]&0x7FFFFFFF)*2**sh;
+      read=async(o,len)=>{const out=new Uint8Array(len),a=Math.floor(o/bs),b=Math.floor((o+len-1)/bs);const raw=new Uint8Array(await f.slice(at(a),at(b+1)).arrayBuffer());
+        for(let i=a;i<=b;i++){let d=raw.subarray(at(i)-at(a),at(i+1)-at(a));if(!(ix[i]>>>31))d=inflate(d,new Uint8Array(bs));const s=i*bs,from=Math.max(o,s),to=Math.min(o+len,s+bs);out.set(d.subarray(from-s,to-s),from-o);}return out;};
+    }else read=async(o,len)=>new Uint8Array(await f.slice(o,o+len).arrayBuffer());
+    const d=new Disc({read});await d.iso();return d;
+  }
+  async iso(){
+    const r=(o,n)=>this.src.read(o,n),pvd=await r(16*2048,2048);if(String.fromCharCode(...pvd.subarray(1,6))!=='CD001')throw Error('notiso');
+    const td=new TextDecoder(),v=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+    const walk=async(lba,size,path)=>{const b=await r(lba*2048,size),d=v(b);let p=0;while(p<size){const l=b[p];if(!l){p=(p>>11)+1<<11;continue;}const nl=b[p+32],nm=td.decode(b.subarray(p+33,p+33+nl)).split(';')[0],x=d.getUint32(p+2,true),s=d.getUint32(p+10,true);
+        if(nl>1||b[p+33]>1){if(b[p+25]&2){if(!/UPDATE$/i.test(nm))await walk(x,s,path+nm+'/');}else this.files.set((path+nm).toLowerCase(),{o:x*2048,n:s});}p+=l;}};
+    const d=v(pvd);await walk(d.getUint32(158,true),d.getUint32(166,true),'');if(!this.files.has('psp_game/usrdir/game.dat'))throw Error('notgame');
+  }
+  async bytes(path){const f=this.files.get(path);if(!f)return null;return this.src.read(f.o,f.n);}
+  async program(){for(const n of['psp_game/sysdir/boot.bin','psp_game/sysdir/eboot.bin']){const b=await this.bytes(n);if(b&&b[0]===0x7F&&b[1]===0x45)return b;}throw Error('locked');}
+  /* what the running game asks for */
+  fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');const f=this.files.get(p);if(!f)return -1;this.open.push(f);return this.open.length-1;}
+  fsize(h){return this.open[h].n;}
+  fread(mem,h,off,dst,len){const f=this.open[h],a=f.o+off,i0=Math.floor(a/CHUNK),i1=Math.floor((a+len-1)/CHUNK);let miss=null;
+    for(let i=i0;i<=i1;i++)if(!(this.cache.get(i) instanceof Uint8Array))(miss=miss||[]).push(i);
+    if(miss){this.want=miss;return -1;}
+    for(let i=i0;i<=i1;i++){const c=this.cache.get(i);this.cache.delete(i);this.cache.set(i,c);const s=i*CHUNK,from=Math.max(a,s),to=Math.min(a+len,s+CHUNK);mem.set(c.subarray(from-s,to-s),dst+from-a);}
+    if(len>=65536&&a+len<f.o+f.n)this.load(i1+1);
+    return len;}
+  load(i){let c=this.cache.get(i);if(c)return c;c=this.src.read(i*CHUNK,CHUNK).then(b=>{this.cache.set(i,b);for(const k of this.cache.keys()){if(this.cache.size<=this.max)break;if(this.cache.get(k) instanceof Uint8Array&&!(this.want&&this.want.includes(k)))this.cache.delete(k);}return b;},e=>{this.cache.delete(i);throw e;});this.cache.set(i,c);return c;}
+  async wait(){const w=this.want;await Promise.all(w.map(i=>this.load(i)));this.want=null;}
+}
+/* ---- the copy kept in this browser, and the saves ---- */
+const Store={
+  db:null,
+  async open(){if(this.db)return this.db;return this.db=await new Promise((y,n)=>{const r=indexedDB.open('fourheroes',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('disc');};r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error);r.onblocked=()=>n(Error('blocked'));});},
+  async tx(s,m,f){const d=await this.open();return new Promise((y,n)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>y(q&&q.result);t.onerror=t.onabort=()=>n(t.error||Error('store'));});},
+  get:(k,s='kv')=>Store.tx(s,'readonly',o=>o.get(k)),put:(k,v,s='kv')=>Store.tx(s,'readwrite',o=>o.put(v,k)),del:(k,s='kv')=>Store.tx(s,'readwrite',o=>o.delete(k)),
+  keys:(s='kv')=>Store.tx(s,'readonly',o=>o.getAllKeys())
+};
+const KEEP=/^psp_game\/(sysdir\/boot\.bin|usrdir\/(game\.dat|audio\/.*|movies\/(?!.*_pal).*))$/;
+async function keepDisc(disc,progress){ /* packs what the game needs one after the other in 4 MB pieces */
+  const list=[...disc.files].filter(([p])=>KEEP.test(p)).sort((a,b)=>a[1].o-b[1].o),B=4<<20;let total=0;for(const[,f]of list)total+=f.n;
+  await Store.tx('disc','readwrite',o=>o.clear());const table=[];let pos=0,buf=new Uint8Array(B),fill=0,i=0;
+  const flush=async n=>{await Store.put(i++,new Blob([buf.subarray(0,n)]),'disc');fill=0;};
+  for(const[p,f]of list){table.push([p,pos,f.n]);for(let o=0;o<f.n;){const k=Math.min(B-fill,f.n-o);buf.set(await disc.src.read(f.o+o,k),fill);fill+=k;o+=k;pos+=k;if(fill===B){await flush(B);progress(pos/total);}}}
+  if(fill)await flush(fill);await Store.put('disc',{table,total,at:Date.now()});
+}
+async function keptDisc(){
+  const m=await Store.get('disc');if(!m)return null;const B=4<<20;
+  const d=new Disc({read:async(o,len)=>{const out=new Uint8Array(len);for(let i=Math.floor(o/B);i*B<o+len;i++){const b=await Store.get(i,'disc');if(!b)break;const s=i*B,from=Math.max(o,s),to=Math.min(o+len,s+b.size);if(to>from)out.set(new Uint8Array(await b.slice(from-s,to-s).arrayBuffer()),from-o);}return out;}});
+  for(const[p,o,n]of m.table)d.files.set(p,{o,n});return d;
+}
+
+/* Sound output: the game makes 44.1 kHz stereo on its own clock, this plays it without clicks */
+const WORK=`class P extends AudioWorkletProcessor{constructor(){super();this.L=new Float32Array(65536);this.R=new Float32Array(65536);this.w=0;this.r=0;this.on=false;this.l=0;this.g=0;this.a=44100/sampleRate;this.port.onmessage=e=>{const d=e.data;if(d==='stop'){this.w=this.r=0;this.on=false;return;}for(let i=0;i<d.length;i+=2){this.L[this.w&65535]=d[i]/32768;this.R[this.w&65535]=d[i+1]/32768;this.w++;}if(this.w-this.r>9000)this.r=this.w-3000;};}
+process(_,o){const l=o[0][0],r=o[0][1]||l,n=l.length;let have=this.w-this.r;if(!this.on&&have>2600)this.on=true;const k=this.a*(1+Math.max(-.008,Math.min(.008,(have-2600)/200000)));for(let i=0;i<n;i++){if(this.on&&this.w-this.r<2)this.on=false;this.g+=((this.on?1:0)-this.g)*.02;if(this.on){const p=Math.floor(this.r),f=this.r-p,a=p&65535,b=(p+1)&65535;this.x=this.L[a]+(this.L[b]-this.L[a])*f;this.y=this.R[a]+(this.R[b]-this.R[a])*f;this.r+=k;}l[i]=(this.x||0)*this.g;r[i]=(this.y||0)*this.g;}return true;}}registerProcessor('out',P);`;
+const Sound={ctx:null,node:null,gain:null,vol:1,
+  async start(){if(this.ctx){this.ctx.resume();return;}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
+    let c;try{c=new C({latencyHint:'interactive',sampleRate:44100});}catch{c=new C();}this.ctx=c;c.resume();this.gain=c.createGain();this.gain.gain.value=this.vol;this.gain.connect(c.destination);
+    try{const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await c.audioWorklet.addModule(u);const n=new AudioWorkletNode(c,'out',{numberOfInputs:0,outputChannelCount:[2]});n.connect(this.gain);this.node={push:a=>n.port.postMessage(a,[a.buffer]),stop:()=>n.port.postMessage('stop')};}
+    catch(e){ /* older way */let P;const reg=(_, k)=>{P=k;};const f=new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WORK);let port={};f(class{constructor(){this.port=port;}},reg,c.sampleRate);const p=new P(),s=c.createScriptProcessor(1024,0,2);s.onaudioprocess=e=>p.process(0,[[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]]);s.connect(this.gain);this.node={push:a=>port.onmessage({data:a}),stop:()=>port.onmessage({data:'stop'})};}},
+  push(a){if(this.node&&this.ctx.state==='running')this.node.push(a);},stop(){if(this.node)this.node.stop();},
+  set(v){this.vol=v;if(this.gain)this.gain.gain.setTargetAtTime(v,this.ctx.currentTime,.02);}
+};
+
+/* Plays the game's own movies (PMF): unpacks them here and lets the device's video chip draw the pictures */
+const Movie={
+  split(b){ /* -> pictures with their times, sound frames */
+    const d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(String.fromCharCode(...b.subarray(0,4))!=='PSMF')return null;
+    let p=d.getUint32(8);const end=Math.min(b.length,p+d.getUint32(12)||b.length),V=[],A=[];let vn=0,an=0;const T=q=>(b[q]>>1&7)*2**30+(b[q+1]<<22|(b[q+2]>>1)<<15|b[q+3]<<7|b[q+4]>>1);
+    while(p+6<end){if(b[p]||b[p+1]||b[p+2]!==1){p++;continue;}const id=b[p+3];if(id===0xBA){p+=14+(b[p+13]&7);continue;}if(id===0xB9)break;const n=d.getUint16(p+4),q=p+6,e=q+n;
+      if(id===0xE0||id===0xBD){const f=b[q+1],hl=b[q+2];let s=q+3+hl,pts=-1,dts=-1;if(f&0x80){pts=dts=T(q+3);if(f&0x40)dts=T(q+8);}if(id===0xBD)s+=4;if(s<e){const x=b.subarray(s,e);if(id===0xE0){V.push([x,vn,pts,dts]);vn+=x.length;}else{A.push([x,an,pts]);an+=x.length;}}}
+      p=e;}
+    const join=(l,n)=>{const o=new Uint8Array(n);for(const x of l)o.set(x[0],x[1]);return o;},v=join(V,vn),a=join(A,an);
+    /* cut the picture stream where a new picture starts */
+    const cuts=[];let fresh=false;for(let i=0;i+4<v.length;i++){if(v[i]||v[i+1]||v[i+2]!==1)continue;const t=v[i+3]&31,s=i&&!v[i-1]?i-1:i;
+      if(t===9||((t===6||t===7||t===8)&&!fresh)){cuts.push(s);fresh=true;}else if(t===1||t===5){if(v[i+4]&0x80&&!fresh)cuts.push(s);fresh=false;}i+=3;}
+    const pics=[];let k=0,last=-1;for(let i=0;i<cuts.length;i++){const s=cuts[i],e=i+1<cuts.length?cuts[i+1]:v.length;let pts=-1;while(k<V.length&&V[k][1]+V[k][0].length<=s)k++;for(let j=k;j<V.length&&V[j][1]<e;j++)if(V[j][2]>=0&&V[j][1]>=s-4){pts=V[j][2];break;}if(pts<0)pts=last+3003;last=pts;const u=v.subarray(s,e);let key=false;for(let q=0;q+3<Math.min(u.length,400);q++)if(!u[q]&&!u[q+1]&&u[q+2]===1&&(u[q+3]&31)===5)key=true;pics.push({u,pts,key});}
+    const sound=[];for(let i=0;i+8<a.length;){if(a[i]!==0x0F||a[i+1]!==0xD0){i++;continue;}const n=((a[i+2]&3)<<8|a[i+3])*8+16;if(i+n>a.length)break;sound.push(a.subarray(i+8,i+n));i+=n;}
+    let sps=null;for(let i=0;i+7<v.length&&!sps;i++)if(!v[i]&&!v[i+1]&&v[i+2]===1&&(v[i+3]&31)===7)sps=v.subarray(i+4,i+7);
+    const t0=pics.length?Math.min(...pics.slice(0,8).map(x=>x.pts)):0,a0=A.find(x=>x[2]>=0);
+    return{pics,sound,ch:a.length>3?a[2]>>2&7:0,codec:sps?'avc1.'+[...sps].map(x=>x.toString(16).padStart(2,'0')).join(''):'',t0,late:a0?(a0[2]-t0)/90000:0};
+  },
+  pcm(m,at3){ /* all sound of the movie */
+    if(!m.sound.length||!Sound.ctx)return null;const n=m.sound[0].length,mem=new ArrayBuffer(32768),u=new Uint8Array(mem);at3.open(mem,7,1,m.ch===1?1:2,n,0,0);const out=Sound.ctx.createBuffer(2,m.sound.length*2048,44100),L=out.getChannelData(0),R=out.getChannelData(1);let o=0;
+    for(const f of m.sound){u.set(f,0);const k=at3.decode(mem,7,0,f.length,8192);if(k>0){const s=new Int16Array(mem,8192,k*2);for(let i=0;i<k;i++){L[o+i]=s[i*2]/32768;R[o+i]=s[i*2+1]/32768;}}o+=2048;}return out;
+  },
+  async play(b,canvas,at3,skip){ /* resolves when the movie is over or skipped */
+    const m=this.split(b);if(!m||!m.pics.length||!window.VideoDecoder)return 0;const cfg={codec:m.codec,optimizeForLatency:false,codedWidth:480,codedHeight:272};
+    try{if(!(await VideoDecoder.isConfigSupported(cfg)).supported)return 0;}catch{return 0;}
+    const q=[];let bad=null,done=false;const dec=new VideoDecoder({output:f=>q.push(f),error:e=>{bad=e;}});dec.configure(cfg);const g=canvas.getContext('2d');canvas.width=960;canvas.height=544;g.fillStyle='#000';g.fillRect(0,0,960,544);canvas.hidden=false;
+    let node=null,t0=0;const pcm=(()=>{try{return this.pcm(m,at3);}catch{return null;}})(),live=pcm&&Sound.ctx.state==='running';let i=0,shown=0,res=0;
+    const feed=()=>{while(!bad&&i<m.pics.length&&dec.decodeQueueSize<6&&q.length<10){const p=m.pics[i];dec.decode(new EncodedVideoChunk({type:p.key||!i?'key':'delta',timestamp:Math.round((p.pts-m.t0)/90*1000),data:p.u}));i++;if(i===m.pics.length)dec.flush().then(()=>{done=true;},()=>{done=true;});}};
+    await new Promise(y=>{let tries=0;const start=()=>{t0=(live?Sound.ctx.currentTime:performance.now()/1000)+.08;if(live){node=Sound.ctx.createBufferSource();node.buffer=pcm;node.connect(Sound.gain);node.start(t0+Math.max(0,m.late));}};
+      const tick=()=>{if(bad||skip()){res=bad?0:1;return y();}feed();if(!t0){if(q.length>3||done||++tries>120)start();}
+        else{const now=(live?Sound.ctx.currentTime:performance.now()/1000)-t0;q.sort((a,b)=>a.timestamp-b.timestamp);let f=null;while(q.length&&q[0].timestamp/1e6<=now){if(f)f.close();f=q.shift();}if(f){const w=f.displayWidth,h=f.displayHeight;g.drawImage(f,0,0,Math.min(480,w),Math.min(272,h),0,0,960,544);f.close();shown++;}if(done&&!q.length)return y();}
+        requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+    for(const f of q)f.close();try{dec.close();}catch{}if(node)try{node.stop();}catch{}canvas.hidden=true;g.clearRect(0,0,960,544);this.shown=shown;return res;
+  }
+};
+
+/* Starts the game and keeps it running: clock, pictures, sound, buttons, saves */
+const KEYAT=0x3188B0,KEYLEN=0x10000,TICK=1000/59.94;
+async function unlock(prog,packed){ /* the game code only opens with the data of a real copy of the game */
+  const tmp=new ArrayBuffer(0x400000+BASE-0x08800000),view=new Uint8Array(tmp);const shift=0x08800000;
+  const fake={buffer:tmp};loadProgram(tmp,prog,shift);const h=await crypto.subtle.digest('SHA-256',view.slice(BASE-shift+KEYAT,BASE-shift+KEYAT+KEYLEN));
+  const k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);let raw;
+  try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(0,12)},k,packed.subarray(12));}catch{throw Error('wrongversion');}
+  return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+class Game{
+  constructor(o){Object.assign(this,{canvas:o.canvas,disc:o.disc,on:o.on||{},paused:true,pad:0,sx:128,sy:128,frames:0,slots:[],opt:o.opt||{},tick:0,busy:false,logs:[]});}
+  async init(wasm,at3wasm,prog){
+    const mod=await WebAssembly.compile(wasm);let U8;const td=new TextDecoder(),str=p=>{let e=p;while(U8[e])e++;return td.decode(U8.slice(p,e));};
+    const at3=makeAt3(await WebAssembly.compile(at3wasm)),g=this,D=this.disc;
+    const js={log:(t,s,a,b,c)=>{if(g.logs.length>400)g.logs.splice(0,200);g.logs.push([str(t),s?str(s):'',a>>>0,b>>>0,(c>>>0).toString(16)].join(' '));},
+      fopen:p=>D.fopen(str(p)),fsize:h=>D.fsize(h),fread:(h,o,d,n)=>D.fread(U8,h,o>>>0,d,n),save:(i,d,p,n)=>{const s=g.slots[i];if(!s)return 0;const b=new TextEncoder().encode(str(d)+s);U8.set(b.subarray(0,n-1),p);return 1;},random:()=>1,savedata:(p,m)=>g.savedata(p,m),
+      tex:(...a)=>g.gl.tex(...a),texfree:()=>{},flush:()=>{if(!g.lost)g.gl.flush();},copyfb:(...a)=>g.gl.copyfb(...a),
+      movie:p=>g.movie(str(p)),
+      at3_open:(...a)=>at3.open(g.mem,...a),at3_decode:(...a)=>at3.decode(g.mem,...a),at3_flush:s=>at3.flush(s)};
+    this.ex=(await WebAssembly.instantiate(mod,{js})).exports;this.mem=this.ex.memory.buffer;U8=this.U8=new Uint8Array(this.mem);this.D=new DataView(this.mem);this.at3=at3;
+    let e=0x100000;for(let i=e,z=0;z<0x40000;i+=4){if(this.D.getUint32(i,true)){e=i+4;z=0;}else z+=4;}this.fresh=this.U8.slice(0x100000,e);this.prog=prog;loadProgram(this.mem,prog);this.renderer();
+    this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;});this.canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.renderer();this.ex.ge_forget();});
+    this.ex.boot(this.opt.seed||1);
+  }
+  /* back to the moment the console was switched on, without asking the phone for new memory */
+  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.open=[];this.disc.want=null;loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=0;this.sx=this.sy=128;this.pend=null;this.ex.boot(seed||1);this.ex.ge_forget();}
+  renderer(){this.gl=makeRenderer(this.canvas,this.ex,{scale:this.opt.scale||2,keep:this.opt.keep});}
+  /* -1 = still playing, 0 = over, 1 = skipped */
+  movie(path){
+    if(this.film){const f=this.film;if(!f.over)return -1;this.film=null;return f.r;}
+    const p='psp_game/usrdir/'+path.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*(psp_game\/usrdir\/)?/,'');
+    if(this.net||!this.disc.files.has(p)||!this.on.movie)return 0;const f=this.film={over:false,r:0};let was=0xFFFF;
+    f.wait=(async()=>{try{const b=await this.disc.bytes(p);f.r=await Movie.play(b,this.on.movie,this.at3,()=>{const n=this.pad&(8|0x4000|0x1000|0x2000),hit=n&~was;was=n;return !!hit||this.gone;});}catch(e){this.logs.push('movie '+e.message);f.r=0;}f.over=true;})();return -1;
+  }
+  hold(){return this.film&&!this.film.over?this.film.wait:this.disc.want?this.disc.wait():Promise.resolve();}
+  pads(){if(this.net)return;this.ex.set_pad(this.pad,this.sx,this.sy);const c=this.co;if(c){this.ex.set_players(c.mask);for(let k=1;k<4;k++)if(c.mask>>k&1)this.ex.set_padn(k,...c.pad[k]);}else if(this.coWas)this.ex.set_players(1);this.coWas=!!c;}
+  /* one step of the game (1/60 second); show=false: only think, do not draw */
+  async step(show){
+    this.skip=!show||this.lost;this.pads();let r;
+    while((r=this.ex.frame())===1)await this.hold();
+    return this.after(r,show);
+  }
+  stepNow(show){ /* the same without waiting; false when data is still coming */
+    this.skip=!show||this.lost;this.pads();const r=this.ex.frame();if(r===1)return false;this.after(r,show);return true;
+  }
+  after(r,show){
+    if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2).slice());
+    this.tick++;if(show&&!this.lost)this.gl.present(this.ex.fbinfo(0));if(r===2){this.paused=true;this.on.end&&this.on.end();}return r;
+  }
+  run(){if(!this.paused)return;this.paused=false;this.last=0;this.acc=0;const loop=now=>{if(this.paused)return;this.raf=requestAnimationFrame(loop);this.beat(now);};this.raf=requestAnimationFrame(loop);}
+  pause(){this.paused=true;cancelAnimationFrame(this.raf);Sound.stop();}
+  beat(now){
+    if(!this.last)this.last=now-TICK;let dt=now-this.last;this.last=now;if(this.busy)return;
+    /* screens at 60: exactly one step per picture; at 120 every second one; when slow, catch up without drawing */
+    if(Math.abs(dt-TICK)<3.5)dt=TICK;else if(Math.abs(dt-TICK*2)<3)dt=TICK*2;this.acc=Math.min(this.acc+dt,TICK*4);
+    let n=Math.floor(this.acc/TICK+.02);if(n<1)return;this.acc-=n*TICK;const t0=performance.now();
+    if(this.net){this.net.beat(n);return;}
+    for(let i=0;i<n;i++)if(!this.stepNow(i===n-1)){this.wait(i===n-1);break;}
+    this.cost=(this.cost||4)*.95+(performance.now()-t0)*.05;this.quality(dt);
+  }
+  async wait(show){this.busy=true;try{let r;do{await this.hold();r=this.ex.frame();}while(r===1);this.after(r,true);}catch(e){this.on.error&&this.on.error(e);this.paused=true;}this.busy=false;this.last=0;}
+  /* lowers the sharpness when the phone cannot keep up, raises it again when there is room */
+  quality(dt){if(this.opt.scale!=='auto'&&!this.auto)return;const q=this.q||(this.q={slow:0,n:0,hold:0});q.n++;if(dt>TICK*1.4)q.slow++;if(q.n>=90){const lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale);if(q.slow>14&&i>0){this.gl.setScale(lv[i-1]);q.hold=20;}q.n=q.slow=0;}}
+  /* the PSP's save screens */
+  savedata(p,mode){this.pend=this.saving(p,mode).finally(()=>{this.pend=null;});}
+  async saving(p,mode){
+    const M=this.D,at=(o)=>p+o,s=(a,n)=>{let e=a;while(this.U8[e]&&e<a+n)e++;return new TextDecoder().decode(this.U8.slice(a,e));};
+    const buf=M.getUint32(at(0x74),true),size=M.getUint32(at(0x78),true),len=M.getUint32(at(0x7C),true);const slots=[];let q=M.getUint32(at(0x60),true);
+    if(q)for(let i=0;i<20;i++){const n=s(q+i*20,20);if(!n)break;slots.push(n);}
+    const done=r=>this.ex.save_done(r),name=s(at(0x4C),20);let r;
+    try{const ask=q=>(this.on.save||(()=>null))(q);r=await(this.net?this.net.save.bind(this.net,ask):ask)({mode,slots,name,data:len&&buf?this.U8.slice(buf,buf+len):null,title:s(at(0x100),128),detail:s(at(0x180),1024)});}catch(e){r=null;}
+    /* r: null = went back, {slot,data} = loaded, {slot} = done */
+    const load=mode===0||mode===2||mode===4;
+    if(!r)return done(load&&!this.slots.length?0x80110307|0:1);
+    if((mode===1||mode===3||mode===5)&&r.slot&&!this.slots.includes(r.slot))this.slots.push(r.slot);if((mode===6||mode===7)&&r.slot)this.slots=this.slots.filter(x=>x!==r.slot);
+    if(r.slot){const b=new TextEncoder().encode(r.slot);this.U8.fill(0,at(0x4C),at(0x4C)+20);this.U8.set(b.subarray(0,19),at(0x4C));}
+    if(r.data&&buf){this.U8.set(r.data.subarray(0,size),buf);M.setUint32(at(0x7C),Math.min(size,r.data.length),true);}
+    done(0);
+  }
+}
+
+/* Playing together. One player hosts: every step of the game uses the button list the host sends out, so all
+   devices compute exactly the same game. Only button presses (and the host's save) travel, never pictures or files. */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=4096)s+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(s);},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SKIP=1500,MAXWIN=240,PART=1300;
+const packZ=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()),unpackZ=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+/* one player's buttons in 24 bits: 14 bits of buttons, 5 + 5 bits of stick */
+const BITS=[0x10,0x20,0x40,0x80,0x1000,0x2000,0x4000,0x8000,0x100,0x200,8,1];
+const squeeze=(b,x,y)=>{let v=0;BITS.forEach((m,i)=>{if(b&m)v|=1<<i;});const q=a=>a===128?16:Math.max(0,Math.min(31,Math.round(a/255*31)));return v|q(x)<<12|q(y)<<17;};
+const loosen=v=>{let b=0;BITS.forEach((m,i)=>{if(v>>i&1)b|=m;});const q=a=>a===16?128:Math.round(a/31*255);return[b,q(v>>12&31),q(v>>17&31)];};
+const REST=squeeze(0,128,128);
+/* the button list: for every step, who is here and what they press; written down only when something changes */
+class Log{
+  constructor(){this.at=[];this.st=[];this.n=0;} /* at[i] = step where state st[i] starts */
+  push(s){const l=this.st[this.st.length-1];if(!l||l[0]!==s[0]||l[1]!==s[1]||l[2]!==s[2]||l[3]!==s[3]||l[4]!==s[4]){this.at.push(this.n);this.st.push(s.slice());}this.n++;}
+  find(t){let a=0,b=this.at.length-1;while(a<b){const m=(a+b+1)>>1;if(this.at[m]<=t)a=m;else b=m-1;}return a;}
+  get(t){return this.st[this.find(t)];}
+  /* steps [a,b) as bytes: 1 mask + 3 per player whenever it changes, with the number of steps it lasts */
+  cut(a,b){const o=[];for(let i=this.find(a);a<b;i++){const e=Math.min(b,i+1<this.at.length?this.at[i+1]:this.n,a+255),s=this.st[i];o.push(e-a,s[0]);for(let k=0;k<4;k++)if(s[0]>>k&1){const v=s[k+1];o.push(v&255,v>>8&255,v>>16&255);}if(e===a+255&&(i+1>=this.at.length||this.at[i+1]>e))i--;a=e;}return Uint8Array.from(o);}
+  add(a,u){let p=0,t=a;while(p<u.length){const n=u[p++],s=[u[p++],REST,REST,REST,REST];for(let k=0;k<4;k++)if(s[0]>>k&1){s[k+1]=u[p]|u[p+1]<<8|u[p+2]<<16;p+=3;}for(let i=0;i<n;i++,t++)if(t===this.n)this.push(s);}}
+}
+class Net{
+  constructor(game,wire,o){Object.assign(this,{game,wire,host:o.host,name:o.name,ver:o.ver,ui:o.ui||{},log:new Log(),step:0,on:false,slot:o.host?0:-1,friends:new Map(),mine:[],seq:0,parts:null,saveNo:0,lastGot:0,want:4,busy:false});
+    wire.onPeers(p=>this.peers(p));this.timer=setInterval(()=>this.talk(),33);this.talk();}
+  close(){clearInterval(this.timer);clearInterval(this.chase);this.gone=true;this.wire.leave();if(this.game.net===this)this.game.net=null;}
+  /* ---- what everybody says about themselves, about 30 times a second ---- */
+  talk(){
+    if(this.gone)return;const m={v:this.ver,nm:this.name,t:this.host?'h':'f'};
+    if(this.host){m.go=this.on?this.id:0;const sl={};for(const[k,f]of this.friends)if(f.slot>0)sl[k]=f.slot;m.sl=sl;if(this.on)m.sv=this.slots;
+      if(this.on){let a=this.log.n;for(const f of this.friends.values())if(f.slot>0&&f.ack!==undefined&&this.log.n-f.ack<MAXWIN)a=Math.min(a,f.ack);a=Math.max(0,Math.min(a,this.log.n-1),this.log.n-MAXWIN);let b=this.log.n,w=this.log.cut(a,b);while(w.length>PART){b=a+((b-a)>>1);w=this.log.cut(a,b);}m.a=a;m.b=b;m.f=b64(w);this.sendParts(m);}}
+    else{m.go=this.on?this.id:0;m.ack=this.log.n;m.s=this.step;m.i=[this.seq,...this.mine.slice(-24)];if(this.got)m.p=this.got;}
+    this.wire.presence(m);
+  }
+  peers(list){
+    const seen=new Set();for(const p of list){if(p.sameTab)continue;const m=p.presence||{};seen.add(p.peer);if(m.v&&m.v!==this.ver){this.ui.note&&this.ui.note((m.nm||'A friend')+' has another version of the page or the game. Reload the page on both devices');continue;}
+      if(this.host&&m.t==='f')this.fromFriend(p.peer,m);else if(!this.host&&m.t==='h'){this.hostPeer=p.peer;this.fromHost(p.peer,m);}}
+    if(this.host){for(const[k,f]of this.friends)if(!seen.has(k)&&f.slot>0){f.slot=0;this.friends.delete(k);this.ui.note&&this.ui.note(f.name+' left');this.ui.lobby&&this.ui.lobby();}}
+    else if(this.hostPeer&&!seen.has(this.hostPeer)){this.hostPeer=null;this.lostAt=Date.now();}
+  }
+  /* ---- host ---- */
+  fromFriend(k,m){
+    let f=this.friends.get(k);if(!f){const used=new Set([...this.friends.values()].map(x=>x.slot));let s=0;for(const c of[1,2,3])if(!used.has(c)){s=c;break;}f={slot:s,name:String(m.nm||'Friend').slice(0,16),q:[],seq:-1,cur:REST};this.friends.set(k,f);this.ui.note&&this.ui.note(s?f.name+' joined':f.name+' is watching (four play at most)');this.ui.lobby&&this.ui.lobby();}
+    if(m.go!==this.id||!this.on){return;}
+    f.on=true;f.ack=m.ack|0;if(m.p)f.p=m.p;const lag=this.log.n-(m.s|0);if(!f.live&&lag<120){f.live=true;this.ui.note&&f.slot&&this.ui.note(f.name+' is in');}else if(f.live&&lag>900)f.live=false;
+    if(Array.isArray(m.i)){const top=m.i[0],l=m.i.slice(1);if(f.seq<0)f.seq=top-Math.min(1,l.length);const fresh=top-f.seq;if(fresh>0){f.q.push(...l.slice(-fresh).map(v=>v&0x3FFFFF));f.seq=top;}if(f.q.length>8)f.q.splice(0,f.q.length-8);}
+  }
+  start(slots){this.slots=slots||[];this.id=1+Math.floor(Math.random()*1e9);this.log=new Log();for(let i=0;i<SKIP;i++)this.log.push([1,REST,REST,REST,REST]);this.begin();}
+  begin(){this.on=true;this.step=0;this.saveNo=0;this.savedNo=0;this.saves=[];this.saveOuts=[];this.cur=null;for(const f of this.friends.values())Object.assign(f,{on:false,live:false,q:[],seq:-1,cur:REST,saved:0,p:null,ack:undefined});this.game.net=this;this.game.reset(1,this.slots);this.last=0;this.ui.begin&&this.ui.begin();this.game.run();}
+  make(){ /* the next step's buttons */
+    const g=this.game,s=[1,squeeze(g.pad,g.sx,g.sy),REST,REST,REST];
+    for(const f of this.friends.values())if(f.slot>0&&f.live){if(f.q.length)f.cur=f.q.shift();s[0]|=1<<f.slot;s[f.slot+1]=f.cur;}
+    this.log.push(s);
+  }
+  /* big things (the host's save, or the whole list for somebody who joins late) go in small numbered parts */
+  sendParts(m){
+    const need=[];for(const f of this.friends.values())if(f.slot>0&&f.on){if(this.log.n-f.ack>=MAXWIN){const a=f.ack,b=Math.min(this.log.n,a+6000);need.push({id:'l'+a,make:()=>this.log.cut(a,b),f,to:b});}}
+    for(const f of this.friends.values()){const k=(f.saved||0)+1;if(f.slot>0&&f.on&&this.saveOuts[k])need.push({id:'s'+k,make:()=>this.saveOuts[k],f});}
+    if(!need.length){this.cur=null;return;}
+    const n=need[(this.turn=(this.turn|0)+1)%need.length];if(!this.cur||this.cur.id!==n.id)this.cur={id:n.id,d:n.make(),i:0};
+    const c=this.cur,total=Math.max(1,Math.ceil(c.d.length/PART));const done=n.f.p&&n.f.p[0]===c.id?n.f.p[1]:0;if(n.id[0]==='s'&&done>=total){n.f.saved=+n.id.slice(1);return;}
+    c.i=c.i<done||c.i>=Math.min(total,done+6)?done:c.i;if(c.i<total)m.c=[c.id,c.i,total,b64(c.d.subarray(c.i*PART,(c.i+1)*PART))];c.i++;
+  }
+  /* ---- friend ---- */
+  fromHost(k,m){
+    if(m.sl)this.slot=m.sl[this.wire.me()]||0;if(!m.go){if(this.on){this.ui.end&&this.ui.end('The host went back to the lobby');this.on=false;}return;}
+    if(!this.on||this.id!==m.go){if(this.starting)return;this.id=m.go;this.slots=Array.isArray(m.sv)?m.sv.map(String):[];this.log=new Log();this.parts={};this.got=null;this.mine=[];this.seq=0;this.begin();}
+    if(m.a<=this.log.n&&m.b>this.log.n){this.log.add(m.a,un64(m.f));this.lastGot=performance.now();}
+    if(m.c)this.part(m.c);
+  }
+  part([id,i,n,d]){
+    if(!this.parts.id||this.parts.id!==id){if(id[0]==='s'&&+id.slice(1)<=(this.savedNo||0)){this.got=[id,n];return;}this.parts={id,n,l:[]};}
+    const p=this.parts;if(p.done){this.got=[id,n];return;}p.l[i]=un64(d);let k=0;while(k<n&&p.l[k])k++;this.got=[id,k];if(k<n)return;p.done=true;
+    const u=new Uint8Array(p.l.reduce((a,x)=>a+x.length,0));let o=0;for(const x of p.l){u.set(x,o);o+=x.length;}
+    if(id[0]==='l')this.log.add(+id.slice(1),u);else{this.savedNo=+id.slice(1);unpackZ(u).then(r=>{const j=new TextDecoder().decode(r),v=JSON.parse(j);this.saves[this.savedNo]=v;if(this.saveWait)this.saveWait();});}
+  }
+  /* ---- the clock ---- */
+  beat(n){
+    if(!this.on||this.busy)return;const g=this.game;
+    if(this.host){for(let i=0;i<n;i++)if(!this.go(i===n-1))return;return;}
+    const q=squeeze(g.pad,g.sx,g.sy);for(let i=0;i<n;i++){this.mine.push(q);this.seq++;}if(this.mine.length>48)this.mine.splice(0,24);
+    let have=this.log.n-this.step;const now=performance.now();
+    if(have<=0){this.dry=(this.dry||0)+1;if(this.dry===4)this.want=Math.min(12,this.want+1);if(now-this.lastGot>1500)this.ui.wait&&this.ui.wait(true);return;}
+    if(this.dry)this.ui.wait&&this.ui.wait(false);if(this.dry>3&&have<this.want)return;this.dry=0;this.calm=(this.calm||0)+1;if(this.calm>1800&&this.want>3){this.want--;this.calm=0;}
+    if(have>600){this.chaseUp();return;}
+    let k=n;if(have>this.want+n+2)k+=have>this.want+30?6:1;k=Math.min(k,have);for(let i=0;i<k;i++)if(!this.go(i===k-1))return;
+  }
+  go(show){ /* one step for everybody; false = wait for something first */
+    const g=this.game;if(g.pend){this.busy=true;g.pend.then(()=>{this.busy=false;});return false;}
+    if(this.host&&this.step<SKIP){this.chaseUp();return false;}if(this.host&&this.step>=this.log.n)this.make();if(this.step>=this.log.n)return false;
+    this.use(this.log.get(this.step++));
+    if(!g.stepNow(show)){this.busy=true;g.wait(show).then(()=>{this.busy=false;});return false;}return true;
+  }
+  use(s){const x=this.game.ex;x.set_players(s[0]);for(let k=0;k<4;k++){const[b,X,Y]=loosen(s[k+1]);x.set_padn(k,b,X,Y);}const[b,X,Y]=loosen(s[1]);this.game.pad0=[b,X,Y];}
+  async chaseUp(){ /* run ahead without drawing until we are where the others are */
+    if(this.busy)return;this.busy=true;const g=this.game,x=g.ex;g.hurry=true;const from=this.step;x.ge_fast(1);
+    try{for(;;){const t0=performance.now();while(performance.now()-t0<40){if(g.pend){x.ge_fast(0);await g.pend;x.ge_fast(1);}
+        const end=this.host?SKIP:this.log.n;if(this.step>=end-(this.host?0:this.want)){if(this.host||this.log.n-this.step<=this.want+2)break;}
+        if(this.step>=this.log.n)break;const s=this.log.get(this.step++);this.use(s);let r;while((r=x.frame())===1)await g.hold();x.ge_done();x.audio_take();g.tick++;}
+      const left=(this.host?SKIP:this.log.n)-this.step;this.ui.chase&&this.ui.chase(Math.min(1,(this.step-from)/Math.max(1,this.step-from+left)));if(this.gone)break;if(left<=(this.host?0:this.want+2))break;await new Promise(r=>setTimeout(r,0));}}
+    catch(e){this.ui.end&&this.ui.end('Could not keep up: '+e.message);}
+    x.ge_fast(0);g.hurry=false;this.busy=false;this.ui.chase&&this.ui.chase(1);
+  }
+  /* the save screen belongs to the host; everybody waits for the answer and gets the same save */
+  async save(ask,q){
+    const no=++this.saveNo;if(this.host){const r=await ask(q);const j=JSON.stringify(r?{slot:r.slot,data:r.data?b64(r.data):null}:0);this.saveOuts[no]=await packZ(new TextEncoder().encode(j));return r;}
+    this.ui.hostSaves&&this.ui.hostSaves(true);while(this.saves[no]===undefined&&!this.gone)await new Promise(y=>{this.saveWait=y;setTimeout(y,300);});this.ui.hostSaves&&this.ui.hostSaves(false);const v=this.saves[no];return v?{slot:v.slot,data:v.data?un64(v.data):null}:null;
+  }
+}
+
+/* Website version of playing together: the players' devices talk straight to each other (WebRTC).
+   The free PeerJS service only introduces them; button presses then go directly from device to device, encrypted.
+   Same shape as the room on Claude: presence(state) sends my newest state, onPeers(f) hears everybody's. */
+async function webLink(code,host){
+  const id='fourheroes-'+code.toLowerCase(),P=new Map();let hear=null,n=0,gone=false,last=Date.now(),mine=null;
+  const opt=Object.assign({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}},window.LINKOPT||{});
+  const peer=host?new Peer(id,opt):new Peer(opt);
+  await new Promise((y,no)=>{const t=setTimeout(()=>no(Error('The free service that introduces players is not answering. Check your internet and try again.')),15000);
+    peer.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable')return;clearTimeout(t);const x=Error(e.type==='browser-incompatible'?'This browser cannot connect to other players.':'The free service that introduces players is not answering. Check your internet and try again.');x.taken=e.type==='unavailable-id';no(x);});}).catch(e=>{peer.destroy();throw e;});
+  const tell=()=>{if(hear&&!gone)hear([{peer:peer.id,sameTab:true,presence:mine||{}},...[...P].map(([k,o])=>({peer:k,sameTab:false,presence:o.m}))]);};
+  const drop=k=>{const o=P.get(k);if(!o)return;P.delete(k);try{o.c.close();}catch{}tell();};
+  const hook=c=>{
+    c.on('data',d=>{if(gone||!d||typeof d!=='object')return;if(d.bye){drop(c.peer);return;}if(!d.m||typeof d.m!=='object'||typeof d.n!=='number')return;let o=P.get(c.peer);
+      if(!o){if(P.size>11)return;o={n:-1};P.set(c.peer,o);}if(d.n<=o.n)return;o.c=c;o.n=d.n;o.m=d.m;o.at=Date.now();tell();});
+    c.on('close',()=>{const o=P.get(c.peer);if(o&&o.c===c&&!host)o.at=Math.min(o.at,Date.now()-5000);else if(o&&o.c===c)drop(c.peer);});c.on('error',()=>{});
+  };
+  if(host)peer.on('connection',hook);
+  let line=null,trying=0;
+  const dial=()=>{trying=Date.now();const c=peer.connect(id,{reliable:false,serialization:'json'});if(!c)return null;hook(c);if(line&&line!==c)try{line.close();}catch{}line=c;return c;};
+  if(!host)await new Promise((y,no)=>{const c=dial(),t=setTimeout(()=>no(Error('Could not reach the host. If you are both on mobile data, try Wi-Fi.')),25000);if(!c)return no(Error('Could not reach the host.'));
+    c.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(t);no(Error('There is no room with that code right now.'));}});}).catch(e=>{gone=true;peer.destroy();throw e;});
+  const again=()=>{if(!gone&&!peer.destroyed&&peer.disconnected)try{peer.reconnect();}catch{}};peer.on('disconnected',()=>setTimeout(again,1500));peer.on('error',()=>{});
+  const watch=setInterval(()=>{const now=Date.now();if(now-last>3500)for(const o of P.values())o.at=now;last=now; /* this device was asleep, not the others */
+    again();const h=host?null:P.get(id);if(!host&&(!h||now-h.at>4500)&&now-trying>6000)dial();for(const[k,o]of P)if(now-o.at>14000)drop(k);},1000);
+  const send=d=>{for(const c of host?[...P.values()].map(o=>o.c).concat(fresh()):[line])if(c&&c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<24000))try{c.send(d);}catch{}};
+  /* somebody who just connected and has not said anything yet must hear the host too */
+  const fresh=()=>{const o=[];for(const l of Object.values(peer.connections||{}))for(const c of l)if(c.open&&!(P.get(c.peer)&&P.get(c.peer).c===c)&&l[l.length-1]===c)o.push(c);return o;};
+  const bye=()=>{if(gone)return;send({bye:1});gone=true;clearInterval(watch);setTimeout(()=>peer.destroy(),250);};addEventListener('pagehide',e=>{if(!e.persisted)bye();});
+  return{presence:m=>{mine=m;if(!gone)send({n:++n,m});},onPeers:f=>{hear=f;setTimeout(tell,0);},me:()=>peer.id,leave:bye};
+}
+
+{
+const $=s=>document.querySelector(s),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
+/* the city on the start screen */
+{let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;let m='',n='',l='';
+for(let x=-10;x<810;){const w=34+R()*46,h=90+R()*120,y=360-h,t=R();m+=t<.35?`<path d="M${x} 460V${y}l${w/2} -${26+R()*40}l${w/2} ${26+R()*40}V460z"/>`:t<.6?`<path d="M${x} 460V${y}h${w*.3}v-16h${w*.4}v16h${w*.3}V460z"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${460-y}"/>`;x+=w+2;}
+for(let x=-20;x<820;){const w=60+R()*70,h=60+R()*110,y=400-h,g=R();n+=g<.4?`<path d="M${x} 460V${y}h${w*.16}l${w*.09} -${40+R()*30}l${w*.09} ${40+R()*30}h${w*.32}l${w*.09} -52l${w*.09} 52h${w*.16}V460z"/>`:`<path d="M${x} 460V${y}h${w*.12}v-10h${w*.12}v10h${w*.14}v-10h${w*.12}v10h${w*.14}v-10h${w*.12}v10h${w*.24}V460z"/>`;
+ for(let k=0;k<5;k++)if(R()<.7){const a=x+w*.14+R()*w*.6,b=y+22+R()*(h-30);if(b<318)l+=`<path d="M${a} ${b+15}v-9a4.5 4.5 0 0 1 9 0v9z" opacity="${(.5+R()*.5).toFixed(2)}"/>`;}x+=w-1;}
+$('#mid').innerHTML=m;$('#near').innerHTML=n;$('#lit').innerHTML=l;}
+
+const S={co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.parse(localStorage.getItem('fh')||'{}'));}catch{}
+const keepS=()=>{try{localStorage.setItem('fh',JSON.stringify(S));}catch{}};
+let game=null,disc=null,kept=false,full=false;
+const err=t=>{const e=$('#err');e.textContent=t;e.hidden=!t;};
+const WHY={notiso:'That file is not a PSP game image. Pick the .iso or .cso of LEGO Batman.',notgame:'That is a PSP game, but not LEGO Batman.',locked:'I could not find the game program in that file.',wrongversion:'This works with the US version of the game (ULUS-10380). This copy looks like a different version.'};
+const step=(t,p)=>{$('#step').textContent=t;$('#prog').style.width=Math.round((p||0)*100)+'%';};
+async function get(u,p0,p1,t){const r=await fetch(u);if(!r.ok)throw Error('The page could not load its own files. Reload and try again.');const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),c=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);k+=value.length;step(t,p0+(p1-p0)*(n?Math.min(1,k/n):.5));}const o=new Uint8Array(k);let a=0;for(const x of c){o.set(x,a);a+=x.length;}return o;}
+
+async function begin(d){
+  err('');$('#ready').hidden=true;$('#work').hidden=false;
+  try{
+    disc=d;step('Reading your game',.05);const prog=await d.program();
+    const[pack,music]=await Promise.all([get(SITE.game,.1,.6,'Loading the game code'),get(SITE.music,.6,.65,'Loading the game code')]);
+    const bin=Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(pack)).data),c=>c.charCodeAt(0));
+    step('Unlocking with your copy',.7);const wasm=await unlock(prog,bin);step('Building the city',.85);
+    $('#play').hidden=false;layout();
+    game=new Game({canvas:$('#screen'),disc:d,opt:{scale:scale()},on:{movie:$('#film'),save:saveScreen,error:fatal,end:()=>{window.leaving=true;location.reload();}}});game.auto=S.q==='auto';
+    game.slots=(await saves()).map(s=>s.slot);
+    await game.init(wasm,music,prog);step('Ready',1);$('#home').hidden=true;document.body.style.overflow='hidden';Sound.vol=S.vol;if(Sound.gain)Sound.set(S.vol);
+    game.run();awake();idle();if(hand==='keys')tell('keys');window.game=game;say(full?'There was no room to keep the game in this browser, so you will pick the file again next time.':matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches?'Turn your phone sideways for the big picture':'');
+    if(invited()){game.pause();Friends.open(()=>{layout();if(game.paused&&!game.net)game.run();});}
+  }catch(e){console.error(e);$('#play').hidden=true;$('#ready').hidden=false;$('#work').hidden=true;err(WHY[e.message]||(/memory|allocate/i.test(e.message)?'This device ran out of memory. Close other tabs and apps, then try again.':'It did not start: '+e.message));}
+}
+const scale=()=>{if(S.q!=='auto')return +S.q;const h=Math.min(innerHeight,innerWidth)*(devicePixelRatio||1);return h>900?3:h>640?2.5:2;};
+function fatal(e){console.error(e);note('The game file could not be read any more. Reload the page and pick it again.',1e9);}
+let nt;function note(t,ms=3200){const n=$('#note');n.textContent=t;n.hidden=!t;clearTimeout(nt);nt=setTimeout(()=>n.hidden=true,ms);}
+const say=t=>t&&note(t,5000);
+
+$('#go').onclick=()=>{Sound.start();if(kept)begin(kept);else $('#file').click();};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#ready').hidden=true;$('#work').hidden=false;step('Opening '+f.name,.02);try{const d=await Disc.fromFile(f);d.src.fromFile=true;if(S.keep!==0)await offerKeep(d);begin(d);}catch(x){$('#ready').hidden=false;$('#work').hidden=true;err(WHY[x.message]||'That file could not be opened: '+x.message);}};
+(async()=>{try{kept=await keptDisc();}catch{}if(kept){$('#go').textContent='Play';$('#hint').textContent='Your game is saved in this browser.';const o=el('<button class="plain">Use another game file</button>');o.onclick=()=>{Sound.start();$('#file').click();};$('#ready').append(o);}})();
+
+/* website: come in through a friend's link, or put the game on the Home Screen */
+if(SITE.web){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+  if(invited())$('#tip').textContent='You are invited to room '+invited()+'. Pick your own game file, then you can join.';
+  else if(ios&&!app)$('#tip').textContent='Best on iPhone: tap Share, then Add to Home Screen, and open it from there. The game gets the whole screen and your saves are safer. Do this first, the Home Screen app keeps its own copy of the game.';
+  $('#tip').hidden=!$('#tip').textContent;
+  /* a slip of the finger on a computer should not close a running game */
+  addEventListener('beforeunload',e=>{if(game&&!window.leaving&&hand!=='touch'&&game.tick>3600){e.preventDefault();e.returnValue='';}});
+  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* a copy inside the browser, so next time it is one tap */
+function offerKeep(d){return new Promise(async y=>{
+  let total=0;for(const[p,f]of d.files)if(KEEP.test(p))total+=f.n;let room=Infinity;try{const e=await navigator.storage.estimate();room=e.quota-e.usage;}catch{}
+  if(!('indexedDB'in window)||room<total*1.05)return y();
+  const s=sheet(`<h2>Keep it for next time?</h2><p>I can save the game inside this browser, so next time you just tap Play. It takes ${(total/1e9).toFixed(1)} GB and a minute or two.</p><button class="brick" id="k1">Save it, then play</button><button class="plain" id="k2">Just play</button>`,()=>{});
+  s.querySelector('#k2').onclick=()=>{s.remove();y();};
+  s.querySelector('#k1').onclick=async()=>{s.remove();try{if(navigator.storage.persist)navigator.storage.persist();await keepDisc(d,p=>step('Saving the game in this browser',p));}catch(e){try{await Store.tx('disc','readwrite',o=>o.clear());}catch{}full=true;}y();};
+});}
+function sheet(h,close){const s=el(`<div class="sheet"><div>${h}</div></div>`);$('#sheets').append(s);if(close)s.addEventListener('click',e=>{if(e.target===s&&s.dataset.x){s.remove();close();}});return s;}
+
+/* saves */
+async function saves(){try{const k=(await Store.keys()).filter(x=>String(x).startsWith('save/'));const r=[];for(const x of k){const v=await Store.get(x);if(v)r.push({slot:x.slice(5),...v});}return r.sort((a,b)=>b.at-a.at);}catch{return[];}}
+const when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+async function saveScreen(q){
+  const all=await saves(),put=async slot=>{await Store.put('save/'+slot,{data:q.data,title:q.title,detail:q.detail,at:Date.now()});return{slot};};
+  if(q.mode===1||q.mode===3)return put(q.name);
+  if(q.mode===0||q.mode===2){const v=all.find(x=>x.slot===q.name)||all[0];return v?{slot:v.slot,data:v.data}:null;}
+  if(q.mode===4&&!all.length)return null;
+  const T={4:['Load game','Which one?'],5:['Save game','Where should it go?'],6:['Delete a save','This cannot be undone.'],7:['Delete saves','This cannot be undone.']}[q.mode];if(!T)return null;
+  if(window.autoSlot)return q.mode===5?put(q.slots[0]||'USER000'):q.mode===4?{slot:all[0].slot,data:all[0].data}:null;
+  return new Promise(y=>{const s=sheet(`<h2>${T[0]}</h2><p>${T[1]}</p><div></div><button class="plain">Back</button>`),b=s.querySelector('div div'),end=r=>{s.remove();y(r);};s.querySelector('.plain').onclick=()=>end(null);
+    if(q.mode===5){const free=q.slots.find(n=>!all.some(a=>a.slot===n))||'USER000';const n=el('<button class="slot"><b>New save</b><span>Keeps the others as they are</span></button>');n.onclick=async()=>end(await put(free).catch(()=>null));b.append(n);}
+    for(const a of all){const n=el('<button class="slot"><b></b><span></span></button>');n.firstChild.textContent=a.title||'Save';n.lastChild.textContent=[a.detail,when(a.at)].filter(Boolean).join('\n');n.onclick=async()=>{if(q.mode===5)end(await put(a.slot).catch(()=>null));else if(q.mode===4)end({slot:a.slot,data:a.data});else{if(n.dataset.sure){await Store.del('save/'+a.slot);end({slot:a.slot});}else{n.dataset.sure=1;n.firstChild.textContent='Tap again to delete';}}};b.append(n);}});
+}
+
+/* the picture and the touch controls */
+const B={U:0x10,R:0x20,D:0x40,L:0x80,tri:0x1000,cir:0x2000,cro:0x4000,squ:0x8000,l:0x100,r:0x200,start:8,select:1};
+const ICON={tri:'<path d="M12 4 21 20H3z"/>',cir:'<circle cx="12" cy="12" r="8.6"/>',cro:'<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>',squ:'<rect x="4" y="4" width="16" height="16"/>'};
+let touch=0,tx=128,ty=128,zones=[],stick=null;
+/* Who is holding the game: 'touch' (fingers on the screen), 'pad' (controller) or 'keys' (keyboard).
+   Before anything is pressed we go by the device; after that by what the player really uses. The touch buttons are
+   on screen only while they are needed: they leave when a controller or keyboard takes over and return with the first touch. */
+const canTouch=()=>navigator.maxTouchPoints>0||'ontouchstart'in window;
+const guess=()=>canTouch()&&(matchMedia('(pointer:coarse)').matches||!matchMedia('(any-pointer:fine)').matches)?'touch':'keys';
+let hand=guess(),used=false;
+const needTouch=()=>S.tc==='on'||S.tc!=='off'&&(hand==='touch'||!!S.co&&canTouch()&&!(game&&game.net)&&guess()==='touch');
+const filming=()=>!$('#film').hidden;
+function take(h){used=true;if(h===hand)return;const was=needTouch();hand=h;P.clear();if(was&&!needTouch()){zones=[];stick=null;touches();$('#ctl').classList.add('off');setTimeout(()=>{if(!needTouch())layout();},220);}else layout();tell(h);idle();}
+/* one short hint the first time somebody plays this way */
+function tell(h){const k='hint_'+h;if(S[k]||!game||h==='touch')return;S[k]=1;keepS();note(h==='pad'?'Controller ready. SELECT (View or Share) opens the team menu':'Move: WASD or arrows. Jump K, hit J, use L, swap hero I. Team menu: Tab. Pause: Enter',8000);}
+/* mouse arrow and menu button get out of the way when nobody needs them */
+let it;function idle(){clearTimeout(it);pl.classList.remove('idle');it=setTimeout(()=>{if(hand!=='touch')pl.classList.add('idle');},2600);}
+/* screen edges the phone keeps for itself (notch, home bar) */
+const edge=el('<div style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>');document.body.append(edge);
+const edges=()=>{const c=getComputedStyle(edge);return[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(v=>parseFloat(v)||0);};let seenSize='';
+function layout(){
+  const w=innerWidth,h=innerHeight,c=$('#screen'),port=h>w,[et,er,eb,ea]=edges();seenSize=w+'x'+h+'x'+ea+'x'+et;
+  const k=480/272;let cw=Math.min(w,h*k),ch=cw/k,x=(w-cw)/2,y=port?Math.max(et+50,(h*.42-ch)/2):(h-ch)/2;
+  for(const q of[c,$('#film')])Object.assign(q.style,{width:cw+'px',height:ch+'px',left:x+'px',top:y+'px'});const d=Math.min(devicePixelRatio||1,3);const W=Math.round(cw*d),H=Math.round(ch*d);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  const z=$('#ctl');z.innerHTML='';z.classList.remove('off');zones=[];stick=null;const u=Math.min(port?w/5.6:h/5.2,92)*S.size,pad=port?14:Math.max(16,(w-cw)/2>u*1.6?((w-cw)/2-u*2.6)/2:16,ea*.7+4,er*.7+4),btm=Math.max(port?h*.1:h*.07,eb+8);
+  const add=(id,X,Y,W1,H1,html,cls='')=>{const e=el(`<div class="b ${cls}" style="left:${X}px;top:${Y}px;width:${W1}px;height:${H1}px;opacity:${S.clear}">${html}</div>`);z.append(e);zones.push({id,x:X,y:Y,w:W1,h:H1,e});return e;};
+  if(needTouch()&&filming())add('start',w-pad-104,h-btm-46,104,46,'Skip','pill');
+  else if(needTouch()){
+    const cx=w-pad-u*1.35,cy=h-btm-u*1.45,s=u*.92,o=u*.86;
+    for(const[id,dx,dy]of[['tri',0,-o],['cir',o,0],['cro',0,o],['squ',-o,0]])add(id,cx+dx-s/2,cy+dy-s/2,s,s,`<svg viewBox="0 0 24 24">${ICON[id]}</svg>`);
+    const sy=port?y+ch+18:Math.max(10,h*.03,et+6);
+    add('l',pad,sy,u*1.15,u*.56,'L','pill');add('r',w-pad-u*1.15,sy,u*1.15,u*.56,'R','pill');
+    if(port){const mw=78,my=Math.min(h-56,h-btm+u*.12);add('select',w/2-mw-8,my,mw,38,'SELECT','pill');add('start',w/2+8,my,mw,38,'START','pill');}
+    else{add('select',pad,sy+u*.56+12,u*1.15,Math.max(34,u*.44),'SELECT','pill');add('start',w-pad-u*1.15,sy+u*.56+12,u*1.15,Math.max(34,u*.44),'START','pill');}
+    const R=u*1.18;stick={cx:pad+R+(port?0:6),cy:h-btm-u*1.4,r:R};z.append(el(`<div id="stick" style="left:${stick.cx-R}px;top:${stick.cy-R}px;width:${2*R}px;height:${2*R}px;opacity:${S.clear}"></div>`),el(`<div id="nub" style="width:${R*.9}px;height:${R*.9}px;opacity:${S.clear}"></div>`));nub(0,0);
+  }
+  const g=el(`<button class="b" id="gear" aria-label="Menu" style="left:${w/2-22}px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;cursor:pointer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`);g.onclick=menu;z.append(g);
+}
+function nub(dx,dy){const n=$('#nub');if(!n)return;const r=stick.r;n.style.left=stick.cx+dx*r*.62-r*.45+'px';n.style.top=stick.cy+dy*r*.62-r*.45+'px';}
+const P=new Map();
+function touches(){let b=0,sx=0,sy=0,has=false;for(const p of P.values()){if(p.stick){let dx=(p.x-p.ox)/stick.r,dy=(p.y-p.oy)/stick.r;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}sx=dx;sy=dy;has=true;}else for(const z of zones){const mx=z.w*.14;if(p.x>z.x-mx&&p.x<z.x+z.w+mx&&p.y>z.y-mx&&p.y<z.y+z.h+mx)b|=B[z.id];}}
+  if((b&~touch)&&navigator.vibrate)navigator.vibrate(8);touch=b;for(const z of zones)z.e.classList.toggle('on',!!(b&B[z.id]));if(stick)nub(sx,sy);const l=Math.hypot(sx,sy),f=l<.16?0:Math.min(1,(l-.16)/.62);tx=has&&l?Math.round(128+sx/l*f*127):128;ty=has&&l?Math.round(128+sy/l*f*127):128;apply();}
+const pl=$('#play');
+pl.addEventListener('pointerdown',e=>{if(e.target.closest('#gear'))return;Sound.start();if(e.pointerType==='mouse')return;e.preventDefault();
+  /* the touch that brings the buttons back only does that: nobody can aim at a button that is not there yet */
+  if(hand!=='touch'){const hidden=!needTouch();take('touch');if(hidden)return;}
+  const on=stick&&e.clientX<innerWidth*.45&&!zones.some(z=>e.clientX>z.x-6&&e.clientX<z.x+z.w+6&&e.clientY>z.y-6&&e.clientY<z.y+z.h+6)&&![...P.values()].some(p=>p.stick);
+  const p={x:e.clientX,y:e.clientY,stick:on};if(on){const far=Math.hypot(e.clientX-stick.cx,e.clientY-stick.cy)>stick.r*1.3;p.ox=far?e.clientX:stick.cx;p.oy=far?e.clientY:stick.cy;}P.set(e.pointerId,p);touches();});
+pl.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY;touches();}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(P.delete(e.pointerId))touches();if(Sound.ctx&&Sound.ctx.state!=='running')Sound.ctx.resume();});
+for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])pl.addEventListener(t,e=>{if(!e.target.closest('#gear'))e.preventDefault();},{passive:false});
+pl.addEventListener('mousemove',e=>{if(e.movementX||e.movementY)idle();});new MutationObserver(()=>{if(!pl.hidden){P.clear();touches();layout();}}).observe($('#film'),{attributes:true,attributeFilter:['hidden']});
+for(const q of['(pointer:coarse)','(any-pointer:fine)'])matchMedia(q).addEventListener('change',()=>{if(!used){hand=guess();if(!pl.hidden)layout();}});
+/* while the game shows a story scene the buttons step back, they are not needed then */
+setInterval(()=>{if(game&&game.D)$('#ctl').classList.toggle('calm',game.D.getUint32(0x08804000+0x361744,true)!==0&&!P.size);},200);
+/* keyboard and controller */
+const K={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',KeyW:'U',KeyS:'D',KeyA:'L',KeyD:'R',KeyJ:'squ',KeyK:'cro',KeyL:'cir',KeyI:'tri',Space:'cro',KeyQ:'l',KeyE:'r',Enter:'start',Tab:'select',Backspace:'select'};const down=new Set();
+addEventListener('keydown',e=>{if(!game||game.paused&&!game.net||!K[e.code]||e.target.matches('input'))return;e.preventDefault();take('keys');down.add(e.code);apply();});addEventListener('keydown',e=>{if(e.code!=='Escape'||!game||pl.hidden)return;const s=document.querySelector('.sheet #m1');if(s)s.click();else if(!document.querySelector('.sheet'))menu();});addEventListener('keyup',e=>{if(down.delete(e.code))apply();});addEventListener('blur',()=>{down.clear();P.clear();touches();});
+function onePad(g){let b=0,x=128,y=128;{const q=i=>g.buttons[i]&&g.buttons[i].pressed;if(q(0))b|=B.cro;if(q(1))b|=B.cir;if(q(2))b|=B.squ;if(q(3))b|=B.tri;if(q(4)||q(6))b|=B.l;if(q(5)||q(7))b|=B.r;if(q(8))b|=B.select;if(q(9))b|=B.start;if(q(12))b|=B.U;if(q(13))b|=B.D;if(q(14))b|=B.L;if(q(15))b|=B.R;const ax=g.axes[0]||0,ay=g.axes[1]||0,l=Math.hypot(ax,ay);if(l>.2){const f=Math.min(1,(l-.2)/.7);x=Math.max(0,Math.min(255,Math.round(128+ax/l*f*127)));y=Math.max(0,Math.min(255,Math.round(128+ay/l*f*127)));}}return[b,x,y];}
+function gamepad(){const l=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).map(onePad);
+  if(S.co&&game&&!game.net){const c=game.co||{mask:1,pad:[]};l.slice(0,3).forEach((p,i)=>{if(p[0])c.mask|=2<<i;c.pad[i+1]=p;});for(let i=l.length;i<3;i++)c.mask&=~(2<<i);game.co=c;return[0,128,128];}
+  if(game)game.co=null;return l.find(p=>p[0]||p[1]!==128||p[2]!==128)||[0,128,128];}
+let gp=[0,128,128];function apply(){if(!game)return;let b=touch|gp[0];for(const c of down)b|=B[K[c]];let x=tx!==128||ty!==128?tx:gp[1],y=tx!==128||ty!==128?ty:gp[2];
+  /* the stick also moves through the menus */
+  const st=game.menuUp&&game.menuUp();if(st||game.sticky){if(y<48)b|=B.U;if(y>208)b|=B.D;if(x<48)b|=B.L;if(x>208)b|=B.R;}
+  game.pad=b;game.sx=x;game.sy=y;}
+/* a controller also works the page's own menus: up and down choose, ✕ presses, ○ goes back, left and right move a slider */
+let mute=false,nv=0;function menus(l){let b=0;for(const[k,x,y]of l)b|=k|(y<40?B.U:0)|(y>216?B.D:0)|(x<40?B.L:0)|(x>216?B.R:0);const hit=b&~nv;nv=b;const s=[...document.querySelectorAll('.sheet')].pop()||(pl.hidden?$('#home'):null);if(!s){if(mute&&!b)mute=false;return mute;}
+  if(!hit)return true;const f=[...s.querySelectorAll('button,input:not([type=file]),summary')].filter(e=>e.offsetParent&&!e.disabled),i=f.indexOf(document.activeElement),e=f[i],go=j=>{const q=f[Math.max(0,Math.min(f.length-1,j))];if(q){q.focus({preventScroll:false});q.scrollIntoView({block:'nearest'});}};
+  if(hit&(B.U|B.D))go(i<0?0:i+(hit&B.D?1:-1));else if(hit&(B.L|B.R)&&e){if(e.type==='range'){e.value=+e.value+(hit&B.R?.1:-.1);e.dispatchEvent(new Event('input',{bubbles:true}));}else if(e.closest('.seg'))go(i+(hit&B.R?1:-1));}
+  else if(hit&(B.cro|B.start)){if(e)e.click();else go(0);mute=true;}else if(hit&B.cir){const k=s.querySelector('#m1,#f3,#g0,#k2,.back');if(k)k.click();mute=true;}return true;}
+/* read 125 times a second. A worn stick that drifts a little must not count as somebody playing */
+let had=0,lost=0,seenAt=0,home=false;setInterval(()=>{const raw=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).map(onePad),busy=raw.length?menus(raw):false,n=busy?[0,128,128]:gamepad(),now=performance.now();
+  if(n.some((v,i)=>v!==gp[i])){gp=n;apply();}
+  if(!P.size&&game&&!S.co&&raw.some(r=>r[0]||Math.hypot(r[1]-128,r[2]-128)>70))take('pad');
+  if(now-seenAt<250)return;const slept=now-seenAt>1500;seenAt=now;const l=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected),m=l.some(g=>g.buttons[16]&&g.buttons[16].pressed);
+  if(m&&!home&&game&&!document.querySelector('.sheet'))menu();home=m;
+  if(l.length){had=l.length;lost=0;}else if(had&&!document.hidden&&!slept&&++lost>=5){had=lost=0;if(hand==='pad'){hand=guess();layout();if(game&&!game.net&&!game.paused&&!document.querySelector('.sheet'))menu();note('Controller disconnected',3500);}}},8);
+
+/* menu */
+function menu(){
+  if(!game)return;const live=!!game.net;if(live&&Friends.box)return;if(!live)game.pause();
+  const seg=(k,o)=>`<span class="seg" data-k="${k}">${o.map(([v,t])=>`<button aria-pressed="${String(S[k])===String(v)}" data-v="${v}">${t}</button>`).join('')}</span>`;
+  const s=sheet(`<h2>${live?'Playing together':'Paused'}</h2>
+  <button class="brick" id="m1">Back to the game</button><button class="brick two" id="m2">Play with friends</button>
+  <div class="row" style="margin-top:18px">Sound <input type="range" id="vol" min="0" max="1" step=".05" value="${S.vol}" aria-label="Sound"></div>
+  <div class="row">Sharpness ${seg('q',[['auto','Auto'],['1.5','Fast'],['3','Sharp']])}</div>
+  <div class="row">Buttons ${seg('size',[['.85','Small'],['1','Normal'],['1.18','Big']])}</div>
+  <div class="row">Button look ${seg('clear',[['.35','Faint'],['1','Clear']])}</div>
+  <div class="row">Touch buttons ${seg('tc',[['auto','Auto'],['on','Always'],['off','Off']])}</div>
+  <div class="row">Controllers ${seg('co',[['0','All player 1'],['1','One each']])}</div>
+  <button class="plain" id="m3">Full screen</button><button class="plain" id="m4">Back to the start screen</button>`,()=>{});
+  const out=()=>{s.remove();layout();if(!live&&game.paused)game.run();};
+  s.querySelector('#m1').onclick=()=>{Sound.start();out();};s.querySelector('#vol').oninput=e=>{S.vol=+e.target.value;Sound.set(S.vol);keepS();};
+  for(const g of s.querySelectorAll('.seg'))g.onclick=e=>{const v=e.target.dataset.v;if(!v)return;const k=g.dataset.k;S[k]=isNaN(+v)?v:+v;keepS();for(const b of g.children)b.setAttribute('aria-pressed',b===e.target);if(k==='q'){game.auto=v==='auto';game.gl.setScale(scale());}};
+  s.querySelector('#m2').onclick=()=>{s.remove();window.Friends?Friends.open(out):out();};
+  const f=s.querySelector('#m3');if(!document.documentElement.requestFullscreen)f.remove();else f.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});out();};
+  s.querySelector('#m4').onclick=e=>{if(e.target.dataset.s){window.leaving=true;location.reload();}else{e.target.dataset.s=1;e.target.textContent='Tap again: anything not saved is lost';}};
+}
+/* phones report the new size late after turning, so look a few times and rebuild only when something changed */
+const resized=()=>{if(pl.hidden)return;const[a,,,d]=edges();if(seenSize!==innerWidth+'x'+innerHeight+'x'+d+'x'+a){P.clear();touches();layout();}};addEventListener('resize',resized);if(window.visualViewport)visualViewport.addEventListener('resize',resized);addEventListener('orientationchange',()=>{for(const t of[0,120,350,700,1200])setTimeout(resized,t);});
+/* keeps the screen on, also when playing with a controller */
+let lock=null;const awake=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});};
+document.addEventListener('visibilitychange',()=>{if(!game)return;if(!document.hidden)awake();if(document.hidden){if(!game.net&&!game.paused){game.pause();game.back=true;}if(Sound.ctx)Sound.ctx.suspend();}else{if(Sound.ctx)Sound.ctx.resume();if(game.back&&!document.querySelector('.sheet')){game.back=false;game.run();}else if(game.back){game.back=false;}}});
+
+/* friends */
+window.Friends={
+  async open(out){
+    if(game.net){this.lobby(out);return;}
+    const s=sheet(`<h2>Play with friends</h2><p>Up to four people, each on their own device with their own copy of the game. Everybody plays in the same level, one hero each.</p>
+    <label for="nm">Your name</label><input type="text" id="nm" maxlength="12" autocomplete="off" style="font-size:19px;letter-spacing:0;text-transform:none;margin:4px 0 6px">
+    <button class="brick" id="f1">Start a room</button>
+    <div class="row" style="border:0;margin-top:20px"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code"><button class="plain" id="f2" style="margin:0;width:auto">Join</button></div>
+    <p id="fm" role="status"></p><button class="plain" id="f3">Back</button>`),q=x=>s.querySelector(x),say=t=>{q('#fm').textContent=t;};
+    q('#nm').value=S.nm||'';if(invited())q('#code').value=invited();const nick=()=>{S.nm=q('#nm').value.trim()||'Player';keepS();return S.nm;};
+    q('#f3').onclick=()=>{s.remove();out();};
+    const go=async(host,code)=>{const name=nick();say('Connecting');q('#f1').disabled=q('#f2').disabled=true;try{let w=null;for(let i=0;!w;i++)try{w=await this.wire(code,host);}catch(e){if(!e.taken||i>4)throw e;code=newCode();}s.remove();this.code=code;this.host=host;this.make(w,host,name,out);this.lobby(out);}catch(e){say(e.message);q('#f1').disabled=q('#f2').disabled=false;}};
+    q('#f1').onclick=()=>{go(true,newCode());};
+    q('#f2').onclick=()=>{const c=q('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('A code is four letters.');go(false,c);};
+  },
+  async wire(code,host){
+    if(SITE.web)return webLink(code,host);
+    const no='This page cannot connect to other people here. Everyone needs to be signed in to Claude and invited to this page by its owner.';
+    if(!window.claude||!claude.use)throw Error(no);const room=await Promise.race([claude.use('room'),new Promise(y=>setTimeout(y,30000))]);if(!room)throw Error(no);
+    /* connected? a visitor who is not signed in or not invited gets an error here */
+    await new Promise((y,n)=>{const t=setTimeout(()=>n(Error('The connection did not answer. Try again in a moment.')),15000),off=room.onConnection(c=>{if(c){clearTimeout(t);off&&setTimeout(off,0);y();}},()=>{clearTimeout(t);n(Error(no));});});
+    /* everybody on this page shares one channel; the code says who belongs together */
+    const keys=new Set();let off=null;const mine=p=>p.sameTab||(p.presence&&p.presence.rm===code);
+    return{presence:m=>{const o={rm:code};for(const k of keys)if(!(k in m))o[k]=null;for(const k in m)if(m[k]!==undefined){o[k]=m[k];keys.add(k);}room.presence(o).catch(()=>{});},
+      onPeers:f=>{off=room.onPeers(c=>f(c.peers.filter(mine)),()=>f([]));},me:()=>(room.peers().find(p=>p.sameTab)||{}).peer,leave:()=>{off&&off();const o={rm:null};for(const k of keys)o[k]=null;room.presence(o).catch(()=>{});}};
+  },
+  make(w,host,name,out){
+    const ver=VERSION+'-'+(disc.files.get('psp_game/usrdir/game.dat')||{}).n;let bar=null;
+    this.net=new Net(game,w,{host,name,ver,ui:{note:t=>note(t),lobby:()=>this.draw&&this.draw(),
+      begin:()=>{if(this.box){this.box.remove();this.box=null;}layout();Sound.start();},
+      chase:p=>{if(p>=1){if(bar){bar.remove();bar=null;}return;}if(!bar){bar=sheet('<h2>Getting everyone together</h2><p>Catching up with the game.</p><div class="bar"><i></i></div>');}bar.querySelector('i').style.width=Math.round(p*100)+'%';},
+      wait:on=>{if(on)note('Waiting for the connection',1e6);else note('');},hostSaves:on=>{if(on)note('The host is at the save screen',1e6);else note('');},
+      end:t=>{note(t,6000);}}});
+  },
+  lobby(out){
+    const n=this.net,s=this.box=sheet(`<h2>Room <span style="letter-spacing:.12em"></span></h2><p>${this.host?(SITE.web?'Send the link, or let friends type this code on the same page. Everybody needs their own copy of the game.':'Friends open this page, load their own game file, tap Play with friends and type the code. New friends need an invite as Commenter first.'):'You are in. The host starts the game.'}</p>${this.host&&SITE.web?'<button class="brick two" id="gi">Send the invite link</button>':''}<div id="who"></div>
+    ${this.host?`<button class="brick" id="g1">${n.on?'Start again from the title':'Start the game'}</button><p style="margin-top:12px">Everyone starts at the title screen together. Load your save there and it counts for the whole room.</p>`:''}
+    ${!this.host?'':SITE.web?'':'<claude-share hidden><button class="plain" type="button">Invite friends to this page</button></claude-share>'}${n.on?'<button class="plain" id="g0">Back to the game</button>':''}<button class="plain" id="g2">Leave the room</button>`);
+    s.querySelector('h2 span').textContent=this.code;
+    this.draw=()=>{const w=s.querySelector('#who');if(!w)return;w.textContent='';const l=this.host?[[n.name+' (you, host)',1],...[...n.friends.values()].map(f=>[f.name,f.slot+1])]:[[n.name+' (you)',(n.slot||0)+1]];for(const[t,k]of l){const d=el('<div class="row"><span></span><b></b></div>');d.firstChild.textContent=t;d.lastChild.textContent=k>1||this.host?'Hero '+k:'';w.append(d);}};this.draw();
+    const g=s.querySelector('#g1');if(g)g.onclick=async()=>{Sound.start();n.start((await saves()).map(s=>s.slot));};const b=s.querySelector('#g0');if(b)b.onclick=()=>{s.remove();this.box=null;layout();};
+    const gi=s.querySelector('#gi');if(gi)gi.onclick=()=>invite(this.code);s.querySelector('#g2').onclick=()=>{const was=n.on;n.close();this.net=null;s.remove();this.box=null;if(was)saves().then(l=>game.reset(1,l.map(s=>s.slot)));out();if(game.paused)game.run();};
+  }
+};
+function newCode(){const A='BCDFGHJKLMNPQRSTVWXZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+/* website: a friend's link carries the room code (…#ABCD) */
+function invited(){const c=SITE.web&&/^#([a-z]{4})$/i.exec(location.hash);return c?c[1].toUpperCase():'';}
+async function invite(code){const url=location.origin+location.pathname+'#'+code,text='Play Four heroes with me. Room code '+code;try{if(navigator.share){await navigator.share({title:'Four heroes',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);note('Link copied. Send it to your friends',4000);}catch{note(url,15000);}}
+window.UI={sheet,note,el,$,saves,apply};
+}
+
+</script>
+</body></html>
