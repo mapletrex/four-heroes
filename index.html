@@ -76,6 +76,7 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <p>Turn your phone sideways. Left thumb moves, right thumb has the four buttons. <b>△</b> swaps to the hero next to you, and <b>SELECT</b> opens the team menu, where you choose who heroes 3 and 4 are.</p>
 <p>A controller works too: connect it and press any button. On a keyboard: arrows or WASD to move, <b>J K L I</b> for □ ✕ ○ △, <b>Q E</b> for L and R, <b>Enter</b> for START, <b>Tab</b> for SELECT.</p>
 <p>The gear at the top holds sound, sharpness, saves and playing with friends.</p></details>
+<details id="fr" hidden><summary>Playing with friends</summary><p>Everybody opens this page on their own device with their own copy of the game. One of you opens the menu in the game, taps <b>Play with friends</b> and sends the link.</p><button class="plain" id="ct" style="max-width:320px">Test the connection</button><p id="ctr" role="status" style="margin-top:10px"></p></details>
 <details><summary>What this is</summary><p>A fan-made version for people who own the game. No pictures, music or levels from the game are on this page: without your own copy it cannot start. Not made or approved by the companies behind the game. The music decoder is at3_standalone (LGPL, from FFmpeg and PPSSPP).</p></details>
 </section></main>
 <div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div></div>
@@ -592,6 +593,12 @@ if(SITE.web){
   if(invited())$('#tip').textContent='You are invited to room '+invited()+'. Pick your own game file, then you can join.';
   else if(ios&&!app)$('#tip').textContent='Best on iPhone: tap Share, then Add to Home Screen, and open it from there. The game gets the whole screen and your saves are safer. Do this first, the Home Screen app keeps its own copy of the game.';
   $('#tip').hidden=!$('#tip').textContent;
+  /* one tap to see if this device and network can play with friends: two ends of a room meet right here, over the real service */
+  $('#fr').hidden=false;$('#ct').onclick=async()=>{const say=t=>{$('#ctr').textContent=t;};$('#ct').disabled=true;say('Asking the service');let a=null,b=null;const t0=performance.now();
+    try{const code=newCode();a=await webLink(code,true);const t1=performance.now();say('Connecting');b=await webLink(code,false);const t2=performance.now();
+      const ms=await new Promise((y,n)=>{const T=setTimeout(()=>n(Error('Connected, but nothing came through. Try another network.')),8000),at=[],d=[];let k=0;a.onPeers(l=>{const f=l.find(p=>!p.sameTab&&p.presence);if(f)a.presence({e:f.presence.k});});b.onPeers(l=>{const h=l.find(p=>!p.sameTab&&p.presence);if(h&&at[h.presence.e]&&!d[h.presence.e]){d[h.presence.e]=performance.now()-at[h.presence.e];if(Object.keys(d).length>=20){clearTimeout(T);clearInterval(I);y(Object.values(d).sort((x,y)=>x-y)[10]);}}});const I=setInterval(()=>{at[++k]=performance.now();b.presence({k});},33);});
+      say('It works. The service answered in '+((t1-t0)/1000).toFixed(1)+' s, the connection was up in '+((t2-t1)/1000).toFixed(1)+' s, and a button press takes '+Math.max(1,Math.round(ms))+' ms there and back on this device.');}
+    catch(e){say('It does not work here: '+e.message);}finally{if(b)b.leave();if(a)setTimeout(()=>a.leave(),300);$('#ct').disabled=false;}};
   /* a slip of the finger on a computer should not close a running game */
   addEventListener('beforeunload',e=>{if(game&&!window.leaving&&hand!=='touch'&&game.tick>3600){e.preventDefault();e.returnValue='';}});
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
