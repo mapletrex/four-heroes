@@ -1,5 +1,5 @@
 /* keeps the page on the device, so it opens fast and also without internet. The game file is never handled here. */
-const NAME='four-heroes-0fdb3f30',FILES=['./','peerjs.min.js','icon-180.png','icon.png','manifest.webmanifest',...["game.json?v=0801e880","music.wasm?v=100b8078"]];
+const NAME='four-heroes-999b54f4',FILES=['./','peerjs.min.js','icon-180.png','icon.png','manifest.webmanifest',...["game.json?v=0801e880","music.wasm?v=100b8078"]];
 addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)).then(()=>skipWaiting()));});
 addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('four-heroes-')&&n!==NAME).map(n=>caches.delete(n)))).then(()=>clients.claim()));});
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

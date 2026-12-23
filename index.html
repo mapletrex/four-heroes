@@ -68,7 +68,7 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <div id="ready">
 <button class="brick" id="go">Pick your game file</button>
 <input type="file" id="file" hidden>
-<p class="line" id="hint">Choose the .iso or .cso you already play. It stays on this device.</p>
+<p class="line" id="hint">Choose your LEGO Batman .iso or .cso. The original and our own versions all work the same here. It stays on this device.</p>
 </div>
 <div id="work" hidden><p class="line" id="step">Opening your game</p><div class="bar"><i id="prog"></i></div></div>
 <p class="err" id="err" hidden></p>
@@ -226,6 +226,7 @@ class Disc{
   constructor(src){this.src=src;this.files=new Map();this.open=[];this.cache=new Map();this.want=null;this.max=96;}
   static async fromFile(f){
     const head=new DataView(await f.slice(0,24).arrayBuffer());
+    if(head.byteLength>=4&&head.getUint32(0)===0x504B0304)throw Error('zip');
     let read;
     if(head.byteLength>=24&&head.getUint32(0)===0x4349534F){ /* CSO: packed blocks */
       const total=Number(head.getBigUint64(8,true)),bs=head.getUint32(16,true),sh=head.getUint8(21),n=Math.ceil(total/bs);const ix=new Uint32Array(await f.slice(24,24+(n+1)*4).arrayBuffer());
@@ -520,7 +521,7 @@ class Net{
    Same shape as the room on Claude: presence(state) sends my newest state, onPeers(f) hears everybody's. */
 async function webLink(code,host){
   const id='fourheroes-'+code.toLowerCase(),P=new Map();let hear=null,n=0,gone=false,last=Date.now(),mine=null;
-  const opt=Object.assign({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}},window.LINKOPT||{});
+  const opt=Object.assign({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]}},window.LINKOPT||{});
   const peer=host?new Peer(id,opt):new Peer(opt);
   await new Promise((y,no)=>{const t=setTimeout(()=>no(Error('The free service that introduces players is not answering. Check your internet and try again.')),15000);
     peer.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable')return;clearTimeout(t);const x=Error(e.type==='browser-incompatible'?'This browser cannot connect to other players.':'The free service that introduces players is not answering. Check your internet and try again.');x.taken=e.type==='unavailable-id';no(x);});}).catch(e=>{peer.destroy();throw e;});
@@ -559,7 +560,7 @@ const S={co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.
 const keepS=()=>{try{localStorage.setItem('fh',JSON.stringify(S));}catch{}};
 let game=null,disc=null,kept=false,full=false;
 const err=t=>{const e=$('#err');e.textContent=t;e.hidden=!t;};
-const WHY={notiso:'That file is not a PSP game image. Pick the .iso or .cso of LEGO Batman.',notgame:'That is a PSP game, but not LEGO Batman.',locked:'I could not find the game program in that file.',wrongversion:'This works with the US version of the game (ULUS-10380). This copy looks like a different version.'};
+const WHY={notiso:'That file is not a PSP game image. Pick the .iso or .cso of LEGO Batman.',zip:'That is a zip. Open it in the Files app first (one tap), then pick the .iso that comes out.',notgame:'That is a PSP game, but not LEGO Batman.',locked:'I could not find the game program in that file.',wrongversion:'This works with the US version of the game (ULUS-10380). This copy looks like a different version.'};
 const step=(t,p)=>{$('#step').textContent=t;$('#prog').style.width=Math.round((p||0)*100)+'%';};
 async function get(u,p0,p1,t){const r=await fetch(u);if(!r.ok)throw Error('The page could not load its own files. Reload and try again.');const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),c=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);k+=value.length;step(t,p0+(p1-p0)*(n?Math.min(1,k/n):.5));}const o=new Uint8Array(k);let a=0;for(const x of c){o.set(x,a);a+=x.length;}return o;}
 
@@ -598,7 +599,7 @@ if(SITE.web){
     try{const code=newCode();a=await webLink(code,true);const t1=performance.now();say('Connecting');b=await webLink(code,false);const t2=performance.now();
       const ms=await new Promise((y,n)=>{const T=setTimeout(()=>n(Error('Connected, but nothing came through. Try another network.')),8000),at=[],d=[];let k=0;a.onPeers(l=>{const f=l.find(p=>!p.sameTab&&p.presence);if(f)a.presence({e:f.presence.k});});b.onPeers(l=>{const h=l.find(p=>!p.sameTab&&p.presence);if(h&&at[h.presence.e]&&!d[h.presence.e]){d[h.presence.e]=performance.now()-at[h.presence.e];if(Object.keys(d).length>=20){clearTimeout(T);clearInterval(I);y(Object.values(d).sort((x,y)=>x-y)[10]);}}});const I=setInterval(()=>{at[++k]=performance.now();b.presence({k});},33);});
       say('It works. The service answered in '+((t1-t0)/1000).toFixed(1)+' s, the connection was up in '+((t2-t1)/1000).toFixed(1)+' s, and a button press takes '+Math.max(1,Math.round(ms))+' ms there and back on this device.');}
-    catch(e){say('It does not work here: '+e.message);}finally{if(b)b.leave();if(a)setTimeout(()=>a.leave(),300);$('#ct').disabled=false;}};
+    catch(e){say(a&&!b?'The service answered, but this network blocks direct connections between players. Try again on Wi-Fi or on mobile data.':'It does not work here: '+e.message);}finally{if(b)b.leave();if(a)setTimeout(()=>a.leave(),300);$('#ct').disabled=false;}};
   /* a slip of the finger on a computer should not close a running game */
   addEventListener('beforeunload',e=>{if(game&&!window.leaving&&hand!=='touch'&&game.tick>3600){e.preventDefault();e.returnValue='';}});
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
