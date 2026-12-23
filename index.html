@@ -39,7 +39,7 @@ a{color:var(--lamp)}[hidden]{display:none!important}
 .b.pill{border-radius:12px;font-size:13px;font-weight:800}
 #stick{position:absolute;border-radius:50%;border:2px solid #ffffff44;background:#ffffff10}#nub{position:absolute;border-radius:50%;background:#ffffff66;border:2px solid #fff9}
 #ctl{transition:opacity .2s}#ctl.off{opacity:0}#ctl.calm{opacity:.3}#ctl .b,#stick,#nub{animation:in .18s ease-out}@keyframes in{from{opacity:0}}
-#gear{opacity:.6;transition:opacity .3s}.idle{cursor:none}.idle #gear{opacity:0}#gear:focus-visible{opacity:1}
+#gear svg{width:22px;height:22px;flex:none}#gear{padding:0;opacity:.6;transition:opacity .3s}.idle{cursor:none}.idle #gear{opacity:0}#gear:focus-visible{opacity:1}
 #note{position:absolute;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 52px);transform:translateX(-50%);background:#000b;border-radius:10px;padding:7px 14px;font-size:15px;pointer-events:none;max-width:86vw;text-align:center}
 .sheet{position:fixed;inset:0;background:#0d0615d9;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}
 .sheet>div{width:100%;max-width:440px;background:var(--panel);border-radius:16px;padding:20px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -88,7 +88,7 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div><pre id="perf" hidden></pre></div>
 <div id="sheets"></div>
 <script src="peerjs.min.js"></script><script>
-const VERSION='f50f27fb',PAGEVER='38674964',BUILD=29967745,SITE={"web":1,"game":"game.json?v=f50f27fb","music":"music.wasm?v=100b8078"};
+const VERSION='f50f27fb',PAGEVER='36eea481',BUILD=29967802,SITE={"web":1,"game":"game.json?v=f50f27fb","music":"music.wasm?v=100b8078"};
 /* Loads the player's own game program next to the browser version and connects the two. Used by the page and by the tests. */
 const BASE=0x08804000,DATA0=0x318680,DATA1=0x361108;
 function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer */
@@ -127,8 +127,11 @@ uniform vec2 K;out vec4 vc;out vec4 vs;out vec3 vt;void main(){gl_Position=p;vc=
   const FS=`#version 300 es
 precision highp float;precision highp int;in vec4 vc;in vec4 vs;in vec3 vt;uniform sampler2D T;uniform ivec4 A;uniform ivec3 B;uniform vec3 E;uniform vec3 G;uniform vec2 X;out vec4 o;
 bool cmp(int f,int a,int b){return f==1?true:f==0?false:f==2?a==b:f==3?a!=b:f==4?a<b:f==5?a<=b:f==6?a>b:a>=b;}
-void main(){vec4 c=vc;int fl=A.x;
-if((fl&1)!=0){vec4 t=vt.z==1.0?texture(T,vt.xy):texture(T,vt.xy/vt.z);if((fl&2048)!=0)t.a=1.0;int f=A.y&7;bool al=(A.y&256)!=0;
+void main(){
+/* The texture is read first, before anything is decided. A graphics chip works out how small a texture appears by comparing neighbouring
+   pixels; if they take different ways through the program it guesses, and on iPhones that gave speckles all over the picture */
+vec4 t=texture(T,vt.xy/(abs(vt.z-1.0)<1e-4?1.0:vt.z));vec4 c=vc;int fl=A.x;
+if((fl&1)!=0){if((fl&2048)!=0)t.a=1.0;int f=A.y&7;bool al=(A.y&256)!=0;
 if(f==0){c.rgb*=t.rgb;if(al)c.a*=t.a;}else if(f==1){c.rgb=al?mix(c.rgb,t.rgb,t.a):t.rgb;}else if(f==2){c.rgb=mix(c.rgb,E,t.rgb);if(al)c.a*=t.a;}else if(f==3){c.rgb=t.rgb;if(al)c.a=t.a;}else{c.rgb+=t.rgb;if(al)c.a*=t.a;}
 if((A.y&65536)!=0)c.rgb*=2.0;}
 c.rgb+=vs.rgb;c=clamp(c,0.0,1.0);
@@ -206,6 +209,8 @@ precision highp float;in vec2 v;uniform sampler2D T;uniform vec3 G;out vec4 o;vo
   function fbx(){const f={t:gl.createTexture(),f:gl.createFramebuffer()};gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGB10_A2,W*S,H*S);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.t,0);gl.activeTexture(gl.TEXTURE0);return f;}
   function copy(f){if(!scratch)scratch=fbx();gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,scratch.f);gl.blitFramebuffer(0,0,W*S,H*S,0,0,W*S,H*S,gl.COLOR_BUFFER_BIT,gl.NEAREST);return scratch;}
   return{
+    /* no old picture may shine through after loading */
+    wipe(){for(const f of fbs.values()){gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);}copied=scene=source=0;curfb=-1;},
     gl,flush,setScale,get scale(){return S;},stats(){const r=[draws,tris];draws=tris=0;return r;},
     tex(id,w,h,p){let t=tex[id];if(!t)t=tex[id]=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(mem,p,w*h*4));if(FMIP)gl.generateMipmap(gl.TEXTURE_2D);},
@@ -258,15 +263,18 @@ class Disc{
   async bytes(path){const f=this.files.get(path);if(!f)return null;return this.src.read(f.o,f.n);}
   async program(){for(const n of['psp_game/sysdir/boot.bin','psp_game/sysdir/eboot.bin']){const b=await this.bytes(n);if(b&&b[0]===0x7F&&b[1]===0x45)return b;}throw Error('locked');}
   /* what the running game asks for */
-  fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');const f=this.files.get(p);if(!f)return -1;let h=this.names.indexOf(p);if(h<0){h=this.names.length;this.open.push(f);this.names.push(p);}
+  fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');
+    /* the game only ever sees the files that the copy in the browser has too. So playing from the picked file and from the kept copy,
+       or two friends of which one does this and one that, are exactly the same game */
+    const f=KEEP.test(p)&&this.files.get(p);if(!f)return -1;let h=this.names.indexOf(p);if(h<0){h=this.names.length;this.open.push(f);this.names.push(p);}
     /* music: have the start ready, and the start of its calm or action twin too, because the game jumps between them */
     if(/\.at3$/.test(p))for(const q of[p,p.replace(/_(qui|act)\.at3$/,(_,x)=>x==='qui'?'_act.at3':'_qui.at3')]){const g=this.files.get(q);if(g)this.ahead(Math.floor(g.o/CHUNK),g);}
     return h;}
   /* after waking a frozen game: the files it had open, in the same places */
-  reopen(names){this.names=[];this.open=[];this.want=null;for(const p of names){const f=this.files.get(p);if(!f)throw Error('missing '+p);this.names.push(p);this.open.push(f);}}
+  reopen(names){this.names=[];this.open=[];this.want=null;for(const p of names){this.names.push(p);this.open.push(this.files.get(p)||{o:0,n:0,gone:true});}} /* a file that is not here (the disc's icon) must never stop a save from opening */
   get(i){const c=this.pin.get(i)||this.cache.get(i);return c instanceof Uint8Array?c:null;}
   fsize(h){return this.open[h].n;}
-  fread(mem,h,off,dst,len){const f=this.open[h],a=f.o+off,i0=Math.floor(a/CHUNK),i1=Math.floor((a+len-1)/CHUNK);let miss=null;
+  fread(mem,h,off,dst,len){const f=this.open[h];if(f.gone){mem.fill(0,dst,dst+len);return len;}const a=f.o+off,i0=Math.floor(a/CHUNK),i1=Math.floor((a+len-1)/CHUNK);let miss=null;
     for(let i=i0;i<=i1;i++)if(!this.get(i))(miss=miss||[]).push(i);
     if(miss){this.want=miss;return -1;}
     for(let i=i0;i<=i1;i++){const c=this.get(i);if(this.cache.delete(i))this.cache.set(i,c);const s=i*CHUNK,from=Math.max(a,s),to=Math.min(a+len,s+CHUNK);mem.set(c.subarray(from-s,to-s),dst+from-a);}
@@ -317,7 +325,7 @@ class Resampler{ /* any speed, keeps its place between calls */
     const L=this.L,R=this.R,end=this.n-TAPS/2-1;let p=this.pos,n=0;while(n<max&&p<end){const i=Math.floor(p),f=(p-i)*PH,q=Math.floor(f),g=f-q,o=q*TAPS,b=i-TAPS/2+1;let x=0,y=0;for(let k=0;k<TAPS;k++){const c=SINC[o+k]+(SINC[o+TAPS+k]-SINC[o+k])*g;x+=L[b+k]*c;y+=R[b+k]*c;}l[at+n]=x;r[at+n]=y;n++;p+=step;}
     this.pos=p;return n;}
 }
-const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler(),cushion:0,least:.06,slack:0,late:0,fade:0,win:0,low:1,calm:0,tmpL:new Float32Array(16384),tmpR:new Float32Array(16384),wide:.006,guard:.006,jump:0,pn:0,pt:0,
+const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler(),cushion:0,least:.06,slack:0,late:0,fade:0,over:false,win:0,low:1,calm:0,tmpL:new Float32Array(16384),tmpR:new Float32Array(16384),wide:.006,guard:.006,jump:0,pn:0,pt:0,
   async start(){
     if(this.ctx&&this.ctx.state!=='closed'){if(this.ctx.state!=='running'&&!document.hidden)this.wake();return;}
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
@@ -327,7 +335,7 @@ const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler
   },
   /* after a call, Siri or the lock screen iPhones can leave the sound stuck: try to wake it, build a new one if that fails */
   wake(){const c=this.ctx;c.resume().catch(()=>{});clearTimeout(this.wk);this.wk=setTimeout(()=>{if(c===this.ctx&&c.state!=='running'&&!document.hidden){try{c.close();}catch{}this.ctx=null;this.last=null;this.bus=null;}},900);},
-  stop(){this.rs.reset();this.head=0;this.last=null;const b=this.bus;this.bus=null;if(b)try{b.gain.setTargetAtTime(0,this.ctx.currentTime,.008);setTimeout(()=>b.disconnect(),400);}catch{}},
+  stop(){this.rs.reset();this.over=false;this.head=0;this.last=null;const b=this.bus;this.bus=null;if(b)try{b.gain.setTargetAtTime(0,this.ctx.currentTime,.008);setTimeout(()=>b.disconnect(),400);}catch{}},
   push(a){if(this.ctx)this.rs.add(a);},
   /* once per picture, after the game has made its sound */
   flush(){
@@ -339,7 +347,8 @@ const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler
       const by=this.guard-slack;this.late++;if(by<.09)this.cushion=Math.min(.2,this.cushion+by+.015);this.calm=0;this.head=0;}
     if(!this.head){this.head=Math.ceil((now+Math.max(this.guard+.014,this.cushion-inn/44100))*sr);this.fade=1;this.slack=this.cushion;slack=this.head/sr-now;}
     const full=slack+inn/44100;this.slack+=(full-this.slack)*.06;
-    if(full>this.cushion+.11&&this.rs.skip(Math.floor((full-this.cushion-.03)*44100)))this.slack=this.cushion+.03; /* far too much waiting: cut a piece out */
+    /* far too much waiting (the game runs faster than the sound clock): lay nothing more until most of it is played, then cut the rest out softly */
+    if(full>this.cushion+.11)this.over=true;if(this.over){if(slack>this.cushion+.015&&inn<40000)return;this.over=false;const k=Math.floor((full-this.cushion-.03)*44100);if(k>0&&this.rs.skip(k))this.slack=this.cushion+.03;}
     if(slack<this.low)this.low=slack;if(now-this.win>4){this.win=now;if(this.low-this.guard>.4*this.cushion&&++this.calm>2)this.cushion=Math.max(this.least+this.guard,this.cushion-.006);this.low=1;}
     const trim=Math.max(-this.wide,Math.min(this.wide,(this.slack-this.cushion)*.12)),step=44100/sr*(1+trim);
     const n=this.rs.take(step,this.tmpL,this.tmpR,0,12000);if(!n)return;const T=Math.min(n,Math.floor(sr*.018)),b=c.createBuffer(2,n+T,sr);
@@ -486,7 +495,7 @@ class Game{
     this.tick=0;this.pend=this.film=null;this.busy=false;this.ex.boot(this.opt.seed||1);
   }
   /* back to the moment the console was switched on, without asking the phone for new memory */
-  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();}
+  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();this.gl.wipe();}
   /* ---- a picture of now, small, for the list of saves ---- */
   picture(){try{if(!this.lost)this.gl.present(this.ex.fbinfo(0));const c=document.createElement('canvas');c.width=320;c.height=181;c.getContext('2d').drawImage(this.canvas,0,0,320,181);return c.toDataURL('image/jpeg',.72);}catch{return'';}}
   place(){let p=this.ex.place_name();if(p<0x8000000||p>=0xC000000)return'';let e=p;while(this.U8[e]&&e<p+80)e++;try{return new TextDecoder().decode(this.U8.slice(p,e)).trim();}catch{return'';}}
@@ -497,7 +506,7 @@ class Game{
   freeze(){if(!this.still())return null;const f=Freeze.take(this.ex,this.at3.memory);return{...f,ver:this.ver,tick:this.tick,names:this.disc.names.slice(),slots:this.slots.slice()};}
   wake(f){
     this.disc.reopen(f.names);Freeze.put(this.ex,this.at3.memory,f);this.slots=f.slots.slice();this.tick=f.tick;this.pend=null;this.film=null;this.busy=false;this.acc=0;this.last=0;this.co=null;this.coWas=true;this.snap=null;
-    Sound.stop();this.ex.ge_forget();this.ex.ge_fast(0);this.pad=this.hit=0;this.sx=this.sy=128;
+    Sound.stop();this.ex.ge_forget();this.gl.wipe();this.ex.ge_fast(0);this.pad=this.hit=0;this.sx=this.sy=128;
   }
   renderer(){this.gl=makeRenderer(this.canvas,this.ex,{scale:this.opt.scale||2,keep:this.opt.keep});}
   /* -1 = still playing, 0 = over, 1 = skipped */
@@ -535,14 +544,23 @@ class Game{
   }
   /* screens show 60, 90, 120 or 144 pictures a second, and the times they report wobble. Learn the real rhythm and count in it,
      so on every screen the game's steps come evenly */
-  rhythm(dt){const R=this.rh||(this.rh={l:[],i:0,p:0});if(dt<60){R.l[R.i++%41]=dt;if(R.l.length>20&&R.i%20===0||!R.p&&R.l.length===21)R.p=[...R.l].sort((a,b)=>a-b)[R.l.length>>1];}
-    const p=R.p;if(p&&p<13&&dt<60){const m=Math.max(1,Math.round(dt/p)),k=Math.round(TICK/p);return Math.abs(k*p-TICK)<.6?m*TICK/k:m*p;}
-    return Math.abs(dt-TICK)<3.5?TICK:Math.abs(dt-TICK*2)<3?TICK*2:dt;}
+  rhythm(dt){const R=this.rh||(this.rh={l:[],i:0,p:0});
+    /* Safari only gives whole milliseconds, so take the average of many, without the hitches */
+    if(dt<60){R.l[R.i++%60]=dt;if(R.l.length>20&&(R.i%20===0||!R.p)){const s=[...R.l].sort((a,b)=>a-b),m=s[s.length>>1],k=s.filter(x=>x>m*.6&&x<m*1.4);R.p=k.reduce((a,b)=>a+b,0)/k.length;}}
+    const p=R.p;if(!p||dt>=60)return Math.abs(dt-TICK)<1.8?TICK:dt;
+    const m=Math.max(1,Math.round(dt/p)),k=Math.max(1,Math.round(TICK/p)),q=Math.max(1,Math.round(p/TICK));
+    if(Math.abs(k*p-TICK)<.4)return m*TICK/k; /* 60, 120 */if(q>1&&Math.abs(p-q*TICK)<.7)return m*q*TICK; /* 30 */return m*p; /* 75, 90, 144: real time */}
   async wait(show){this.busy=true;try{let r;do{await this.hold();r=this.ex.frame();}while(r===1);this.after(r,true);Sound.flush();}catch(e){this.on.error&&this.on.error(e);this.paused=true;}this.busy=false;}
   /* the small print for "Show details": how well this device keeps up */
   count(t0,dt){const p=this.perf,ms=performance.now()-t0;p.ms+=ms;p.n=(p.n||0)+1;if(ms>p.max)p.max=ms;if(dt>p.gap||!p.gap)p.gap=dt;if(t0-p.t>1000){const s=(t0-p.t)/1000;if(p.t)p.text=`game ${(p.steps/s).toFixed(0)}/s  picture ${(p.draws/s).toFixed(0)}/s  work ${(p.ms/p.n).toFixed(1)} ms (most ${p.max.toFixed(0)})  longest gap ${p.gap.toFixed(0)} ms  sharpness ${this.gl.scale}\nsound ${Sound.info()}\nfile waits ${this.disc.stops} (${this.disc.stopms.toFixed(0)} ms)${this.net?'\n'+this.net.info():''}`;p.steps=p.draws=p.ms=p.n=p.max=p.gap=0;p.t=t0;this.on.perf&&this.on.perf(p.text);}}
   /* lowers the sharpness when the phone cannot keep up, raises it again when there is room */
-  quality(dt){if(this.opt.scale!=='auto'&&!this.auto)return;const q=this.q||(this.q={slow:0,n:0,hold:0});q.n++;if(dt>TICK*1.4)q.slow++;if(q.n>=90){const lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale);if(q.slow>14&&i>0){this.gl.setScale(lv[i-1]);q.hold=20;}q.n=q.slow=0;}}
+  quality(dt){
+    if(this.opt.scale!=='auto'&&!this.auto)return;const q=this.q||(this.q={slow:0,n:0,down:0,was:0,till:0});q.n++;if(dt>TICK*1.4)q.slow++;if(q.n<90)return;
+    const lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale),bad=q.slow>14,now=performance.now();q.n=q.slow=0;if(!bad){q.down=0;return;}if(now<q.till)return;
+    /* two steps less sharp and still no faster: then sharpness is not the reason (a phone in low power mode shows 30 pictures a second), so give it back */
+    if(q.down>=2){this.gl.setScale(q.was);q.down=0;q.till=now+90000;return;}
+    if(i>0){if(!q.down)q.was=this.gl.scale;q.down++;this.gl.setScale(lv[i-1]);}
+  }
   /* the PSP's save screens */
   savedata(p,mode){this.pend=this.saving(p,mode).finally(()=>{this.pend=null;});}
   async saving(p,mode){
@@ -926,7 +944,7 @@ function offerKeep(d){return new Promise(async y=>{
   if(!('indexedDB'in window)||room<total*1.05)return y();
   const s=sheet(`<h2>Keep it for next time?</h2><p>I can save the game inside this browser, so next time you just tap Play. It takes ${(total/1e9).toFixed(1)} GB and a minute or two.</p><button class="brick" id="k1">Save it, then play</button><button class="plain" id="k2">Just play</button>`,()=>{});
   s.querySelector('#k2').onclick=()=>{s.remove();y();};
-  s.querySelector('#k1').onclick=async()=>{s.remove();try{if(navigator.storage.persist)navigator.storage.persist();await keepDisc(d,p=>step('Saving the game in this browser',p));}catch(e){try{await Store.tx('disc','readwrite',o=>o.clear());}catch{}full=true;}y();};
+  s.querySelector('#k1').onclick=async()=>{s.remove();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});await keepDisc(d,p=>step('Saving the game in this browser',p));}catch(e){try{await Store.tx('disc','readwrite',o=>o.clear());}catch{}full=true;}y();};
 });}
 function sheet(h,close){const s=el(`<div class="sheet"><div>${h}</div></div>`);$('#sheets').append(s);if(close)s.addEventListener('click',e=>{if(e.target===s&&s.dataset.x){s.remove();close();}});return s;}
 
