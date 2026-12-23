@@ -47,11 +47,16 @@ a{color:var(--lamp)}[hidden]{display:none!important}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #ffffff1c}
 .seg{display:flex;background:#0006;border-radius:10px;padding:3px}.seg button{border:0;background:none;min-height:42px;padding:0 12px;border-radius:8px;font-weight:800;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--lamp);color:#3a1a10}
 .slot{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:#ffffff12;padding:12px 14px;margin-top:8px;min-height:62px;cursor:pointer}.slot b{display:block}.slot span{color:var(--soft);font-size:14px;white-space:pre-line}
+.mo{position:relative;display:flex;gap:8px;margin-top:8px}.mo .go{flex:1;display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:10px;background:#ffffff12;padding:8px;min-height:72px;cursor:pointer}.mo img{width:112px;flex:none;border-radius:7px;aspect-ratio:320/181;object-fit:cover;background:#000}.mo b{display:block;line-height:1.2}.mo .tx span{color:var(--soft);font-size:14px;white-space:pre-line;line-height:1.35;display:block;margin-top:3px}
+.mo .rm{border:0;background:none;color:var(--soft);min-width:44px;font-weight:800;border-radius:10px;cursor:pointer}
+.mo.big .go{background:var(--lamp);color:#3a1a10;padding:10px;box-shadow:inset 0 -6px 0 #d99b2c}.mo.big b{font:400 25px/1.05 "Lilita One",ui-rounded,sans-serif}.mo.big .tx span{color:#5b3016}.mo.big img{width:128px}
+.two2{display:flex;gap:10px}.two2 .brick{padding-left:6px;padding-right:6px}
+#perf{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:4px;margin:0;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:#0009;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre-wrap;max-width:70vw}
 .plain{border:2px solid #ffffff40;background:none;border-radius:10px;min-height:48px;padding:0 16px;font-weight:800;width:100%;margin-top:10px;cursor:pointer}
 input[type=text]{width:100%;min-height:54px;border-radius:10px;border:2px solid #ffffff40;background:#0006;padding:0 14px;font-size:24px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
 input[type=range]{width:150px;accent-color:#ffd166}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-@media(max-height:520px){#home{grid-template-rows:92px auto}#home svg.city{height:100vh;opacity:.55}h1{font-size:46px}.lead{margin-bottom:8px}}
+@media(max-height:520px){.sheet{padding:8px}.sheet>div{max-width:600px;padding:14px 18px}.sheet .brick{min-height:54px;font-size:21px;margin-top:18px}.sheet h2{font-size:25px}#home{grid-template-rows:92px auto}#home svg.city{height:100vh;opacity:.55}h1{font-size:46px}.lead{margin-bottom:8px}}
 @media(min-width:760px){.in{padding-bottom:48px}#home{grid-template-rows:minmax(240px,44vh) auto}}
 </style></head>
 <body>
@@ -66,6 +71,7 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <p class="lead">LEGO Batman, rebuilt to run right in your browser, with a team of four and instant swapping. It needs your own copy of the PSP game.</p>
 <p class="line" id="tip" hidden></p>
 <div id="ready">
+<div id="again" hidden></div>
 <button class="brick" id="go">Pick your game file</button>
 <input type="file" id="file" hidden>
 <p class="line" id="hint">Choose your LEGO Batman .iso or .cso. The original and our own versions all work the same here. It stays on this device.</p>
@@ -75,14 +81,14 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <details><summary>How to play</summary>
 <p>Turn your phone sideways. Left thumb moves, right thumb has the four buttons. <b>△</b> swaps to the hero next to you, and <b>SELECT</b> opens the team menu, where you choose who heroes 3 and 4 are.</p>
 <p>A controller works too: connect it and press any button. On a keyboard: arrows or WASD to move, <b>J K L I</b> for □ ✕ ○ △, <b>Q E</b> for L and R, <b>Enter</b> for START, <b>Tab</b> for SELECT.</p>
-<p>The gear at the top holds sound, sharpness, saves and playing with friends.</p></details>
-<details id="fr" hidden><summary>Playing with friends</summary><p>Everybody opens this page on their own device with their own copy of the game. One of you opens the menu in the game, taps <b>Play with friends</b> and sends the link.</p><button class="plain" id="ct" style="max-width:320px">Test the connection</button><p id="ctr" role="status" style="margin-top:10px"></p></details>
+<p>The button at the top opens the menu: <b>Save</b> at any moment, <b>Load</b> any saved moment, play with <b>Friends</b>, sound and sharpness. The game also saves by itself: in every new place, every three minutes, and when you leave.</p></details>
+<details id="fr" hidden><summary>Playing with friends</summary><p>Everybody opens this page on their own device with their own copy of the game. One of you opens the menu in the game, taps <b>Friends</b>, then <b>New adventure</b>, and sends the link.</p><p>Every adventure keeps its own saves on everybody's device, separate from single player. Next time any of you taps the adventure and the others use the same link or code. Best is the same Wi-Fi.</p><button class="plain" id="ct" style="max-width:320px">Test the connection</button><p id="ctr" role="status" style="margin-top:10px"></p></details>
 <details><summary>What this is</summary><p>A fan-made version for people who own the game. No pictures, music or levels from the game are on this page: without your own copy it cannot start. Not made or approved by the companies behind the game. The music decoder is at3_standalone (LGPL, from FFmpeg and PPSSPP).</p></details>
 </section></main>
-<div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div></div>
+<div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div><pre id="perf" hidden></pre></div>
 <div id="sheets"></div>
 <script src="peerjs.min.js"></script><script>
-const VERSION='0801e880',SITE={"web":1,"game":"game.json?v=0801e880","music":"music.wasm?v=100b8078"};
+const VERSION='f50f27fb',PAGEVER='38674964',BUILD=29967745,SITE={"web":1,"game":"game.json?v=f50f27fb","music":"music.wasm?v=100b8078"};
 /* Loads the player's own game program next to the browser version and connects the two. Used by the page and by the tests. */
 const BASE=0x08804000,DATA0=0x318680,DATA1=0x361108;
 function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer */
@@ -101,9 +107,12 @@ function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer 
 
 /* the music decoder: a separate module (at3.wasm, LGPL) */
 function makeAt3(mod){
-  const m={pow:Math.pow,sin:Math.sin,cos:Math.cos,_Z6av_logiPKcz:()=>{}};const e={};for(const i of WebAssembly.Module.imports(mod))e[i.name]=m[i.name]||(()=>{throw Error('at3 needs '+i.name);});
+  /* own sin, cos and powers of two: browsers round theirs differently, and everybody in a room must get exactly the same game */
+  const red=x=>{const k=Math.round(x*.6366197723675814);return[(x-k*1.5707963267341256)-k*6.077100506506192e-11,k&3];},ks=x=>{const z=x*x;return x+x*z*(-1.6666666666666632e-1+z*(8.33333333332249e-3+z*(-1.984126982985795e-4+z*(2.7557313707070068e-6+z*(-2.5050760253406863e-8+z*1.58969099521155e-10)))));},kc=x=>{const z=x*x;return 1-.5*z+z*z*(4.16666666666666e-2+z*(-1.388888888887411e-3+z*(2.480158728947673e-5+z*(-2.7557314351390663e-7+z*(2.087572321298175e-9-z*1.1359647557788195e-11)))));};
+  const sin=x=>{const[r,q]=red(x),v=q&1?kc(r):ks(r);return q&2?-v:v;},cos=x=>{const[r,q]=red(x),v=q&1?ks(r):kc(r);return q===1||q===2?-v:v;},two=y=>{const n=Math.floor(y),r=(y-n)*.6931471805599453;let s=1;for(let i=24;i>0;i--)s=1+s*r/i;let k=1;for(let i=Math.abs(n);i>0;i--)k*=2;return n<0?s/k:s*k;};
+  const m={pow:(b,y)=>b===2?two(y):Math.pow(b,y),sin,cos,_Z6av_logiPKcz:()=>{}};const e={};for(const i of WebAssembly.Module.imports(mod))e[i.name]=m[i.name]||(()=>{throw Error('at3 needs '+i.name);});
   const x=new WebAssembly.Instance(mod,{env:e}).exports;if(x.__wasm_call_ctors)x.__wasm_call_ctors();
-  return{open(gm,s,plus,ch,al,p,n){new Uint8Array(x.memory.buffer).set(new Uint8Array(gm,p,Math.min(n,64)),x.inbuf());return x.open(s,plus,ch,al,n);},flush:s=>x.flush(s),
+  return{memory:x.memory,det:{sin,cos,two},open(gm,s,plus,ch,al,p,n){new Uint8Array(x.memory.buffer).set(new Uint8Array(gm,p,Math.min(n,64)),x.inbuf());return x.open(s,plus,ch,al,n);},flush:s=>x.flush(s),
     decode(gm,s,p,n,o){new Uint8Array(x.memory.buffer).set(new Uint8Array(gm,p,n),x.inbuf());const k=x.decode(s,n);if(k>0)new Uint8Array(gm).set(new Uint8Array(x.memory.buffer,x.outbuf(),k*4),o);return k;}};
 }
 
@@ -223,7 +232,10 @@ function inflate(u,o){let p=0,b=0,n=0,w=0;const{lb,le,db,de,or,make,FL,FD}=INF,E
     for(;;){let s=sym(A);if(s<0||w>=E&&s!==256)return o;if(s<256){o[w++]=s;continue;}if(s===256)break;s-=257;const l=lb[s]+bits(le[s]);s=sym(B);if(s<0)return o;const d=db[s]+bits(de[s]);for(let i=0;i<l&&w<E;i++,w++)o[w]=o[w-d];}
   }return o;}
 class Disc{
-  constructor(src){this.src=src;this.files=new Map();this.open=[];this.cache=new Map();this.want=null;this.max=96;}
+  constructor(src){this.src=src;this.files=new Map();this.open=[];this.names=[];this.cache=new Map();this.pin=new Map();this.want=null;this.max=96;this.stops=0;this.stopms=0;}
+  /* the pieces the game asks for in the middle of every level (hero pictures and the like): kept in memory from the start, so play never waits for them */
+  async warm(){const f=this.files.get('psp_game/usrdir/game.dat');if(!f)return;for(const k of[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,1233,1235,1236,1237,1238,1239]){for(let i=Math.floor((f.o+k*524288)/CHUNK);i*CHUNK<Math.min(f.o+f.n,f.o+(k+1)*524288);i++)if(!this.pin.has(i)){while(this.want)await new Promise(r=>setTimeout(r,50));try{this.pin.set(i,await this.load(i));}catch{return;}await new Promise(r=>setTimeout(r,4));}}}
+  ahead(i,f){if(i*CHUNK<f.o+f.n&&!this.pin.has(i)&&!this.cache.has(i))this.load(i).catch(()=>{});}
   static async fromFile(f){
     const head=new DataView(await f.slice(0,24).arrayBuffer());
     if(head.byteLength>=4&&head.getUint32(0)===0x504B0304)throw Error('zip');
@@ -246,16 +258,23 @@ class Disc{
   async bytes(path){const f=this.files.get(path);if(!f)return null;return this.src.read(f.o,f.n);}
   async program(){for(const n of['psp_game/sysdir/boot.bin','psp_game/sysdir/eboot.bin']){const b=await this.bytes(n);if(b&&b[0]===0x7F&&b[1]===0x45)return b;}throw Error('locked');}
   /* what the running game asks for */
-  fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');const f=this.files.get(p);if(!f)return -1;this.open.push(f);return this.open.length-1;}
+  fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');const f=this.files.get(p);if(!f)return -1;let h=this.names.indexOf(p);if(h<0){h=this.names.length;this.open.push(f);this.names.push(p);}
+    /* music: have the start ready, and the start of its calm or action twin too, because the game jumps between them */
+    if(/\.at3$/.test(p))for(const q of[p,p.replace(/_(qui|act)\.at3$/,(_,x)=>x==='qui'?'_act.at3':'_qui.at3')]){const g=this.files.get(q);if(g)this.ahead(Math.floor(g.o/CHUNK),g);}
+    return h;}
+  /* after waking a frozen game: the files it had open, in the same places */
+  reopen(names){this.names=[];this.open=[];this.want=null;for(const p of names){const f=this.files.get(p);if(!f)throw Error('missing '+p);this.names.push(p);this.open.push(f);}}
+  get(i){const c=this.pin.get(i)||this.cache.get(i);return c instanceof Uint8Array?c:null;}
   fsize(h){return this.open[h].n;}
   fread(mem,h,off,dst,len){const f=this.open[h],a=f.o+off,i0=Math.floor(a/CHUNK),i1=Math.floor((a+len-1)/CHUNK);let miss=null;
-    for(let i=i0;i<=i1;i++)if(!(this.cache.get(i) instanceof Uint8Array))(miss=miss||[]).push(i);
+    for(let i=i0;i<=i1;i++)if(!this.get(i))(miss=miss||[]).push(i);
     if(miss){this.want=miss;return -1;}
-    for(let i=i0;i<=i1;i++){const c=this.cache.get(i);this.cache.delete(i);this.cache.set(i,c);const s=i*CHUNK,from=Math.max(a,s),to=Math.min(a+len,s+CHUNK);mem.set(c.subarray(from-s,to-s),dst+from-a);}
-    if(len>=65536&&a+len<f.o+f.n)this.load(i1+1);
+    for(let i=i0;i<=i1;i++){const c=this.get(i);if(this.cache.delete(i))this.cache.set(i,c);const s=i*CHUNK,from=Math.max(a,s),to=Math.min(a+len,s+CHUNK);mem.set(c.subarray(from-s,to-s),dst+from-a);}
+    /* always stay ahead of whoever reads in a row */
+    const nx=a+len;if(nx<f.o+f.n){const k=Math.floor(nx/CHUNK);this.ahead(k,f);if(len>=65536||nx%CHUNK>CHUNK*.6)this.ahead(k+1,f);}
     return len;}
-  load(i){let c=this.cache.get(i);if(c)return c;c=this.src.read(i*CHUNK,CHUNK).then(b=>{this.cache.set(i,b);for(const k of this.cache.keys()){if(this.cache.size<=this.max)break;if(this.cache.get(k) instanceof Uint8Array&&!(this.want&&this.want.includes(k)))this.cache.delete(k);}return b;},e=>{this.cache.delete(i);throw e;});this.cache.set(i,c);return c;}
-  async wait(){const w=this.want;await Promise.all(w.map(i=>this.load(i)));this.want=null;}
+  load(i){let c=this.pin.get(i)||this.cache.get(i);if(c)return c;c=this.src.read(i*CHUNK,CHUNK).then(b=>{this.cache.set(i,b);for(const k of this.cache.keys()){if(this.cache.size<=this.max)break;if(this.cache.get(k) instanceof Uint8Array&&!(this.want&&this.want.includes(k)))this.cache.delete(k);}return b;},e=>{this.cache.delete(i);throw e;});this.cache.set(i,c);return c;}
+  async wait(){const w=this.want,t=performance.now();await Promise.all(w.map(i=>this.load(i)));this.want=null;this.stops++;this.stopms+=performance.now()-t;}
 }
 /* ---- the copy kept in this browser, and the saves ---- */
 const Store={
@@ -263,7 +282,8 @@ const Store={
   async open(){if(this.db)return this.db;return this.db=await new Promise((y,n)=>{const r=indexedDB.open('fourheroes',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('disc');};r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error);r.onblocked=()=>n(Error('blocked'));});},
   async tx(s,m,f){const d=await this.open();return new Promise((y,n)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>y(q&&q.result);t.onerror=t.onabort=()=>n(t.error||Error('store'));});},
   get:(k,s='kv')=>Store.tx(s,'readonly',o=>o.get(k)),put:(k,v,s='kv')=>Store.tx(s,'readwrite',o=>o.put(v,k)),del:(k,s='kv')=>Store.tx(s,'readwrite',o=>o.delete(k)),
-  keys:(s='kv')=>Store.tx(s,'readonly',o=>o.getAllKeys())
+  keys:(s='kv')=>Store.tx(s,'readonly',o=>o.getAllKeys()),
+  range:(p,s='kv')=>Store.tx(s,'readonly',o=>o.getAll(IDBKeyRange.bound(p,p+'\uffff')))
 };
 const KEEP=/^psp_game\/(sysdir\/boot\.bin|usrdir\/(game\.dat|audio\/.*|movies\/(?!.*_pal).*))$/;
 async function keepDisc(disc,progress){ /* packs what the game needs one after the other in 4 MB pieces */
@@ -279,16 +299,55 @@ async function keptDisc(){
   for(const[p,o,n]of m.table)d.files.set(p,{o,n});return d;
 }
 
-/* Sound output: the game makes 44.1 kHz stereo on its own clock, this plays it without clicks */
-const WORK=`class P extends AudioWorkletProcessor{constructor(){super();this.L=new Float32Array(65536);this.R=new Float32Array(65536);this.w=0;this.r=0;this.on=false;this.l=0;this.g=0;this.a=44100/sampleRate;this.port.onmessage=e=>{const d=e.data;if(d==='stop'){this.w=this.r=0;this.on=false;return;}for(let i=0;i<d.length;i+=2){this.L[this.w&65535]=d[i]/32768;this.R[this.w&65535]=d[i+1]/32768;this.w++;}if(this.w-this.r>9000)this.r=this.w-3000;};}
-process(_,o){const l=o[0][0],r=o[0][1]||l,n=l.length;let have=this.w-this.r;if(!this.on&&have>2600)this.on=true;const k=this.a*(1+Math.max(-.008,Math.min(.008,(have-2600)/200000)));for(let i=0;i<n;i++){if(this.on&&this.w-this.r<2)this.on=false;this.g+=((this.on?1:0)-this.g)*.02;if(this.on){const p=Math.floor(this.r),f=this.r-p,a=p&65535,b=(p+1)&65535;this.x=this.L[a]+(this.L[b]-this.L[a])*f;this.y=this.R[a]+(this.R[b]-this.R[a])*f;this.r+=k;}l[i]=(this.x||0)*this.g;r[i]=(this.y||0)*this.g;}return true;}}registerProcessor('out',P);`;
-const Sound={ctx:null,node:null,gain:null,vol:1,
-  async start(){if(this.ctx){this.ctx.resume();return;}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
-    let c;try{c=new C({latencyHint:'interactive',sampleRate:44100});}catch{c=new C();}this.ctx=c;c.resume();this.gain=c.createGain();this.gain.gain.value=this.vol;this.gain.connect(c.destination);
-    try{const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await c.audioWorklet.addModule(u);const n=new AudioWorkletNode(c,'out',{numberOfInputs:0,outputChannelCount:[2]});n.connect(this.gain);this.node={push:a=>n.port.postMessage(a,[a.buffer]),stop:()=>n.port.postMessage('stop')};}
-    catch(e){ /* older way */let P;const reg=(_, k)=>{P=k;};const f=new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WORK);let port={};f(class{constructor(){this.port=port;}},reg,c.sampleRate);const p=new P(),s=c.createScriptProcessor(1024,0,2);s.onaudioprocess=e=>p.process(0,[[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]]);s.connect(this.gain);this.node={push:a=>port.onmessage({data:a}),stop:()=>port.onmessage({data:'stop'})};}},
-  push(a){if(this.node&&this.ctx.state==='running')this.node.push(a);},stop(){if(this.node)this.node.stop();},
-  set(v){this.vol=v;if(this.gain)this.gain.gain.setTargetAtTime(v,this.ctx.currentTime,.02);}
+/* Sound output. The game makes 44.1 kHz stereo on its own clock. Here it is turned into the phone's own rate and laid down
+   piece by piece, each at an exact moment a little in the future, so the phone's sound hardware plays it without any script in between.
+   - cushion: how far ahead we lay. It starts small and grows by itself when a piece came late, and slowly shrinks again.
+   - clocks never run exactly alike: the speed is trimmed by less than one percent to keep the cushion level.
+   - every piece carries a soft ending. It is only heard when the next piece is late: a short fade in place of a crackle. */
+const TAPS=16,PH=256,SINC=(()=>{const t=new Float32Array((PH+1)*TAPS);for(let p=0;p<=PH;p++){let s=0;for(let i=0;i<TAPS;i++){const x=i-TAPS/2+1-p/PH,w=.5+.5*Math.cos(Math.PI*Math.max(-1,Math.min(1,x/(TAPS/2)))),v=(Math.abs(x)<1e-9?1:Math.sin(Math.PI*x*.94)/(Math.PI*x*.94))*w;t[p*TAPS+i]=v;s+=v;}for(let i=0;i<TAPS;i++)t[p*TAPS+i]/=s;}return t;})();
+class Resampler{ /* any speed, keeps its place between calls */
+  constructor(){this.L=new Float32Array(65536);this.R=new Float32Array(65536);this.reset();}
+  reset(){this.n=TAPS;this.pos=TAPS/2;this.L.fill(0,0,TAPS);this.R.fill(0,0,TAPS);}
+  room(k){if(this.n+k<=this.L.length)return;const c=Math.max(0,Math.floor(this.pos)-TAPS);this.L.copyWithin(0,c,this.n);this.R.copyWithin(0,c,this.n);this.n-=c;this.pos-=c;if(this.n+k>this.L.length)this.reset();}
+  add(s){const k=s.length>>1;this.room(k);let n=this.n;const L=this.L,R=this.R;for(let i=0;i<s.length;i+=2,n++){L[n]=s[i]/32768;R[n]=s[i+1]/32768;}this.n=n;}
+  have(){return this.n-TAPS/2-1-this.pos;} /* input samples ready */
+  /* throws away k samples with a crossfade, so nobody hears the cut */
+  skip(k){const F=384,p=Math.floor(this.pos)-TAPS/2;if(this.have()<k+F+TAPS)return false;for(const b of[this.L,this.R]){const m=p+TAPS;for(let i=0;i<F;i++){const w=.5-.5*Math.cos(Math.PI*i/F);b[m+i]=b[m+i]*(1-w)+b[m+i+k]*w;}b.copyWithin(m+F,m+F+k,this.n);}this.n-=k;return true;}
+  take(step,l,r,at,max){ /* fills l/r from at; step = input samples per output sample; returns how many */
+    const L=this.L,R=this.R,end=this.n-TAPS/2-1;let p=this.pos,n=0;while(n<max&&p<end){const i=Math.floor(p),f=(p-i)*PH,q=Math.floor(f),g=f-q,o=q*TAPS,b=i-TAPS/2+1;let x=0,y=0;for(let k=0;k<TAPS;k++){const c=SINC[o+k]+(SINC[o+TAPS+k]-SINC[o+k])*g;x+=L[b+k]*c;y+=R[b+k]*c;}l[at+n]=x;r[at+n]=y;n++;p+=step;}
+    this.pos=p;return n;}
+}
+const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler(),cushion:0,least:.06,slack:0,late:0,fade:0,win:0,low:1,calm:0,tmpL:new Float32Array(16384),tmpR:new Float32Array(16384),wide:.006,guard:.006,jump:0,pn:0,pt:0,
+  async start(){
+    if(this.ctx&&this.ctx.state!=='closed'){if(this.ctx.state!=='running'&&!document.hidden)this.wake();return;}
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
+    const phone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);if(phone)this.least=.08; /* its sound hardware takes bigger bites */
+    let c;try{c=new C({latencyHint:'interactive'});}catch{c=new C();} /* the hardware's own rate: anything else makes iPhones crackle */
+    this.ctx=c;this.gain=c.createGain();this.gain.gain.value=this.vol;this.gain.connect(c.destination);if(!this.cushion)this.cushion=this.least+.02;this.stop();c.resume().catch(()=>{});
+  },
+  /* after a call, Siri or the lock screen iPhones can leave the sound stuck: try to wake it, build a new one if that fails */
+  wake(){const c=this.ctx;c.resume().catch(()=>{});clearTimeout(this.wk);this.wk=setTimeout(()=>{if(c===this.ctx&&c.state!=='running'&&!document.hidden){try{c.close();}catch{}this.ctx=null;this.last=null;this.bus=null;}},900);},
+  stop(){this.rs.reset();this.head=0;this.last=null;const b=this.bus;this.bus=null;if(b)try{b.gain.setTargetAtTime(0,this.ctx.currentTime,.008);setTimeout(()=>b.disconnect(),400);}catch{}},
+  push(a){if(this.ctx)this.rs.add(a);},
+  /* once per picture, after the game has made its sound */
+  flush(){
+    const c=this.ctx;if(!c||c.state!=='running'){this.rs.reset();this.head=0;return;}
+    const sr=c.sampleRate,now=c.currentTime,inn=this.rs.have();if(inn<16)return;let slack=this.head/sr-now;
+    /* some phones move their sound clock in big jumps: learn how big, and stay clear of them */
+    const pt=performance.now(),dn=now-this.pn;if(this.pn){if(dn===0&&pt-this.pt>12)this.jump=1;else if(dn>0&&this.jump===1){this.guard=Math.min(.05,dn)+.004;this.jump=2;}}if(dn!==0){this.pn=now;this.pt=pt;}
+    if(this.head&&slack<this.guard){ /* came too late: the soft ending is playing. A short hitch asks for more cushion, a real freeze (loading) does not */
+      const by=this.guard-slack;this.late++;if(by<.09)this.cushion=Math.min(.2,this.cushion+by+.015);this.calm=0;this.head=0;}
+    if(!this.head){this.head=Math.ceil((now+Math.max(this.guard+.014,this.cushion-inn/44100))*sr);this.fade=1;this.slack=this.cushion;slack=this.head/sr-now;}
+    const full=slack+inn/44100;this.slack+=(full-this.slack)*.06;
+    if(full>this.cushion+.11&&this.rs.skip(Math.floor((full-this.cushion-.03)*44100)))this.slack=this.cushion+.03; /* far too much waiting: cut a piece out */
+    if(slack<this.low)this.low=slack;if(now-this.win>4){this.win=now;if(this.low-this.guard>.4*this.cushion&&++this.calm>2)this.cushion=Math.max(this.least+this.guard,this.cushion-.006);this.low=1;}
+    const trim=Math.max(-this.wide,Math.min(this.wide,(this.slack-this.cushion)*.12)),step=44100/sr*(1+trim);
+    const n=this.rs.take(step,this.tmpL,this.tmpR,0,12000);if(!n)return;const T=Math.min(n,Math.floor(sr*.018)),b=c.createBuffer(2,n+T,sr);
+    for(let k=0;k<2;k++){const d=b.getChannelData(k),s=k?this.tmpR:this.tmpL;d.set(s.subarray(0,n));if(this.fade)for(let i=0,F=Math.min(n,400);i<F;i++)d[i]*=i/F;for(let i=0;i<T;i++){const w=1-i/T;d[n+i]=s[n-1-i]*w*w;}}this.fade=0;
+    if(!this.bus){this.bus=c.createGain();this.bus.connect(this.gain);}const src=c.createBufferSource();src.buffer=b;src.connect(this.bus);src.start(this.head/sr);if(this.last)try{this.last.stop(this.head/sr);}catch{}this.last=src;this.head+=n;
+  },
+  set(v){this.vol=v;if(this.gain)this.gain.gain.setTargetAtTime(v,this.ctx.currentTime,.02);},
+  info(){return this.ctx?this.ctx.state+' '+this.ctx.sampleRate+' ahead '+Math.round(Math.max(0,this.head/this.ctx.sampleRate-this.ctx.currentTime)*1000)+'/'+Math.round(this.cushion*1000)+' ms, late '+this.late:'off';}
 };
 
 /* Plays the game's own movies (PMF): unpacks them here and lets the device's video chip draw the pictures */
@@ -327,6 +386,79 @@ const Movie={
   }
 };
 
+/* Freezing the whole running game and waking it again, exactly where it was.
+   A frozen game is the used part of the console's memory (about 40 MB, packed to about 10), the music decoder and the list of open files. */
+const PAGE=0x4000,ABI=1,MAGIC=0x31534846; /* "FHS1" */
+const Freeze={
+  ranges:ex=>[[0x10000,0x14000],[0x100000,ex.__heap_base.value+PAGE-1&~(PAGE-1)],[0x4000000,0x4200000],[0x8400000,ex.memory.buffer.byteLength]],
+  /* takes about as long as one picture */
+  take(ex,at3mem){
+    const mem=ex.memory.buffer,U8=new Uint8Array(mem),skip=[];for(let i=0;ex.skip_len(i);i++){const a=ex.skip_at(i),b=a+ex.skip_len(i);skip.push([Math.ceil(a/PAGE)*PAGE,Math.floor(b/PAGE)*PAGE]);}
+    const map=ex.skip_at(0),runs=[];let total=0; /* the drawing buffer is empty between two pictures: borrow it for the map of pages */
+    for(const[a,b]of this.ranges(ex)){const n=(b-a)/PAGE;ex.snap_scan(a,b,map);const m=U8.slice(map,map+n);U8.fill(0,map,map+n);let s=-1;
+      for(let i=0;i<=n;i++){const p=a+i*PAGE,use=i<n&&m[i]&&!skip.some(([x,y])=>p>=x&&p<y);if(use&&s<0)s=p;else if(!use&&s>=0){runs.push(s,p-s);total+=p-s;s=-1;}}}
+    const am=new Uint8Array(at3mem.buffer),ar=[];let at=0,s=-1;for(let p=0;p<=am.length;p+=PAGE){let use=false;if(p<am.length){const w=new Uint32Array(am.buffer,p,PAGE/4);for(let k=0;k<w.length;k++)if(w[k]){use=true;break;}}if(use&&s<0)s=p;else if(!use&&s>=0){ar.push(s,p-s);at+=p-s;s=-1;}}
+    const data=new Uint8Array(total+at);let o=0;for(let i=0;i<runs.length;i+=2){data.set(U8.subarray(runs[i],runs[i]+runs[i+1]),o);o+=runs[i+1];}for(let i=0;i<ar.length;i+=2){data.set(am.subarray(ar[i],ar[i]+ar[i+1]),o);o+=ar[i+1];}
+    return{runs,ar,data,hash:ex.state_hash()>>>0};
+  },
+  put(ex,at3mem,f){
+    let top=0;for(let i=0;i<f.ar.length;i+=2)top=Math.max(top,f.ar[i]+f.ar[i+1]);if(at3mem.buffer.byteLength<top)at3mem.grow(Math.ceil((top-at3mem.buffer.byteLength)/65536));
+    const U8=new Uint8Array(ex.memory.buffer),am=new Uint8Array(at3mem.buffer);for(const[a,b]of this.ranges(ex))U8.fill(0,a,b);am.fill(0);
+    let o=0;for(let i=0;i<f.runs.length;i+=2){U8.set(f.data.subarray(o,o+f.runs[i+1]),f.runs[i]);o+=f.runs[i+1];}for(let i=0;i<f.ar.length;i+=2){am.set(f.data.subarray(o,o+f.ar[i+1]),f.ar[i]);o+=f.ar[i+1];}
+    if(ex.state_hash()>>>0!==f.hash)throw Error('This save is damaged');
+  },
+  /* packing and unpacking happen in the background, so the game keeps running smoothly */
+  workers:{},jobs:new Map(),no:0, /* one for packing, one for unpacking: loading never waits for a save */
+  job(m,tr){
+    const kind=m.pack?'pack':'unpack';let W=this.workers[kind];if(!W){const src=`const run=async(u,S)=>{const s=new Blob([u]).stream().pipeThrough(new S('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer());};onmessage=async e=>{const m=e.data;try{let r;if(m.pack){const h=new TextEncoder().encode(m.head),z=await run(m.data,CompressionStream);r=new Uint8Array(8+h.length+z.length);const d=new DataView(r.buffer);d.setUint32(0,${MAGIC},true);d.setUint32(4,h.length,true);r.set(h,8);r.set(z,8+h.length);}else r=await run(m.data,DecompressionStream);postMessage({no:m.no,r},[r.buffer]);}catch(x){postMessage({no:m.no,err:String(x&&x.message||x)});}};`;
+      W=this.workers[kind]=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));W.onmessage=e=>{const j=this.jobs.get(e.data.no);this.jobs.delete(e.data.no);if(j)e.data.err?j[1](Error(e.data.err)):j[0](e.data.r);};W.onerror=()=>{for(const j of this.jobs.values())j[1](Error('worker'));this.jobs.clear();this.workers={};};}
+    return new Promise((y,n)=>{const no=++this.no;this.jobs.set(no,[y,n]);W.postMessage({...m,no},tr);});
+  },
+  pack(f,info){const{data,...rest}=f;return this.job({pack:1,head:JSON.stringify({...info,...rest,abi:ABI}),data},[data.buffer]);},
+  head(u){const d=new DataView(u.buffer,u.byteOffset,u.byteLength);if(u.length<16||d.getUint32(0,true)!==MAGIC)throw Error('This save is damaged');const n=d.getUint32(4,true);return{n,h:JSON.parse(new TextDecoder().decode(u.subarray(8,8+n)))};},
+  async unpack(u){const{n,h}=this.head(u);if(h.abi!==ABI)throw Error('This save is from another version of the page');const z=u.slice(8+n);const data=await this.job({data:z},[z.buffer]);return{...h,data};}
+};
+
+/* Saved moments. Every game world has its own shelf: 'solo' for single player, and one per room for playing with friends.
+   A moment = a short card (name of the place, time, picture) plus the frozen game. Both are always written, changed and
+   removed in one single step of the browser's storage: it happens completely or not at all, whatever the phone does. */
+const AUTOS=3;
+const Moments={
+  async list(s){try{const l=await Store.range('mm/'+s+'/');return l.sort((a,b)=>b.at-a.at);}catch{return[];}},
+  async newest(s){return(await this.list(s))[0]||null;},
+  has:async(s,id)=>{try{return!!await Store.get('mm/'+s+'/'+id);}catch{return false;}},
+  idOf:f=>f.hash.toString(16).padStart(8,'0')+f.tick.toString(36),
+  /* card and game together. A moment the player saved himself never turns into an automatic one that gets tidied away */
+  both:(s,m,rec,only)=>Store.tx('kv','readwrite',o=>{const k='mm/'+s+'/'+m.id,q=o.get(k);q.onsuccess=()=>{const old=q.result;if(only&&!old)return;o.put(rec,'md/'+s+'/'+m.id);o.put(old?{...m,auto:m.auto&&old.auto,pic:m.pic||old.pic,at:only?old.at:m.at}:m,k);};}),
+  /* f = a frozen game. fast: the page may be closed any moment, so write it down unpacked right away */
+  async add(s,f,info,fast){
+    const m={id:this.idOf(f),space:s,at:Date.now(),place:'',pic:'',auto:true,...info,ver:f.ver,tick:f.tick,hash:f.hash};
+    const{data,...rest}=f;let rec;if(fast){rec={raw:1,head:rest,d:data.buffer};m.raw=1;}else{const u=await Freeze.pack(f,{});rec=u.buffer;m.size=u.length;m.raw=0;}
+    await this.both(s,m,rec);await this.tidy(s).catch(()=>{});return m;
+  },
+  /* packed bytes that came from somebody else's device */
+  async take(s,m,u){await this.both(s,{...m,space:s,raw:0,size:u.length},u.buffer.byteLength===u.length?u.buffer:u.slice().buffer);await this.tidy(s).catch(()=>{});},
+  async thaw(s,id){const r=await Store.get('md/'+s+'/'+id);if(!r)throw Error('This save is not on this device any more');if(r.raw)return{...r.head,data:new Uint8Array(r.d)};return Freeze.unpack(new Uint8Array(r));},
+  async bytes(s,id){const r=await Store.get('md/'+s+'/'+id);if(!r)return null;if(r.raw)return Freeze.pack({...r.head,data:new Uint8Array(r.d)},{});return new Uint8Array(r);},
+  del:(s,id)=>Store.tx('kv','readwrite',o=>{o.delete('mm/'+s+'/'+id);o.delete('md/'+s+'/'+id);}),
+  /* keeps the newest automatic ones and everything the player saved himself */
+  async tidy(s){const l=await this.list(s);let n=0;for(const m of l)if(m.auto&&++n>AUTOS)await this.del(s,m.id);},
+  async clear(s){for(const m of await this.list(s))await this.del(s,m.id);},
+  /* packs what was written down in a hurry, and removes halves that lost their other half (looked up and removed in one step too) */
+  async sweep(){try{
+    await Store.tx('kv','readwrite',o=>{const q=o.getAllKeys();q.onsuccess=()=>{const k=new Set(q.result);for(const x of k){const t=String(x);if(t.startsWith('md/')&&!k.has('mm/'+t.slice(3))||t.startsWith('mm/')&&!k.has('md/'+t.slice(3)))o.delete(x);}};});
+    for(const m of await Store.range('mm/'))if(m.raw){const u=await this.bytes(m.space,m.id);if(u)await this.both(m.space,{...m,raw:0,size:u.length},u.buffer,true);}}catch(e){console.warn(e);}}
+};
+/* the rooms this device has played in */
+const Rooms={
+  async list(){try{return(await Store.range('room/')).sort((a,b)=>b.at-a.at);}catch{return[];}},
+  get:rid=>Store.get('room/'+rid),
+  async byCode(c){return(await this.list()).find(r=>r.code===c)||null;},
+  put:r=>Store.put('room/'+r.rid,r),
+  async change(rid,f){const r=await this.get(rid);if(r){f(r);await this.put(r);}return r;},
+  async del(rid){await Moments.clear(rid);for(const k of await Store.keys())if(String(k).startsWith('rs/'+rid+'/'))await Store.del(k);await Store.del('room/'+rid);}
+};
+
 /* Starts the game and keeps it running: clock, pictures, sound, buttons, saves */
 const KEYAT=0x3188B0,KEYLEN=0x10000,TICK=1000/59.94;
 async function unlock(prog,packed){ /* the game code only opens with the data of a real copy of the game */
@@ -337,22 +469,36 @@ async function unlock(prog,packed){ /* the game code only opens with the data of
   return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 class Game{
-  constructor(o){Object.assign(this,{canvas:o.canvas,disc:o.disc,on:o.on||{},paused:true,pad:0,sx:128,sy:128,frames:0,slots:[],opt:o.opt||{},tick:0,busy:false,logs:[]});}
-  async init(wasm,at3wasm,prog){
-    const mod=await WebAssembly.compile(wasm);let U8;const td=new TextDecoder(),str=p=>{let e=p;while(U8[e])e++;return td.decode(U8.slice(p,e));};
+  constructor(o){Object.assign(this,{canvas:o.canvas,disc:o.disc,on:o.on||{},paused:true,pad:0,hit:0,sx:128,sy:128,frames:0,slots:[],opt:o.opt||{},tick:0,busy:false,logs:[],perf:{steps:0,draws:0,ms:0,max:0,t:0,text:''}});}
+  async init(wasm,at3wasm,prog,ver){
+    this.ver=ver;
+    /* one memory for the whole visit: also a save from an older version of the game code wakes up in it */
+    const mod=await WebAssembly.compile(wasm),M=Game.memory||(Game.memory=new WebAssembly.Memory({initial:3072,maximum:3072}));if(Game.used)new Uint8Array(M.buffer).fill(0);Game.used=true;let U8=new Uint8Array(M.buffer);const td=new TextDecoder(),str=p=>{let e=p;while(U8[e])e++;return td.decode(U8.slice(p,e));};
     const at3=makeAt3(await WebAssembly.compile(at3wasm)),g=this,D=this.disc;
     const js={log:(t,s,a,b,c)=>{if(g.logs.length>400)g.logs.splice(0,200);g.logs.push([str(t),s?str(s):'',a>>>0,b>>>0,(c>>>0).toString(16)].join(' '));},
       fopen:p=>D.fopen(str(p)),fsize:h=>D.fsize(h),fread:(h,o,d,n)=>D.fread(U8,h,o>>>0,d,n),save:(i,d,p,n)=>{const s=g.slots[i];if(!s)return 0;const b=new TextEncoder().encode(str(d)+s);U8.set(b.subarray(0,n-1),p);return 1;},random:()=>1,savedata:(p,m)=>g.savedata(p,m),
       tex:(...a)=>g.gl.tex(...a),texfree:()=>{},flush:()=>{if(!g.lost)g.gl.flush();},copyfb:(...a)=>g.gl.copyfb(...a),
       movie:p=>g.movie(str(p)),
       at3_open:(...a)=>at3.open(g.mem,...a),at3_decode:(...a)=>at3.decode(g.mem,...a),at3_flush:s=>at3.flush(s)};
-    this.ex=(await WebAssembly.instantiate(mod,{js})).exports;this.mem=this.ex.memory.buffer;U8=this.U8=new Uint8Array(this.mem);this.D=new DataView(this.mem);this.at3=at3;
+    this.ex=(await WebAssembly.instantiate(mod,{js,env:{memory:M}})).exports;this.mem=this.ex.memory.buffer;this.U8=U8;this.D=new DataView(this.mem);this.at3=at3;
     let e=0x100000;for(let i=e,z=0;z<0x40000;i+=4){if(this.D.getUint32(i,true)){e=i+4;z=0;}else z+=4;}this.fresh=this.U8.slice(0x100000,e);this.prog=prog;loadProgram(this.mem,prog);this.renderer();
-    this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;});this.canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.renderer();this.ex.ge_forget();});
-    this.ex.boot(this.opt.seed||1);
+    if(!this.heard){this.heard=true;this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;});this.canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.renderer();this.ex.ge_forget();});}
+    this.tick=0;this.pend=this.film=null;this.busy=false;this.ex.boot(this.opt.seed||1);
   }
   /* back to the moment the console was switched on, without asking the phone for new memory */
-  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.open=[];this.disc.want=null;loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=0;this.sx=this.sy=128;this.pend=null;this.ex.boot(seed||1);this.ex.ge_forget();}
+  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();}
+  /* ---- a picture of now, small, for the list of saves ---- */
+  picture(){try{if(!this.lost)this.gl.present(this.ex.fbinfo(0));const c=document.createElement('canvas');c.width=320;c.height=181;c.getContext('2d').drawImage(this.canvas,0,0,320,181);return c.toDataURL('image/jpeg',.72);}catch{return'';}}
+  place(){let p=this.ex.place_name();if(p<0x8000000||p>=0xC000000)return'';let e=p;while(this.U8[e]&&e<p+80)e++;try{return new TextDecoder().decode(this.U8.slice(p,e)).trim();}catch{return'';}}
+  /* ---- freeze and wake ---- */
+  /* waits until the game stands still by itself: no file on its way, no save screen, no movie */
+  async calm(){for(let i=0;i<1500&&(this.busy||this.pend||this.film&&!this.film.over);i++)await new Promise(r=>setTimeout(r,8));}
+  still(){return!this.busy&&!this.pend&&!(this.film&&!this.film.over)&&!this.disc.want&&this.tick>60;}
+  freeze(){if(!this.still())return null;const f=Freeze.take(this.ex,this.at3.memory);return{...f,ver:this.ver,tick:this.tick,names:this.disc.names.slice(),slots:this.slots.slice()};}
+  wake(f){
+    this.disc.reopen(f.names);Freeze.put(this.ex,this.at3.memory,f);this.slots=f.slots.slice();this.tick=f.tick;this.pend=null;this.film=null;this.busy=false;this.acc=0;this.last=0;this.co=null;this.coWas=true;this.snap=null;
+    Sound.stop();this.ex.ge_forget();this.ex.ge_fast(0);this.pad=this.hit=0;this.sx=this.sy=128;
+  }
   renderer(){this.gl=makeRenderer(this.canvas,this.ex,{scale:this.opt.scale||2,keep:this.opt.keep});}
   /* -1 = still playing, 0 = over, 1 = skipped */
   movie(path){
@@ -362,7 +508,7 @@ class Game{
     f.wait=(async()=>{try{const b=await this.disc.bytes(p);f.r=await Movie.play(b,this.on.movie,this.at3,()=>{const n=this.pad&(8|0x4000|0x1000|0x2000),hit=n&~was;was=n;return !!hit||this.gone;});}catch(e){this.logs.push('movie '+e.message);f.r=0;}f.over=true;})();return -1;
   }
   hold(){return this.film&&!this.film.over?this.film.wait:this.disc.want?this.disc.wait():Promise.resolve();}
-  pads(){if(this.net)return;this.ex.set_pad(this.pad,this.sx,this.sy);const c=this.co;if(c){this.ex.set_players(c.mask);for(let k=1;k<4;k++)if(c.mask>>k&1)this.ex.set_padn(k,...c.pad[k]);}else if(this.coWas)this.ex.set_players(1);this.coWas=!!c;}
+  pads(){if(this.net)return;this.ex.set_pad(this.pad|this.hit,this.sx,this.sy);this.hit=0; /* hit: even the shortest tap between two pictures counts */const c=this.co;if(c){this.ex.set_players(c.mask);for(let k=1;k<4;k++)if(c.mask>>k&1)this.ex.set_padn(k,...c.pad[k]);}else if(this.coWas)this.ex.set_players(1);this.coWas=!!c;}
   /* one step of the game (1/60 second); show=false: only think, do not draw */
   async step(show){
     this.skip=!show||this.lost;this.pads();let r;
@@ -373,21 +519,28 @@ class Game{
     this.skip=!show||this.lost;this.pads();const r=this.ex.frame();if(r===1)return false;this.after(r,show);return true;
   }
   after(r,show){
-    if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2).slice());
-    this.tick++;if(show&&!this.lost)this.gl.present(this.ex.fbinfo(0));if(r===2){this.paused=true;this.on.end&&this.on.end();}return r;
+    if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2));
+    this.tick++;if(show&&!this.lost){this.gl.present(this.ex.fbinfo(0));this.perf.draws++;if(this.snap){const f=this.snap;this.snap=null;f(this.picture());}}this.perf.steps++;if(this.each)this.each();if(r===2){this.paused=true;this.on.end&&this.on.end();}return r;
   }
   run(){if(!this.paused)return;this.paused=false;this.last=0;this.acc=0;const loop=now=>{if(this.paused)return;this.raf=requestAnimationFrame(loop);this.beat(now);};this.raf=requestAnimationFrame(loop);}
   pause(){this.paused=true;cancelAnimationFrame(this.raf);Sound.stop();}
   beat(now){
     if(!this.last)this.last=now-TICK;let dt=now-this.last;this.last=now;if(this.busy)return;
-    /* screens at 60: exactly one step per picture; at 120 every second one; when slow, catch up without drawing */
-    if(Math.abs(dt-TICK)<3.5)dt=TICK;else if(Math.abs(dt-TICK*2)<3)dt=TICK*2;this.acc=Math.min(this.acc+dt,TICK*4);
-    let n=Math.floor(this.acc/TICK+.02);if(n<1)return;this.acc-=n*TICK;const t0=performance.now();
-    if(this.net){this.net.beat(n);return;}
-    for(let i=0;i<n;i++)if(!this.stepNow(i===n-1)){this.wait(i===n-1);break;}
-    this.cost=(this.cost||4)*.95+(performance.now()-t0)*.05;this.quality(dt);
+    /* screens at 60: exactly one step per picture; at 120 every second one; when slow, catch up without drawing, so neither game nor sound falls behind */
+    dt=this.rhythm(dt);const t0=performance.now();
+    if(this.net){this.net.beat(dt,t0);Sound.flush();this.count(t0,dt);this.quality(dt);return;}
+    this.acc=Math.min(this.acc+dt,TICK*8);const n=Math.floor(this.acc/TICK+.02);if(n<1)return;this.acc-=n*TICK;
+    for(let i=0;i<n;i++){if(!this.stepNow(i===n-1)){this.wait(i===n-1);break;}if(i<n-1&&performance.now()-t0>45){this.acc=0;break;}}
+    Sound.flush();this.count(t0,dt);this.quality(dt);
   }
-  async wait(show){this.busy=true;try{let r;do{await this.hold();r=this.ex.frame();}while(r===1);this.after(r,true);}catch(e){this.on.error&&this.on.error(e);this.paused=true;}this.busy=false;this.last=0;}
+  /* screens show 60, 90, 120 or 144 pictures a second, and the times they report wobble. Learn the real rhythm and count in it,
+     so on every screen the game's steps come evenly */
+  rhythm(dt){const R=this.rh||(this.rh={l:[],i:0,p:0});if(dt<60){R.l[R.i++%41]=dt;if(R.l.length>20&&R.i%20===0||!R.p&&R.l.length===21)R.p=[...R.l].sort((a,b)=>a-b)[R.l.length>>1];}
+    const p=R.p;if(p&&p<13&&dt<60){const m=Math.max(1,Math.round(dt/p)),k=Math.round(TICK/p);return Math.abs(k*p-TICK)<.6?m*TICK/k:m*p;}
+    return Math.abs(dt-TICK)<3.5?TICK:Math.abs(dt-TICK*2)<3?TICK*2:dt;}
+  async wait(show){this.busy=true;try{let r;do{await this.hold();r=this.ex.frame();}while(r===1);this.after(r,true);Sound.flush();}catch(e){this.on.error&&this.on.error(e);this.paused=true;}this.busy=false;}
+  /* the small print for "Show details": how well this device keeps up */
+  count(t0,dt){const p=this.perf,ms=performance.now()-t0;p.ms+=ms;p.n=(p.n||0)+1;if(ms>p.max)p.max=ms;if(dt>p.gap||!p.gap)p.gap=dt;if(t0-p.t>1000){const s=(t0-p.t)/1000;if(p.t)p.text=`game ${(p.steps/s).toFixed(0)}/s  picture ${(p.draws/s).toFixed(0)}/s  work ${(p.ms/p.n).toFixed(1)} ms (most ${p.max.toFixed(0)})  longest gap ${p.gap.toFixed(0)} ms  sharpness ${this.gl.scale}\nsound ${Sound.info()}\nfile waits ${this.disc.stops} (${this.disc.stopms.toFixed(0)} ms)${this.net?'\n'+this.net.info():''}`;p.steps=p.draws=p.ms=p.n=p.max=p.gap=0;p.t=t0;this.on.perf&&this.on.perf(p.text);}}
   /* lowers the sharpness when the phone cannot keep up, raises it again when there is room */
   quality(dt){if(this.opt.scale!=='auto'&&!this.auto)return;const q=this.q||(this.q={slow:0,n:0,hold:0});q.n++;if(dt>TICK*1.4)q.slow++;if(q.n>=90){const lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale);if(q.slow>14&&i>0){this.gl.setScale(lv[i-1]);q.hold=20;}q.n=q.slow=0;}}
   /* the PSP's save screens */
@@ -408,144 +561,294 @@ class Game{
   }
 }
 
-/* Playing together. One player hosts: every step of the game uses the button list the host sends out, so all
-   devices compute exactly the same game. Only button presses (and the host's save) travel, never pictures or files. */
-const b64=u=>{let s='';for(let i=0;i<u.length;i+=4096)s+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(s);},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const SKIP=1500,MAXWIN=240,PART=1300;
-const packZ=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()),unpackZ=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-/* one player's buttons in 24 bits: 14 bits of buttons, 5 + 5 bits of stick */
-const BITS=[0x10,0x20,0x40,0x80,0x1000,0x2000,0x4000,0x8000,0x100,0x200,8,1];
-const squeeze=(b,x,y)=>{let v=0;BITS.forEach((m,i)=>{if(b&m)v|=1<<i;});const q=a=>a===128?16:Math.max(0,Math.min(31,Math.round(a/255*31)));return v|q(x)<<12|q(y)<<17;};
-const loosen=v=>{let b=0;BITS.forEach((m,i)=>{if(v>>i&1)b|=m;});const q=a=>a===16?128:Math.round(a/31*255);return[b,q(v>>12&31),q(v>>17&31)];};
-const REST=squeeze(0,128,128);
-/* the button list: for every step, who is here and what they press; written down only when something changes */
-class Log{
-  constructor(){this.at=[];this.st=[];this.n=0;} /* at[i] = step where state st[i] starts */
-  push(s){const l=this.st[this.st.length-1];if(!l||l[0]!==s[0]||l[1]!==s[1]||l[2]!==s[2]||l[3]!==s[3]||l[4]!==s[4]){this.at.push(this.n);this.st.push(s.slice());}this.n++;}
-  find(t){let a=0,b=this.at.length-1;while(a<b){const m=(a+b+1)>>1;if(this.at[m]<=t)a=m;else b=m-1;}return a;}
-  get(t){return this.st[this.find(t)];}
-  /* steps [a,b) as bytes: 1 mask + 3 per player whenever it changes, with the number of steps it lasts */
-  cut(a,b){const o=[];for(let i=this.find(a);a<b;i++){const e=Math.min(b,i+1<this.at.length?this.at[i+1]:this.n,a+255),s=this.st[i];o.push(e-a,s[0]);for(let k=0;k<4;k++)if(s[0]>>k&1){const v=s[k+1];o.push(v&255,v>>8&255,v>>16&255);}if(e===a+255&&(i+1>=this.at.length||this.at[i+1]>e))i--;a=e;}return Uint8Array.from(o);}
-  add(a,u){let p=0,t=a;while(p<u.length){const n=u[p++],s=[u[p++],REST,REST,REST,REST];for(let k=0;k<4;k++)if(s[0]>>k&1){s[k+1]=u[p]|u[p+1]<<8|u[p+2]<<16;p+=3;}for(let i=0;i<n;i++,t++)if(t===this.n)this.push(s);}}
-}
-class Net{
-  constructor(game,wire,o){Object.assign(this,{game,wire,host:o.host,name:o.name,ver:o.ver,ui:o.ui||{},log:new Log(),step:0,on:false,slot:o.host?0:-1,friends:new Map(),mine:[],seq:0,parts:null,saveNo:0,lastGot:0,want:4,busy:false});
-    wire.onPeers(p=>this.peers(p));this.timer=setInterval(()=>this.talk(),33);this.talk();}
-  close(){clearInterval(this.timer);clearInterval(this.chase);this.gone=true;this.wire.leave();if(this.game.net===this)this.game.net=null;}
-  /* ---- what everybody says about themselves, about 30 times a second ---- */
-  talk(){
-    if(this.gone)return;const m={v:this.ver,nm:this.name,t:this.host?'h':'f'};
-    if(this.host){m.go=this.on?this.id:0;const sl={};for(const[k,f]of this.friends)if(f.slot>0)sl[k]=f.slot;m.sl=sl;if(this.on)m.sv=this.slots;
-      if(this.on){let a=this.log.n;for(const f of this.friends.values())if(f.slot>0&&f.ack!==undefined&&this.log.n-f.ack<MAXWIN)a=Math.min(a,f.ack);a=Math.max(0,Math.min(a,this.log.n-1),this.log.n-MAXWIN);let b=this.log.n,w=this.log.cut(a,b);while(w.length>PART){b=a+((b-a)>>1);w=this.log.cut(a,b);}m.a=a;m.b=b;m.f=b64(w);this.sendParts(m);}}
-    else{m.go=this.on?this.id:0;m.ack=this.log.n;m.s=this.step;m.i=[this.seq,...this.mine.slice(-24)];if(this.got)m.p=this.got;}
-    this.wire.presence(m);
+/* Players' devices talk straight to each other. The free PeerJS service only introduces them, then two lanes open:
+   - fast: button presses and steps, 60 times a second; a lost piece is never sent again, the next one already carries it
+   - safe: saves and everything that must arrive, in order, in pieces small enough for every phone
+   on: join(id), leave(id), fast(id,Uint8Array), msg(id,object,Uint8Array|null), part(id,got,all) */
+const PIECE=15000;
+class Link{
+  constructor(code,host){this.id='fourheroes-'+code.toLowerCase();this.host=host;this.P=new Map();this.on={};this.gone=false;this.patience=25000;this.seen=Date.now();this.rate=Infinity;this.ways=new Map();}
+  get me(){return this.peer.id;}
+  async open(){
+    const opt=Object.assign({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]}},window.LINKOPT||{});
+    const peer=this.peer=this.host?new Peer(this.id,opt):new Peer(opt),busy='The free service that introduces players is not answering. Check your internet and try again.';
+    try{await new Promise((y,no)=>{const t=setTimeout(()=>no(Error(busy)),15000);peer.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable')return;clearTimeout(t);const x=Error(e.type==='browser-incompatible'?'This browser cannot connect to other players.':busy);x.taken=e.type==='unavailable-id';no(x);});});}
+    catch(e){peer.destroy();throw e;}
+    peer.on('error',e=>{if(e.type==='peer-unavailable'&&this.noroom)this.noroom();});peer.on('disconnected',()=>setTimeout(()=>this.back(),1200));
+    if(this.host)peer.on('connection',c=>this.hook(c));
+    else try{await new Promise((y,no)=>{const t=setTimeout(()=>no(Error('Could not reach the host. If you are both on mobile data, try Wi-Fi.')),this.patience);this.noroom=()=>{clearTimeout(t);no(Object.assign(Error('There is no room with that code right now.'),{noroom:true}));};this.first=()=>{clearTimeout(t);y();};this.dial();});}catch(e){this.gone=true;peer.destroy();throw e;}finally{this.noroom=null;}
+    this.watch=setInterval(()=>this.look(),1000);this.bye=e=>{if(!e.persisted)this.close();};addEventListener('pagehide',this.bye);return this;
   }
-  peers(list){
-    const seen=new Set();for(const p of list){if(p.sameTab)continue;const m=p.presence||{};seen.add(p.peer);if(m.v&&m.v!==this.ver){this.ui.note&&this.ui.note((m.nm||'A friend')+' has another version of the page or the game. Reload the page on both devices');continue;}
-      if(this.host&&m.t==='f')this.fromFriend(p.peer,m);else if(!this.host&&m.t==='h'){this.hostPeer=p.peer;this.fromHost(p.peer,m);}}
-    if(this.host){for(const[k,f]of this.friends)if(!seen.has(k)&&f.slot>0){f.slot=0;this.friends.delete(k);this.ui.note&&this.ui.note(f.name+' left');this.ui.lobby&&this.ui.lobby();}}
-    else if(this.hostPeer&&!seen.has(this.hostPeer)){this.hostPeer=null;this.lostAt=Date.now();}
+  back(){if(!this.gone&&!this.peer.destroyed&&this.peer.disconnected)try{this.peer.reconnect();}catch{}}
+  dial(){this.tried=Date.now();const c=this.peer.connect(this.id,{reliable:true,serialization:'raw'});if(c)this.hook(c);}
+  hook(c){
+    const k=c.peer,o={c,up:false,at:Date.now(),out:[],inb:null,early:[]};
+    c.on('open',()=>{const pc=c.peerConnection;if(!pc||this.gone)return;
+      const f=o.f=pc.createDataChannel('fast',{negotiated:true,id:20,ordered:false,maxRetransmits:0}),s=o.s=pc.createDataChannel('safe',{negotiated:true,id:21,ordered:true});f.binaryType=s.binaryType='arraybuffer';s.bufferedAmountLowThreshold=120000;
+      /* one side can be ready before the other, and what it says then is lost. So both keep saying hello until each knows the other hears it */
+      const hello=()=>{if(s.readyState==='open')try{s.send('{"_h":'+(o.hears?2:1)+'}');}catch{}},call=()=>{if(o.up||this.gone||s.readyState==='closed'||s.readyState==='closing')return;hello();setTimeout(call,90);};
+      const up=()=>{if(o.up||!o.sure||f.readyState!=='open'||s.readyState!=='open'||this.gone)return;o.up=true;o.at=Date.now();const old=this.P.get(k);this.P.set(k,o);if(old&&old!==o)try{old.c.close();}catch{}this.on.join&&this.on.join(k);if(this.first){this.first();this.first=null;}this.listen(k,o);};
+      f.onopen=up;s.onopen=call;if(s.readyState==='open')call();
+      f.onmessage=e=>{o.at=Date.now();if(this.P.get(k)===o&&this.on.fast)this.on.fast(k,new Uint8Array(e.data));};
+      s.onmessage=e=>{o.at=Date.now();if(typeof e.data==='string'&&e.data.startsWith('{"_h"')){const sure=e.data[6]==='2',first=!o.hears;o.hears=true;if(sure)o.sure=true;if(first||!sure)hello();up();return;}if(!o.up||!this.on.msg)o.early.push(e.data);else if(this.P.get(k)===o)this.got(k,o,e.data);};s.onbufferedamountlow=()=>this.pump(o);
+      s.onclose=()=>this.lost(k,o);});
+    c.on('close',()=>this.lost(k,o));c.on('error',()=>{});
   }
-  /* ---- host ---- */
-  fromFriend(k,m){
-    let f=this.friends.get(k);if(!f){const used=new Set([...this.friends.values()].map(x=>x.slot));let s=0;for(const c of[1,2,3])if(!used.has(c)){s=c;break;}f={slot:s,name:String(m.nm||'Friend').slice(0,16),q:[],seq:-1,cur:REST};this.friends.set(k,f);this.ui.note&&this.ui.note(s?f.name+' joined':f.name+' is watching (four play at most)');this.ui.lobby&&this.ui.lobby();}
-    if(m.go!==this.id||!this.on){return;}
-    f.on=true;f.ack=m.ack|0;if(m.p)f.p=m.p;const lag=this.log.n-(m.s|0);if(!f.live&&lag<120){f.live=true;this.ui.note&&f.slot&&this.ui.note(f.name+' is in');}else if(f.live&&lag>900)f.live=false;
-    if(Array.isArray(m.i)){const top=m.i[0],l=m.i.slice(1);if(f.seq<0)f.seq=top-Math.min(1,l.length);const fresh=top-f.seq;if(fresh>0){f.q.push(...l.slice(-fresh).map(v=>v&0x3FFFFF));f.seq=top;}if(f.q.length>8)f.q.splice(0,f.q.length-8);}
+  /* what came before anybody was listening is kept and handed over now */
+  listen(k,o){if(this.on.msg)for(const d of o.early.splice(0))this.got(k,o,d);}
+  hear(on){this.on=on;for(const[k,o]of this.P)if(o.up){on.join(k);this.listen(k,o);}}
+  lost(k,o){if(this.P.get(k)!==o)return;o.up=false;if(this.host)this.drop(k);else o.at=Math.min(o.at,Date.now()-3000);}
+  drop(k){const o=this.P.get(k);if(!o)return;this.P.delete(k);try{o.c.close();}catch{}this.on.leave&&this.on.leave(k);}
+  cut(k){const o=this.P.get(k);this.P.delete(k);if(o)try{o.c.close();}catch{}}
+  look(){const now=Date.now();if(now-this.seen>3500)for(const o of this.P.values())o.at=now;this.seen=now; /* this device slept, not the others */
+    this.back();for(const[k,o]of this.P)if(now-o.at>12000)this.drop(k);
+    if(!this.host){const o=this.P.values().next().value;if((!o||!o.up||now-o.at>3500)&&now-this.tried>5000)this.dial();}}
+  up(k){const o=this.P.get(k);return!!(o&&o.up);}
+  fast(k,u){const o=this.P.get(k);if(o&&o.up&&o.f.bufferedAmount<6000)try{o.f.send(u);}catch{}}
+  /* safe lane: a message is a small object and, if needed, a big block of bytes */
+  send(k,m,bytes){const o=this.P.get(k);if(!o||!o.up)return false;const n=bytes?bytes.length:0;o.out.push(JSON.stringify({...m,_n:n}));for(let i=0;i<n;i+=PIECE)o.out.push(bytes.subarray(i,i+PIECE));this.pump(o);return true;}
+  all(m,bytes){for(const k of this.P.keys())this.send(k,m,bytes);}
+  /* rate = bytes per millisecond, set by the game while others are playing */
+  pump(o){const now=performance.now();o.tok=Math.min(60000,(o.tok||0)+(now-(o.last||now))*this.rate);if(this.rate===Infinity)o.tok=Infinity;o.last=now;
+    try{while(o.out.length&&o.s.bufferedAmount<400000&&o.tok>0){const d=o.out.shift();o.tok-=d.length;o.s.send(d);}}catch{}
+    if(o.out.length&&!o.wait)o.wait=setTimeout(()=>{o.wait=0;if(!this.gone)this.pump(o);},8);}
+  waiting(k){const o=this.P.get(k);return o?o.out.length*PIECE:0;}
+  got(k,o,d){
+    if(typeof d==='string'){let m;try{m=JSON.parse(d);}catch{return;}if(!m||typeof m!=='object')return;if(m.bye){this.drop(k);return;}if(m._n>0){if(m._n>64e6)return;o.inb={m,u:new Uint8Array(m._n),p:0};return;}this.on.msg&&this.on.msg(k,m,null);return;}
+    const b=o.inb;if(!b)return;const u=new Uint8Array(d);if(b.p+u.length>b.u.length){o.inb=null;return;}b.u.set(u,b.p);b.p+=u.length;this.on.part&&this.on.part(k,b.p,b.u.length,b.m);if(b.p===b.u.length){o.inb=null;this.on.msg&&this.on.msg(k,b.m,b.u);}
   }
-  start(slots){this.slots=slots||[];this.id=1+Math.floor(Math.random()*1e9);this.log=new Log();for(let i=0;i<SKIP;i++)this.log.push([1,REST,REST,REST,REST]);this.begin();}
-  begin(){this.on=true;this.step=0;this.saveNo=0;this.savedNo=0;this.saves=[];this.saveOuts=[];this.cur=null;for(const f of this.friends.values())Object.assign(f,{on:false,live:false,q:[],seq:-1,cur:REST,saved:0,p:null,ack:undefined});this.game.net=this;this.game.reset(1,this.slots);this.last=0;this.ui.begin&&this.ui.begin();this.game.run();}
-  make(){ /* the next step's buttons */
-    const g=this.game,s=[1,squeeze(g.pad,g.sx,g.sy),REST,REST,REST];
-    for(const f of this.friends.values())if(f.slot>0&&f.live){if(f.q.length)f.cur=f.q.shift();s[0]|=1<<f.slot;s[f.slot+1]=f.cur;}
-    this.log.push(s);
-  }
-  /* big things (the host's save, or the whole list for somebody who joins late) go in small numbered parts */
-  sendParts(m){
-    const need=[];for(const f of this.friends.values())if(f.slot>0&&f.on){if(this.log.n-f.ack>=MAXWIN){const a=f.ack,b=Math.min(this.log.n,a+6000);need.push({id:'l'+a,make:()=>this.log.cut(a,b),f,to:b});}}
-    for(const f of this.friends.values()){const k=(f.saved||0)+1;if(f.slot>0&&f.on&&this.saveOuts[k])need.push({id:'s'+k,make:()=>this.saveOuts[k],f});}
-    if(!need.length){this.cur=null;return;}
-    const n=need[(this.turn=(this.turn|0)+1)%need.length];if(!this.cur||this.cur.id!==n.id)this.cur={id:n.id,d:n.make(),i:0};
-    const c=this.cur,total=Math.max(1,Math.ceil(c.d.length/PART));const done=n.f.p&&n.f.p[0]===c.id?n.f.p[1]:0;if(n.id[0]==='s'&&done>=total){n.f.saved=+n.id.slice(1);return;}
-    c.i=c.i<done||c.i>=Math.min(total,done+6)?done:c.i;if(c.i<total)m.c=[c.id,c.i,total,b64(c.d.subarray(c.i*PART,(c.i+1)*PART))];c.i++;
-  }
-  /* ---- friend ---- */
-  fromHost(k,m){
-    if(m.sl)this.slot=m.sl[this.wire.me()]||0;if(!m.go){if(this.on){this.ui.end&&this.ui.end('The host went back to the lobby');this.on=false;}return;}
-    if(!this.on||this.id!==m.go){if(this.starting)return;this.id=m.go;this.slots=Array.isArray(m.sv)?m.sv.map(String):[];this.log=new Log();this.parts={};this.got=null;this.mine=[];this.seq=0;this.begin();}
-    if(m.a<=this.log.n&&m.b>this.log.n){this.log.add(m.a,un64(m.f));this.lastGot=performance.now();}
-    if(m.c)this.part(m.c);
-  }
-  part([id,i,n,d]){
-    if(!this.parts.id||this.parts.id!==id){if(id[0]==='s'&&+id.slice(1)<=(this.savedNo||0)){this.got=[id,n];return;}this.parts={id,n,l:[]};}
-    const p=this.parts;if(p.done){this.got=[id,n];return;}p.l[i]=un64(d);let k=0;while(k<n&&p.l[k])k++;this.got=[id,k];if(k<n)return;p.done=true;
-    const u=new Uint8Array(p.l.reduce((a,x)=>a+x.length,0));let o=0;for(const x of p.l){u.set(x,o);o+=x.length;}
-    if(id[0]==='l')this.log.add(+id.slice(1),u);else{this.savedNo=+id.slice(1);unpackZ(u).then(r=>{const j=new TextDecoder().decode(r),v=JSON.parse(j);this.saves[this.savedNo]=v;if(this.saveWait)this.saveWait();});}
-  }
-  /* ---- the clock ---- */
-  beat(n){
-    if(!this.on||this.busy)return;const g=this.game;
-    if(this.host){for(let i=0;i<n;i++)if(!this.go(i===n-1))return;return;}
-    const q=squeeze(g.pad,g.sx,g.sy);for(let i=0;i<n;i++){this.mine.push(q);this.seq++;}if(this.mine.length>48)this.mine.splice(0,24);
-    let have=this.log.n-this.step;const now=performance.now();
-    if(have<=0){this.dry=(this.dry||0)+1;if(this.dry===4)this.want=Math.min(12,this.want+1);if(now-this.lastGot>1500)this.ui.wait&&this.ui.wait(true);return;}
-    if(this.dry)this.ui.wait&&this.ui.wait(false);if(this.dry>3&&have<this.want)return;this.dry=0;this.calm=(this.calm||0)+1;if(this.calm>1800&&this.want>3){this.want--;this.calm=0;}
-    if(have>600){this.chaseUp();return;}
-    let k=n;if(have>this.want+n+2)k+=have>this.want+30?6:1;k=Math.min(k,have);for(let i=0;i<k;i++)if(!this.go(i===k-1))return;
-  }
-  go(show){ /* one step for everybody; false = wait for something first */
-    const g=this.game;if(g.pend){this.busy=true;g.pend.then(()=>{this.busy=false;});return false;}
-    if(this.host&&this.step<SKIP){this.chaseUp();return false;}if(this.host&&this.step>=this.log.n)this.make();if(this.step>=this.log.n)return false;
-    this.use(this.log.get(this.step++));
-    if(!g.stepNow(show)){this.busy=true;g.wait(show).then(()=>{this.busy=false;});return false;}return true;
-  }
-  use(s){const x=this.game.ex;x.set_players(s[0]);for(let k=0;k<4;k++){const[b,X,Y]=loosen(s[k+1]);x.set_padn(k,b,X,Y);}const[b,X,Y]=loosen(s[1]);this.game.pad0=[b,X,Y];}
-  async chaseUp(){ /* run ahead without drawing until we are where the others are */
-    if(this.busy)return;this.busy=true;const g=this.game,x=g.ex;g.hurry=true;const from=this.step;x.ge_fast(1);
-    try{for(;;){const t0=performance.now();while(performance.now()-t0<40){if(g.pend){x.ge_fast(0);await g.pend;x.ge_fast(1);}
-        const end=this.host?SKIP:this.log.n;if(this.step>=end-(this.host?0:this.want)){if(this.host||this.log.n-this.step<=this.want+2)break;}
-        if(this.step>=this.log.n)break;const s=this.log.get(this.step++);this.use(s);let r;while((r=x.frame())===1)await g.hold();x.ge_done();x.audio_take();g.tick++;}
-      const left=(this.host?SKIP:this.log.n)-this.step;this.ui.chase&&this.ui.chase(Math.min(1,(this.step-from)/Math.max(1,this.step-from+left)));if(this.gone)break;if(left<=(this.host?0:this.want+2))break;await new Promise(r=>setTimeout(r,0));}}
-    catch(e){this.ui.end&&this.ui.end('Could not keep up: '+e.message);}
-    x.ge_fast(0);g.hurry=false;this.busy=false;this.ui.chase&&this.ui.chase(1);
-  }
-  /* the save screen belongs to the host; everybody waits for the answer and gets the same save */
-  async save(ask,q){
-    const no=++this.saveNo;if(this.host){const r=await ask(q);const j=JSON.stringify(r?{slot:r.slot,data:r.data?b64(r.data):null}:0);this.saveOuts[no]=await packZ(new TextEncoder().encode(j));return r;}
-    this.ui.hostSaves&&this.ui.hostSaves(true);while(this.saves[no]===undefined&&!this.gone)await new Promise(y=>{this.saveWait=y;setTimeout(y,300);});this.ui.hostSaves&&this.ui.hostSaves(false);const v=this.saves[no];return v?{slot:v.slot,data:v.data?un64(v.data):null}:null;
-  }
+  path(k){const w=this.ways.get(k);const o=this.P.get(k);if(o&&o.c.peerConnection&&(!w||Date.now()-w.at>3000)){this.ways.set(k,{at:Date.now(),t:w?w.t:''});o.c.peerConnection.getStats().then(s=>{let p=null;const c={};s.forEach(x=>{if(x.type==='candidate-pair'&&(x.nominated||x.selected)&&x.state==='succeeded'&&(!p||(x.bytesSent||0)>(p.bytesSent||0)))p=x;if(/candidate$/.test(x.type))c[x.id]=x;});if(p){const a=(c[p.localCandidateId]||{}).candidateType,b=(c[p.remoteCandidateId]||{}).candidateType;this.ways.set(k,{at:Date.now(),t:a==='relay'||b==='relay'?'over a relay':a==='host'&&b==='host'||a==='prflx'&&b==='host'||a==='host'&&b==='prflx'?'same network':'over the internet'});}}).catch(()=>{});}return w?w.t:'';}
+  close(){if(this.gone)return;for(const o of this.P.values())try{o.s.send('{"bye":1}');}catch{}this.gone=true;clearInterval(this.watch);removeEventListener('pagehide',this.bye);const p=this.peer;if(p)setTimeout(()=>p.destroy(),250);}
 }
 
-/* Website version of playing together: the players' devices talk straight to each other (WebRTC).
-   The free PeerJS service only introduces them; button presses then go directly from device to device, encrypted.
-   Same shape as the room on Claude: presence(state) sends my newest state, onPeers(f) hears everybody's. */
-async function webLink(code,host){
-  const id='fourheroes-'+code.toLowerCase(),P=new Map();let hear=null,n=0,gone=false,last=Date.now(),mine=null;
-  const opt=Object.assign({debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]}},window.LINKOPT||{});
-  const peer=host?new Peer(id,opt):new Peer(opt);
-  await new Promise((y,no)=>{const t=setTimeout(()=>no(Error('The free service that introduces players is not answering. Check your internet and try again.')),15000);
-    peer.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable')return;clearTimeout(t);const x=Error(e.type==='browser-incompatible'?'This browser cannot connect to other players.':'The free service that introduces players is not answering. Check your internet and try again.');x.taken=e.type==='unavailable-id';no(x);});}).catch(e=>{peer.destroy();throw e;});
-  const tell=()=>{if(hear&&!gone)hear([{peer:peer.id,sameTab:true,presence:mine||{}},...[...P].map(([k,o])=>({peer:k,sameTab:false,presence:o.m}))]);};
-  const drop=k=>{const o=P.get(k);if(!o)return;P.delete(k);try{o.c.close();}catch{}tell();};
-  const hook=c=>{
-    c.on('data',d=>{if(gone||!d||typeof d!=='object')return;if(d.bye){drop(c.peer);return;}if(!d.m||typeof d.m!=='object'||typeof d.n!=='number')return;let o=P.get(c.peer);
-      if(!o){if(P.size>11)return;o={n:-1};P.set(c.peer,o);}if(d.n<=o.n)return;o.c=c;o.n=d.n;o.m=d.m;o.at=Date.now();tell();});
-    c.on('close',()=>{const o=P.get(c.peer);if(o&&o.c===c&&!host)o.at=Math.min(o.at,Date.now()-5000);else if(o&&o.c===c)drop(c.peer);});c.on('error',()=>{});
-  };
-  if(host)peer.on('connection',hook);
-  let line=null,trying=0;
-  const dial=()=>{trying=Date.now();const c=peer.connect(id,{reliable:false,serialization:'json'});if(!c)return null;hook(c);if(line&&line!==c)try{line.close();}catch{}line=c;return c;};
-  if(!host)await new Promise((y,no)=>{const c=dial(),t=setTimeout(()=>no(Error('Could not reach the host. If you are both on mobile data, try Wi-Fi.')),25000);if(!c)return no(Error('Could not reach the host.'));
-    c.on('open',()=>{clearTimeout(t);y();});peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(t);no(Error('There is no room with that code right now.'));}});}).catch(e=>{gone=true;peer.destroy();throw e;});
-  const again=()=>{if(!gone&&!peer.destroyed&&peer.disconnected)try{peer.reconnect();}catch{}};peer.on('disconnected',()=>setTimeout(again,1500));peer.on('error',()=>{});
-  const watch=setInterval(()=>{const now=Date.now();if(now-last>3500)for(const o of P.values())o.at=now;last=now; /* this device was asleep, not the others */
-    again();const h=host?null:P.get(id);if(!host&&(!h||now-h.at>4500)&&now-trying>6000)dial();for(const[k,o]of P)if(now-o.at>14000)drop(k);},1000);
-  const send=d=>{for(const c of host?[...P.values()].map(o=>o.c).concat(fresh()):[line])if(c&&c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<24000))try{c.send(d);}catch{}};
-  /* somebody who just connected and has not said anything yet must hear the host too */
-  const fresh=()=>{const o=[];for(const l of Object.values(peer.connections||{}))for(const c of l)if(c.open&&!(P.get(c.peer)&&P.get(c.peer).c===c)&&l[l.length-1]===c)o.push(c);return o;};
-  const bye=()=>{if(gone)return;send({bye:1});gone=true;clearInterval(watch);setTimeout(()=>peer.destroy(),250);};addEventListener('pagehide',e=>{if(!e.persisted)bye();});
-  return{presence:m=>{mine=m;if(!gone)send({n:++n,m});},onPeers:f=>{hear=f;setTimeout(tell,0);},me:()=>peer.id,leave:bye};
+/* Playing together. One device hosts and decides what everybody pressed in every step of the game (60 a second); all devices
+   compute the same game from that list. Only buttons travel, never pictures or files.
+   How it stays fast:  the host sends each step the moment it exists, before it even draws it. A friend's button goes out the moment
+                       it is pressed, and the host uses it in the very next step.
+   How it stays smooth: a friend's device measures how unsteady the connection really is and plays just that little bit behind.
+   How it stays right:  every ten seconds all devices compare a fingerprint of the game. If one differs it quietly gets a fresh copy.
+   How it comes back:   sleep, lost Wi-Fi, a closed page, a friend who comes later: the host sends the frozen game and the steps since. */
+const SKIP=1500,AUTO=16,KEPT=32,RING=8192,PKT=1100,LAG=150;
+const BITS=[0x10,0x20,0x40,0x80,0x1000,0x2000,0x4000,0x8000,0x100,0x200,8,1];
+const six=a=>a===128?32:Math.max(0,Math.min(63,Math.round(a/255*63))),wide=v=>v===32?128:Math.round(v/63*255);
+const keysOf=b=>{let v=0;for(let i=0;i<12;i++)if(b&BITS[i])v|=1<<i;return v;};
+const squeeze=(b,x,y)=>keysOf(b)|six(x)<<12|six(y)<<18; /* one player's buttons and stick in 3 bytes */
+const loosen=v=>{let b=0;for(let i=0;i<12;i++)if(v>>i&1)b|=BITS[i];return[b,wide(v>>12&63),wide(v>>18&63)];};
+const REST=squeeze(0,128,128);
+/* the list of steps: who plays (bits 0-3), "save here" (bits 4-5), four players' buttons, and when the host meant to play it */
+class Log{
+  constructor(at=0){this.d=new Int32Array(RING*5);this.z=new Float64Array(RING);this.base=this.n=at;}
+  push(s,z=0){const i=this.n%RING;for(let k=0;k<5;k++)this.d[i*5+k]=s[k];this.z[i]=z;this.n++;if(this.n-this.base>RING-8)this.base=this.n-RING+8;}
+  get(t){const o=t%RING*5;return this.d.subarray(o,o+5);}
+  when(t){return t<this.n?this.z[t%RING]:this.z[(this.n-1)%RING]+(t-this.n+1)*TICK;}
+  /* steps from a on as bytes, equal ones in a row counted together: [how many, flags, 3 bytes for each player] */
+  cut(a,b,max=PKT){const o=[];let t=a;while(t<b&&o.length<max-14){const s=this.get(t);let n=1;while(n<255&&t+n<b){const q=this.get(t+n);if(q[0]!==s[0]||q[1]!==s[1]||q[2]!==s[2]||q[3]!==s[3]||q[4]!==s[4])break;n++;}o.push(n,s[0]);for(let k=0;k<4;k++)if(s[0]>>k&1){const v=s[k+1];o.push(v&255,v>>8&255,v>>16&255);}t+=n;}return[o,t];}
+  /* returns how many steps were new */
+  add(a,u,p,z,limit=Infinity){let end=a;for(let i=p;i<u.length;){end+=u[i];let m=u[i+1]&15,c=0;while(m){c+=m&1;m>>=1;}i+=2+3*c;}const was=this.n;if(a>was)return 0;let t=a;
+    while(p<u.length){const n=u[p],s=[u[p+1],REST,REST,REST,REST];p+=2;for(let k=0;k<4;k++)if(s[0]>>k&1){s[k+1]=u[p]|u[p+1]<<8|u[p+2]<<16;p+=3;}for(let i=0;i<n;i++,t++)if(t===this.n&&t<limit)this.push(s,z-(end-1-t)*TICK);}return this.n-was;}
 }
+/* how far behind the fastest possible moment a friend should play: enough for the bumps that keep coming back, not for a single one */
+class Pace{
+  constructor(){this.reset();}
+  reset(){this.mins=[];this.b=Infinity;this.bumps=new Array(33).fill(0);this.i=0;this.slot=0;this.J=22;this.m=null;this.fix=0;this.seen=0;this.fr=TICK;this.acc=null;}
+  hear(now,z,fresh,own){
+    if(now-this.seen>1200&&this.seen){const J=this.J;this.reset();this.J=J;}this.seen=now;const s=Math.floor(now/1000),d=now-z,l=this.mins[this.mins.length-1];if(!l||l[0]!==s){this.mins.push([s,d]);while(this.mins[0][0]<s-10)this.mins.shift();}else if(d<l[1])l[1]=d;
+    this.b=Infinity;for(const q of this.mins)if(q[1]<this.b)this.b=q[1];
+    const k=Math.floor(now/300);if(k!==this.slot){this.slot=k;this.i=(this.i+1)%33;this.bumps[this.i]=0;}if(fresh<13&&!own)this.bumps[this.i]=Math.max(this.bumps[this.i],d+(fresh-1)*TICK-this.b);
+    let a=0,c=0;for(const v of this.bumps){if(v>a){c=a;a=v;}else if(v>c)c=v;}const want=Math.max(3,Math.min(130,c));if(want>this.J)this.J=want;else this.J=Math.max(want,this.J-(this.J>60?.45:.2));
+  }
+  /* how many steps now? n = the normal number for this picture */
+  steps(now,dt,n,log,step){
+    this.acc=null;if(step>=log.n||!(this.b<Infinity))return n;const raw=now-this.b-log.when(step);if(this.m===null||Math.abs(raw-this.m)>60)this.m=raw;else this.m+=(raw-this.m)*.12;this.fr+=(Math.min(dt,60)-this.fr)*.05;/* a screen with 30 pictures a second plays two steps at once: the second one has to be here too */const w=Math.min(dt,TICK),M=this.J+1.5+Math.max(0,Math.round(this.fr/TICK)-1)*TICK;let k=n;this.acc=null;
+    if(w<13&&n<2){ /* a fast screen can shift by one picture instead of a whole step */if(!n&&this.m>M+2.5&&now>this.fix){k=1;this.acc=0;this.fix=now+(this.m>M+34?30:200);}else if(n&&this.m<M-3&&now>this.fix){k=0;this.acc=TICK-w;this.fix=now+150;}else if(n&&this.m>M+60)k++;}
+    else if(this.m>M+w*1.15+1&&now>this.fix){k++;const far=this.m-M;this.fix=now+(far>120?0:far>60?40:far>34?90:260);if(far>120)k++;}
+    else if(this.m<M-3&&n>0&&now>this.fix){k--;this.fix=now+180;}
+    return k;
+  }
+  ran(dt,z){if(this.m!==null)this.m+=dt-z;}
+}
+/* counts what gets lost on the way, so the other side can send twice where the connection is leaky */
+class Leak{constructor(){this.last=-1;this.all=0;this.lost=0;this.rate=0;}
+  see(c){if(this.last<0){this.last=c;return true;}const d=c-this.last&255;if(!d)return false;if(d<100){this.all+=d;this.lost+=d-1;this.last=c;}else if(this.lost)this.lost--;if(this.all>150){this.rate+=(this.lost/this.all-this.rate)*(this.rate<this.lost/this.all?.6:.12);this.all=this.lost=0;}return true;}
+  get bad(){return this.rate>.0015;}}
+class Net{
+  constructor(game,link,o){
+    Object.assign(this,{game,link,host:o.host,me:o.me,name:o.name,ver:o.ver,build:o.build||0,room:o.room||null,ui:o.ui||{},log:new Log(),step:0,on:false,ready:false,ep:0,friends:new Map(),answers:new Map(),no:0,acc:0,busy:false,want:0,slot:o.host?0:-1,pace:new Pace(),edges:[],seq:0,btn:0,rtt:0,hashes:new Map(),people:[],echo:0,echoAt:0,sent:0,heard:0,healed:0,kb:0,leak:new Leak(),count:0,twice:false,life:0});
+    const on={join:k=>this.joined(k),leave:k=>this.left(k),fast:(k,u)=>this.host?this.fromFriend(k,u):this.fromHost(k,u),msg:(k,m,b)=>{this.msg(k,m,b).catch(e=>{console.warn(e);this.game.logs.push('net '+e.message);});},part:(k,p,n)=>{if(!this.host)this.ui.load&&this.ui.load('Getting the game from '+(this.hostName||'the host'),p/n);else if(this.asked)this.ui.load&&this.ui.load('Getting the save',p/n);}};
+    this.timer=setInterval(()=>this.pulse(),25);
+    this.least=Sound.least;Sound.wide=.02;Sound.least=this.least+.03;Sound.cushion=Math.max(Sound.cushion,Sound.least);Promise.resolve().then(()=>this.gone||link.hear(on)); /* a moment later: whoever made us has to be ready too */
+  }
+  static now(){return performance.now();}
+  close(){if(this.gone)return;clearInterval(this.timer);this.gone=true;Sound.wide=.006;Sound.least=this.least;this.link.close();if(this.game.net===this){this.game.net=null;this.game.hit=0;}for(const f of this.wake||[])f();}
+  /* ---- who is here ---- */
+  joined(k){if(this.gone)return;if(this.host)this.link.send(k,{t:'room',v:this.ver,b:this.build,rid:this.room.rid,code:this.room.code,title:this.room.name||'',host:this.name,pid:this.me});else{this.hostKey=k;this.heard=Net.now();}}
+  left(k){
+    if(this.gone)return;if(!this.host){if(k===this.hostKey){this.hostKey=null;this.lostAt=Date.now();this.ui.lost&&this.ui.lost(this.said);}return;}
+    const f=this.friends.get(k);if(!f)return;this.friends.delete(k);this.ui.note&&this.ui.note(f.name+' left');this.who();
+  }
+  who(){const l=[{name:this.name,slot:0,host:1}];for(const f of this.friends.values())l.push({name:f.name,slot:f.slot,rtt:Math.round(f.rtt)});this.people=l;for(const f of this.friends.values())this.link.send(f.k,{t:'who',l,you:f.slot});this.ui.lobby&&this.ui.lobby();}
+  async hi(k,m){
+    if(m.v!==this.ver){this.link.send(k,{t:'no',b:this.build});this.ui.note&&this.ui.note((m.name||'A friend')+' has '+(m.b>this.build?'a newer':'an older')+' version of the page. Reload it on '+(m.b>this.build?'your':'their')+' device');return;}
+    const pid=String(m.pid).slice(0,24),name=String(m.name||'Friend').slice(0,14),P=this.room.players=this.room.players||{};let back=false;
+    for(const[o,f]of this.friends)if(f.pid===pid){back=true;if(o!==k){this.friends.delete(o);this.link.cut(o);}}
+    const used=new Set([...this.friends.values()].map(f=>f.slot)),old=P[pid]&&P[pid].slot;let slot=old>0&&!used.has(old)?old:0;if(!slot){const kept=new Set(Object.values(P).map(p=>p.slot));for(const c of[1,2,3])if(!used.has(c)&&!kept.has(c)){slot=c;break;}if(!slot)for(const c of[1,2,3])if(!used.has(c)){slot=c;break;}}
+    const f={k,pid,name,slot,ep:0,ack:0,step:0,on:false,ready:false,live:false,q:[],cur:0,stick:REST&0xFFF000,seq:-1,rtt:0,at:Net.now(),t:0,held:0,list:Array.isArray(m.list)?m.list.slice(0,20):[],moved:Net.now(),leak:new Leak(),count:0,twice:false,life:m.life|0};this.friends.set(k,f);
+    if(slot){for(const q in P)if(q!==pid&&P[q].slot===slot)P[q].slot=0;P[pid]={name,slot};this.ui.players&&this.ui.players();}
+    if(!back)this.ui.note&&this.ui.note(slot?f.name+(this.on?' is joining':' is here'):f.name+' is watching (four play at most)');this.who();
+    if(this.going){if(this.on&&m.ep===this.ep&&m.ack>=this.log.base&&m.ack<=this.log.n&&m.ready){f.ep=this.ep;f.ack=m.ack;for(const[no,a]of this.answers)if(no>m.no)this.link.send(k,a.m,a.b);this.link.send(k,{t:'on',ep:this.ep});}else if(this.gate)this.invite(f);else f.give='join';}
+  }
+  /* ---- host: starting an adventure, or going on with one ---- */
+  /* m = the card of a saved moment, or null for a new adventure */
+  async start(m,slots){
+    if(m&&!await Moments.has(this.room.rid,m.id))await this.fetch(m);
+    const f=m?await Moments.thaw(this.room.rid,m.id):null;this.on=false;this.ep=1+Math.floor(Math.random()*0x7FFFFFFE);this.from=m?m.id:null;this.card=m||null;this.slots=slots||[];this.answers.clear();this.hashes.clear();this.no=0;this.want=0;this.away=false;this.gate=Net.now();this.going=true;
+    for(const q of this.friends.values()){Object.assign(q,{on:false,ready:false,live:false,held:0,give:null});this.invite(q);}
+    await this.enter(f,0,0,this.slots);this.gate=Net.now();
+  }
+  invite(q){q.ep=this.ep;q.life=0;q.ack=0;q.step=0;q.moved=Net.now();this.link.send(q.k,{t:'start',ep:this.ep,from:this.from,slots:this.slots});}
+  /* a friend has a newer save than this device */
+  async fetch(m){const f=[...this.friends.values()].find(q=>q.list.some(x=>x.id===m.id));if(!f)throw Error('This save is not here any more');this.asked=m.id;try{await new Promise((y,n)=>{this.gift=y;const t=setInterval(()=>{if(!this.friends.has(f.k)){clearInterval(t);n(Error(f.name+' left before the save was here'));}else if(!this.asked)clearInterval(t);},500);this.link.send(f.k,{t:'get',id:m.id});});}finally{this.asked=null;}}
+  /* everybody: get the game to where the list of steps begins */
+  async enter(f,step,no,slots){
+    const g=this.game,ep=this.ep,old=()=>this.gone||ep!==this.ep;this.ready=false;this.entering={ep,step};while(this.chasing||this.busy)await new Promise(r=>setTimeout(r,5));await g.calm();if(old())return;this.on=true;g.net=this;if(this.ui.version){await this.ui.version(f?f.ver:null);if(old())return;}this.log=new Log(step);this.step=step;this.no=no;this.acc=0;this.busy=false;this.pace.reset();this.marked=-1;this.hold=null;
+    if(f){g.wake(f);if(slots)g.slots=slots.slice();}
+    else{g.reset(1,slots||[]);for(let i=0;i<SKIP;i++)this.log.push([1,REST,REST,REST,REST],Net.now());await this.chase(SKIP);}
+    if(old())return;this.ready=true;this.entering=null;this.moving=Net.now();this.edges=[];this.btn=0;this.seq=0;this.report();this.ui.begin&&this.ui.begin();g.run();
+  }
+  /* who are we waiting for? */
+  holding(now){
+    const l=[];if(this.gate){for(const f of this.friends.values())if(f.ep===this.ep&&f.slot>0&&!f.ready){const w=this.link.waiting(f.k);if(w!==f.out){f.out=w;f.moved=now;}if(now-Math.max(f.moved,this.gate)<15000&&now-f.at<8000)l.push(f);}if(!l.length)this.gate=0;}
+    else for(const f of this.friends.values()){const lag=this.log.n-f.step;if(f.on&&f.slot>0&&f.live&&lag>LAG&&now-f.at<1000&&f.held<8000){f.held+=now-(this.holdAt||now);l.push(f);}else if(lag<30)f.held=0;}
+    this.holdAt=now;const t=l.map(f=>f.name).join(' and ');if(t!==this.hold){this.hold=t;this.link.all({t:'hold',who:t});this.ui.wait&&this.ui.wait(t?'Waiting for '+t:'');}return l.length>0;
+  }
+  make(z,now){ /* what everybody presses in the next step */
+    const g=this.game,s=[1,squeeze(g.pad|g.hit,g.sx,g.sy),REST,REST,REST];g.hit=0;
+    for(const f of this.friends.values()){const lag=this.log.n-f.step;f.live=f.on&&f.ready&&f.ep===this.ep&&f.slot>0&&now-f.at<1500&&lag<(f.live?600:LAG);if(!f.live)continue;
+      if(f.q.length)f.cur=f.q.shift();while(f.q.length>3)f.cur|=f.q.shift();s[0]|=1<<f.slot;s[f.slot+1]=now-f.at>300?REST:f.cur|f.stick;}
+    if(this.want&&this.step===this.log.n&&g.still()){s[0]|=this.want;this.want=0;}
+    this.log.push(s,z);
+  }
+  /* ---- the clock ---- */
+  beat(dt,t0){if(!this.on||!this.ready||this.busy||this.gone)return;const now=Net.now();if(this.host)this.lead(dt,now);else this.follow(dt,now);}
+  lead(dt,now){
+    if(this.game.pend||this.chasing||this.away){this.acc=0;return;}
+    for(const f of this.friends.values())if(f.give&&this.game.still())this.give(f);
+    if(this.holding(now)){this.acc=0;return;}
+    this.acc=dt>90?TICK:Math.min(this.acc+dt,TICK*5);const n=Math.floor(this.acc/TICK+.02);if(n<1)return;
+    for(let i=0;i<n;i++)this.make(now-this.acc+(i+1)*TICK,now);this.acc-=n*TICK;this.send(now);
+    const end=this.log.n;while(this.step<end)if(!this.run(this.step===end-1))break;
+  }
+  follow(dt,now){
+    const gap=now-(this.beatAt||now);this.beatAt=now;if(gap>45)this.pace.m=null;
+    const have=this.log.n-this.step;if(this.game.pend||this.chasing)return;
+    if(have>90){this.chase();return;}
+    this.acc=Math.min(this.acc+dt,TICK*4);const n=Math.floor(this.acc/TICK+.02);this.acc-=n*TICK;
+    let k=this.pace.steps(now,dt,n,this.log,this.step);if(this.pace.acc!==null)this.acc=this.pace.acc;if(k>have){if(this.log.n>this.step||this.dry===0)this.dries=(this.dries||0)+1;k=have;}this.dry=have?0:(this.dry||0)+1;
+    const from=this.log.when(this.step);let i=0;for(;i<k;i++){if(!this.run(i===k-1)){i++;break;}if(i<k-1&&Net.now()-now>28)break;}this.pace.ran(dt,this.log.when(this.step)-from);
+    this.report();
+  }
+  /* one step from the list; false = something has to be waited for first */
+  run(show){
+    const g=this.game,s=this.log.get(this.step);if(g.pend||this.busy)return false;
+    if(s[0]&(AUTO|KEPT)&&this.marked!==this.step){this.marked=this.step;this.mark(!(s[0]&KEPT));}
+    this.use(s);this.step++;if(!g.stepNow(show)){this.busy=true;g.wait(show).then(()=>{this.busy=false;this.after();});return false;}this.after();return!g.pend;
+  }
+  use(s){const x=this.game.ex;x.set_players(s[0]&15);for(let k=0;k<4;k++){const[b,X,Y]=loosen(s[k+1]);x.set_padn(k,b,X,Y);}}
+  mark(auto){const f=this.game.freeze();if(f&&this.ui.moment)this.ui.moment(f,auto);}
+  /* the fingerprint */
+  after(){if(this.step%600||this.chasing&&this.host)return;const h=this.game.ex.state_hash()>>>0;if(this.host){this.hashes.set(this.step,h);this.hashes.delete(this.step-12000);}else if(this.hostKey)this.link.send(this.hostKey,{t:'h',ep:this.ep,s:this.step,h});}
+  /* run ahead without drawing until we are where the others are */
+  async chase(to){
+    if(this.chasing)return;this.chasing=true;const g=this.game,x=g.ex,from=this.step,ep=this.ep;x.ge_fast(1);
+    try{for(;;){const t0=Net.now();while(Net.now()-t0<30){if(this.step>=(to||this.log.n-3)||this.gone||ep!==this.ep)break;if(g.pend){x.ge_fast(0);await g.pend;x.ge_fast(1);if(this.gone||ep!==this.ep)break;}
+        const s=this.log.get(this.step);if(s[0]&(AUTO|KEPT)&&this.marked!==this.step){this.marked=this.step;this.mark(!(s[0]&KEPT));}this.use(s);this.step++;let r;while((r=x.frame())===1){await g.hold();if(this.gone||ep!==this.ep)break;}x.ge_done();x.audio_take();g.tick++;this.after();}
+      const end=to||this.log.n-3;if(this.gone||ep!==this.ep||this.step>=end)break;if(end-from>200)this.ui.load&&this.ui.load(to?'Getting everyone together':'Catching up',(this.step-from)/(end-from));this.report();await new Promise(r=>setTimeout(r,0));}}
+    finally{x.ge_fast(0);this.chasing=false;if(ep===this.ep)this.ui.load&&this.ui.load('',1);this.pace.m=null;this.acc=0;}
+  }
+  /* ---- the frozen game for somebody who is not where we are ---- */
+  async give(f){
+    const why=f.give;f.give=null;const c=this.copy;if(!c||c.ep!==this.ep||this.step-c.step>900||c.step<this.log.base){const z=this.game.freeze();if(!z){f.give=why;return;}this.copy={ep:this.ep,step:this.step,no:this.no,slots:z.slots,b:Freeze.pack(z,{})};}
+    const d=this.copy;Object.assign(f,{ep:0,on:false,ready:false,live:false});const b=await d.b;if(this.gone||d.ep!==this.ep||this.friends.get(f.k)!==f)return;f.life=(f.life|0)+1;Object.assign(f,{ep:this.ep,ack:d.step,step:d.step,on:false,ready:false,live:false,q:[],seq:-1});
+    this.link.send(f.k,{t:'state',ep:d.ep,step:d.step,no:d.no,slots:d.slots,why,life:f.life},b);for(const[no,a]of this.answers)if(no>d.no)this.link.send(f.k,a.m,a.b);
+  }
+  /* ---- the fast lane, 60 times a second in both directions ---- */
+  clock(){return Math.round(Net.now()*10)>>>0;}
+  send(now){for(const f of this.friends.values())this.sendTo(f,now);this.sent=now;}
+  sendTo(f,now){
+    let o=[],a=0;if(f.ep===this.ep&&f.on&&f.ack>=this.log.base){a=f.ack;let e;[o,e]=this.log.cut(a,this.log.n);f.z=this.log.when(e-1);}else if(f.ep===this.ep&&f.on&&this.on&&!f.give)f.give='late';
+    const u=new Uint8Array(22+o.length),d=new DataView(u.buffer);u[0]=1;u[1]=this.ep&255;d.setUint32(2,this.clock(),true);d.setUint32(6,f.t,true);d.setUint16(10,Math.min(65535,Math.round((now-f.at)*10)),true);d.setUint32(12,a,true);d.setUint32(16,o.length?Math.round(f.z*10)>>>0:0,true);u[20]=f.count=f.count+1&255;u[21]=f.leak.bad?1:0;u.set(o,22);this.link.fast(f.k,u);this.kb+=u.length;if(f.twice&&o.length)setTimeout(()=>this.gone||this.link.fast(f.k,u),5);
+  }
+  fromHost(k,u){
+    if(u.length<22||u[0]!==1||k!==this.hostKey)return;const d=new DataView(u.buffer,u.byteOffset),now=Net.now();this.heard=now;this.twice=u[21]>0;if(this.leak.see(u[20])){this.echo=d.getUint32(2,true);this.echoAt=now;const e=d.getUint32(6,true);if(e){const r=(this.clock()-e-d.getUint16(10,true))/10;if(r>=0&&r<5000)this.rtt=this.rtt?this.rtt+(r-this.rtt)*.08:r;}}
+    if(!this.on||!this.ready||u[1]!==(this.ep&255)||u.length<25)return;const z=d.getUint32(16,true)/10,fresh=this.log.add(d.getUint32(12,true),u,22,z,this.step+RING-200);if(fresh>0)this.pace.hear(now,z,fresh,now-this.beatAt>45);
+  }
+  input(){if(this.host||!this.ready)return;const b=keysOf(this.game.pad);if(b===this.btn)return;this.btn=b;this.seq=this.seq+1&255;this.edges.push(b);if(this.edges.length>6)this.edges.shift();this.report();}
+  report(){
+    if(this.host||!this.hostKey||this.gone)return;const now=Net.now(),n=this.edges.length,u=new Uint8Array(27+n*2),d=new DataView(u.buffer);u[0]=2;u[1]=this.ep&255;d.setUint32(2,this.clock(),true);d.setUint32(6,this.echo,true);d.setUint16(10,Math.min(65535,Math.round((now-this.echoAt)*10)),true);
+    d.setUint32(12,this.log.n,true);d.setUint32(16,this.step,true);u[20]=(this.on&&this.ready?1:0)|(this.chasing?2:0)|(this.leak.bad?4:0);u[25]=this.count=this.count+1&255;u[26]=this.life&255;u[21]=six(this.game.sx);u[22]=six(this.game.sy);u[23]=this.seq;u[24]=n;for(let i=0;i<n;i++)d.setUint16(27+i*2,this.edges[i],true);this.link.fast(this.hostKey,u);this.sent=now;this.kb+=u.length;if(this.twice){const k=this.hostKey;setTimeout(()=>this.gone||this.link.fast(k,u),5);}
+  }
+  fromFriend(k,u){
+    const f=this.friends.get(k);if(!f||u.length<27||u[0]!==2)return;const d=new DataView(u.buffer,u.byteOffset),now=Net.now(),t=d.getUint32(2,true);f.leak.see(u[25]);f.twice=(u[20]&4)>0;if(t<f.t)return;f.t=t;f.at=now;const e=d.getUint32(6,true);if(e){const r=(this.clock()-e-d.getUint16(10,true))/10;if(r>=0&&r<5000)f.rtt=f.rtt?f.rtt+(r-f.rtt)*.08:r;}
+    if(f.ep!==this.ep||u[1]!==(this.ep&255)||u[26]!==(f.life&255)||!(u[20]&1))return;if(!f.on){f.on=true;f.seq=-1;f.q=[];f.cur=0;}if(!f.ready){f.ready=true;if(this.on&&!this.gate&&f.slot)this.ui.note&&this.ui.note(f.name+' is in');}
+    const a=d.getUint32(12,true);if(a>f.ack&&a<=this.log.n)f.ack=a;f.step=d.getUint32(16,true);f.stick=u[21]<<12|u[22]<<18;const s=u[23],n=Math.min(u[24],6,u.length-27>>1);
+    let g=f.seq<0?(n?1:0):s-f.seq&255;if(g>0&&g<128){for(let i=Math.max(0,n-g);i<n;i++)f.q.push(d.getUint16(27+i*2,true)&0xFFF);}if(g<128)f.seq=s;
+  }
+  /* 40 times a second: sign of life while the game itself stands still, and who has gone quiet */
+  pulse(){
+    if(this.gone)return;const now=Net.now();if(now-this.sent>45){if(this.host)this.send(now);else this.report();}
+    if(this.host){let busy=false,slow=false;for(const f of this.friends.values()){if(this.link.waiting(f.k))busy=true;else if(f.live){f.best=Math.min(f.best||999,f.rtt||999);if(f.rtt>f.best*2+45)slow=true;}}
+      /* a big transfer must not slow down the ones who are playing */
+      if(busy)this.link.rate=Math.max(120,Math.min(6000,(this.link.rate===Infinity?2500:this.link.rate)*(slow?.93:1.02)));else this.link.rate=Infinity;
+      if(now-(this.whoAt||0)>2000){this.whoAt=now;if(this.friends.size)this.who();}return;}
+    if(this.on&&this.ready&&this.hostKey){const q=now-this.heard>1500;if(q!==this.quiet){this.quiet=q;this.ui.wait&&this.ui.wait(q?'Waiting for the connection':this.hold||'');}}
+  }
+  /* ---- the safe lane ---- */
+  async msg(k,m,b){
+    if(this.gone)return;const L=this.link;
+    if(this.host){const f=this.friends.get(k);
+      if(m.t==='hi')return this.hi(k,m);if(!f)return;
+      if(m.t==='need'&&m.ep===this.ep&&this.from){const u=await Moments.bytes(this.room.rid,this.from);if(u)L.send(k,{t:'bytes',ep:this.ep,card:this.card},u);}
+      else if(m.t==='h'&&m.ep===this.ep){const h=this.hashes.get(m.s);if(h!==undefined&&h!==m.h&&f.on&&!f.give){this.healed++;f.bad=(f.bad||0)+1;this.game.logs.push('different at '+m.s+' '+f.name);if(f.bad<6)f.give='sync';}}
+      else if(m.t==='save'){if(this.on)this.want=KEPT;}
+      else if(m.t==='gift'&&b&&m.card&&m.card.id===this.asked){await Moments.take(this.room.rid,clean(m.card),b);this.asked=null;this.ui.load&&this.ui.load('',1);this.gift&&this.gift();}
+      return;}
+    if(k!==this.hostKey)return;
+    if(m.t==='room'){this.ui.back&&this.ui.back();this.hostName=String(m.host||'').slice(0,14);this.hostPid=String(m.pid||'').slice(0,24);if(m.v!==this.ver){this.ui.old&&this.ui.old(m.b>this.build);return;}
+      if(!this.room||this.room.rid!==m.rid)this.room=await this.ui.room({rid:String(m.rid).slice(0,16),code:String(m.code).slice(0,4),name:String(m.title||'').slice(0,40)});const list=(await Moments.list(this.room.rid)).slice(0,20);
+      L.send(k,{t:'hi',v:this.ver,b:this.build,pid:this.me,name:this.name,ep:this.on||this.entering?this.ep:0,ack:this.entering?this.entering.step:this.log.n,no:this.no,life:this.life,ready:this.on&&this.ready||!!this.entering,list});this.ui.lobby&&this.ui.lobby();}
+    else if(m.t==='who'){this.people=(m.l||[]).slice(0,12).map(p=>({name:String(p.name).slice(0,14),slot:p.slot|0,host:p.host?1:0,rtt:p.rtt|0}));this.slot=m.you|0;this.ui.lobby&&this.ui.lobby();}
+    else if(m.t==='on'){this.ui.back&&this.ui.back();}
+    else if(m.t==='start'){if(m.ep===this.ep&&this.on)return;this.ep=m.ep;this.life=0;this.entering=null;this.on=this.ready=false;this.answers.clear();this.pack=m;let f=null;this.ui.back&&this.ui.back();
+      if(m.from){try{f=await Moments.thaw(this.room.rid,m.from);}catch{f=null;}if(this.ep!==m.ep)return;if(!f){L.send(k,{t:'need',ep:m.ep});return;}}await this.enter(f,0,0,m.slots||[]);}
+    else if(m.t==='bytes'&&m.ep===this.ep&&b){const f=await Freeze.unpack(b);if(this.ep!==m.ep)return;await this.enter(f,0,0,this.pack.slots||[]);if(m.card)await Moments.take(this.room.rid,clean(m.card),b);}
+    else if(m.t==='state'&&b){this.ep=m.ep;this.entering=null;this.on=this.ready=false;this.answers.clear();const f=await Freeze.unpack(b);if(this.ep!==m.ep)return;this.life=m.life|0;await this.enter(f,m.step,m.no,m.slots);this.ui.load&&this.ui.load('',1);this.ui.back&&this.ui.back();}
+    else if(m.t==='ans'){this.answers.set(m.no,{r:m.r,b});for(const f of this.wake||[])f();}
+    else if(m.t==='hold'){this.hold=m.who?'Waiting for '+m.who:'';this.ui.wait&&this.ui.wait(this.hold);}
+    else if(m.t==='away'){this.ui.wait&&this.ui.wait(this.hold=m.on?(this.hostName||'The host')+' stepped out of the game for a moment':'');}
+    else if(m.t==='get'){const u=await Moments.bytes(this.room.rid,m.id),l=await Moments.list(this.room.rid);if(u)L.send(k,{t:'gift',card:l.find(x=>x.id===m.id)},u);}
+    else if(m.t==='note'){this.ui.note&&this.ui.note(String(m.x).slice(0,120));}
+    else if(m.t==='over'){this.on=this.ready=false;this.game.pause();this.ui.over&&this.ui.over();}
+    else if(m.t==='bye'){this.said=true;}
+    else if(m.t==='no'){this.ui.old&&this.ui.old(m.b>this.build);}
+  }
+  /* the game's own save screens: the host answers, everybody gets the same answer at the same step */
+  async save(ask,q){
+    const no=++this.no;if(this.host){const r=await ask(q),b=r&&r.data?new Uint8Array(r.data):null,a={m:{t:'ans',no,r:r?{slot:r.slot}:0},b};this.answers.set(no,a);this.link.all(a.m,b);return r;}
+    this.ui.wait&&this.ui.wait('The host is at the save screen');const L=this.wake=this.wake||new Set();while(!this.answers.has(no)&&!this.gone&&this.on)await new Promise(y=>{const f=()=>{L.delete(f);y();};L.add(f);setTimeout(f,400);});this.ui.wait&&this.ui.wait(this.hold||'');
+    const a=this.answers.get(no);if(!a||!a.r)return null;const slot=String(a.r.slot).slice(0,19);this.ui.kept&&await this.ui.kept(q,slot);return{slot,data:a.b||null};
+  }
+  /* all saves of this adventure: ours and those only a friend has */
+  async shelf(){const l=await Moments.list(this.room.rid),ids=new Set(l.map(m=>m.id));for(const f of this.friends.values())for(const m of f.list)if(m&&!ids.has(m.id)){const c=clean(m);ids.add(c.id);l.push({...c,from:f.name});}return l.sort((a,b)=>b.at-a.at);}
+  /* ---- saving ---- */
+  keep(auto){if(this.host){if(this.on)this.want=auto?AUTO:KEPT;}else if(this.hostKey)this.link.send(this.hostKey,{t:'save'});}
+  /* right now, because the host is about to go: everybody freezes at the same step */
+  last(){if(!this.host||!this.on||!this.ready||this.busy||this.chasing||this.game.pend||this.step!==this.log.n||!this.game.still())return false;const now=Net.now();this.want=AUTO;this.make(now,now);this.send(now);this.send(now);this.send(now);return this.run(true)||true;}
+  sleep(on){if(!this.host)return;if(on)this.last();this.away=on;this.link.all({t:'away',on});if(!on)this.acc=0;}
+  async leave(){if(this.host){if(this.last()){const s=this.step,t=Net.now();while(Net.now()-t<900&&[...this.friends.values()].some(f=>f.live&&f.step<s))await new Promise(r=>setTimeout(r,30));}this.link.all({t:'bye'});await new Promise(r=>setTimeout(r,60));}this.close();}
+  info(){const j=Math.round(this.pace.J);return this.host?'host, '+[...this.friends.values()].map(f=>`${f.name} ${Math.round(f.rtt)} ms${this.link.path?' '+this.link.path(f.k):''} behind ${this.log.n-f.step}${f.live?'':' (not playing yet)'}`).join(', ')+' healed '+this.healed:`friend, answer ${Math.round(this.rtt)} ms${this.link.path?' '+this.link.path(this.hostKey):''}, safety ${j} ms, steps waiting ${this.log.n-this.step}, ran dry ${this.dries||0}`;}
+}
+/* a card that came from another device: only what belongs on it */
+function clean(c){const s=(v,n)=>String(v===undefined||v===null?'':v).slice(0,n);return{id:s(c.id,24).replace(/[^0-9a-z]/g,''),at:+c.at||Date.now(),place:s(c.place,60),pic:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.pic)&&c.pic.length<90000?c.pic:'',auto:!!c.auto,ver:s(c.ver,16),tick:+c.tick||0,hash:+c.hash||0,names:Array.isArray(c.names)?c.names.slice(0,4).map(n=>s(n,14)):[]};}
 
 {
 const $=s=>document.querySelector(s),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
@@ -556,7 +859,7 @@ for(let x=-20;x<820;){const w=60+R()*70,h=60+R()*110,y=400-h,g=R();n+=g<.4?`<pat
  for(let k=0;k<5;k++)if(R()<.7){const a=x+w*.14+R()*w*.6,b=y+22+R()*(h-30);if(b<318)l+=`<path d="M${a} ${b+15}v-9a4.5 4.5 0 0 1 9 0v9z" opacity="${(.5+R()*.5).toFixed(2)}"/>`;}x+=w-1;}
 $('#mid').innerHTML=m;$('#near').innerHTML=n;$('#lit').innerHTML=l;}
 
-const S={co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.parse(localStorage.getItem('fh')||'{}'));}catch{}
+const S={info:0,co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.parse(localStorage.getItem('fh')||'{}'));}catch{}
 const keepS=()=>{try{localStorage.setItem('fh',JSON.stringify(S));}catch{}};
 let game=null,disc=null,kept=false,full=false;
 const err=t=>{const e=$('#err');e.textContent=t;e.hidden=!t;};
@@ -564,29 +867,41 @@ const WHY={notiso:'That file is not a PSP game image. Pick the .iso or .cso of L
 const step=(t,p)=>{$('#step').textContent=t;$('#prog').style.width=Math.round((p||0)*100)+'%';};
 async function get(u,p0,p1,t){const r=await fetch(u);if(!r.ok)throw Error('The page could not load its own files. Reload and try again.');const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),c=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);k+=value.length;step(t,p0+(p1-p0)*(n?Math.min(1,k/n):.5));}const o=new Uint8Array(k);let a=0;for(const x of c){o.set(x,a);a+=x.length;}return o;}
 
-async function begin(d){
+let music=null;
+/* then: undefined = ask when there is something to go on with, a card = go on there, 'title' = title screen, 'friends' = open the friends menu */
+async function begin(d,then){
   err('');$('#ready').hidden=true;$('#work').hidden=false;
   try{
     disc=d;step('Reading your game',.05);const prog=await d.program();
-    const[pack,music]=await Promise.all([get(SITE.game,.1,.6,'Loading the game code'),get(SITE.music,.6,.65,'Loading the game code')]);
-    const bin=Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(pack)).data),c=>c.charCodeAt(0));
-    step('Unlocking with your copy',.7);const wasm=await unlock(prog,bin);step('Building the city',.85);
+    const[pack,mu]=await Promise.all([get(SITE.game,.1,.6,'Loading the game code'),get(SITE.music,.6,.65,'Loading the game code')]);music=mu;
+    step('Unlocking with your copy',.7);const wasm=await unlock(prog,opened(pack));step('Building the city',.85);
     $('#play').hidden=false;layout();
-    game=new Game({canvas:$('#screen'),disc:d,opt:{scale:scale()},on:{movie:$('#film'),save:saveScreen,error:fatal,end:()=>{window.leaving=true;location.reload();}}});game.auto=S.q==='auto';
+    game=new Game({canvas:$('#screen'),disc:d,opt:{scale:scale()},on:{movie:$('#film'),save:saveScreen,error:fatal,perf:x=>{if(S.info)$('#perf').textContent=x;},end:()=>{window.leaving=true;location.reload();}}});game.auto=S.q==='auto';
     game.slots=(await saves()).map(s=>s.slot);
-    await game.init(wasm,music,prog);step('Ready',1);$('#home').hidden=true;document.body.style.overflow='hidden';Sound.vol=S.vol;if(Sound.gain)Sound.set(S.vol);
-    game.run();awake();idle();if(hand==='keys')tell('keys');window.game=game;say(full?'There was no room to keep the game in this browser, so you will pick the file again next time.':matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches?'Turn your phone sideways for the big picture':'');
-    if(invited()){game.pause();Friends.open(()=>{layout();if(game.paused&&!game.net)game.run();});}
-  }catch(e){console.error(e);$('#play').hidden=true;$('#ready').hidden=false;$('#work').hidden=true;err(WHY[e.message]||(/memory|allocate/i.test(e.message)?'This device ran out of memory. Close other tabs and apps, then try again.':'It did not start: '+e.message));}
+    await game.init(wasm,music,prog,VERSION);game.each=()=>Auto.look();step('Ready',1);$('#home').hidden=true;document.body.style.overflow='hidden';Sound.vol=S.vol;if(Sound.gain)Sound.set(S.vol);showInfo();
+    window.game=game;awake();idle();const news=()=>{if(hand==='keys')tell('keys');say(full?'There was no room to keep the game in this browser, so you will pick the file again next time.':matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches?'Turn your phone sideways for the big picture':'');};
+    d.warm();setTimeout(()=>Moments.sweep(),20000);
+    if(invited()||then==='friends'){Friends.open(()=>{layout();if(game.paused&&!game.net)game.run();news();});return;}
+    if(then===undefined){const m=await Moments.newest('solo');if(m)then=await new Promise(y=>{const s=sheet(`<h2>Welcome back</h2><p>Go on where you stopped?</p><div id="c"></div><button class="plain" id="k0">Start at the title screen</button>`);s.querySelector('#c').append(card(m,()=>{s.remove();y(m);},'Continue'));s.querySelector('#k0').onclick=()=>{s.remove();y('title');};});}
+    if(then&&then.id)await wakeAny(then);game.run();news();
+  }catch(e){console.error(e);$('#play').hidden=true;$('#home').hidden=false;$('#ready').hidden=false;$('#work').hidden=true;err(WHY[e.message]||(/memory|allocate/i.test(e.message)?'This device ran out of memory. Close other tabs and apps, then try again.':'It did not start: '+e.message));}
+}
+const opened=pack=>Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(pack)).data),c=>c.charCodeAt(0));
+/* a save wakes up in the version of the game code that made it; the website keeps the older ones */
+async function useVersion(v){
+  v=v||VERSION;if(game.ver===v)return;let pack;try{pack=await get(v===VERSION?SITE.game:'builds/'+v+'.json',0,1,'');}catch{throw Error('This save was made with an older version of the page. Go online once to open it.');}
+  const net=game.net;await game.init(await unlock(game.prog,opened(pack)),music,game.prog,v);game.net=net;if(!game.auto)game.gl.setScale(scale());
 }
 const scale=()=>{if(S.q!=='auto')return +S.q;const h=Math.min(innerHeight,innerWidth)*(devicePixelRatio||1);return h>900?3:h>640?2.5:2;};
 function fatal(e){console.error(e);note('The game file could not be read any more. Reload the page and pick it again.',1e9);}
 let nt;function note(t,ms=3200){const n=$('#note');n.textContent=t;n.hidden=!t;clearTimeout(nt);nt=setTimeout(()=>n.hidden=true,ms);}
 const say=t=>t&&note(t,5000);
 
-$('#go').onclick=()=>{Sound.start();if(kept)begin(kept);else $('#file').click();};
+$('#go').onclick=()=>{Sound.start();if(kept)begin(kept,went||'title');else $('#file').click();};let went=null;
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#ready').hidden=true;$('#work').hidden=false;step('Opening '+f.name,.02);try{const d=await Disc.fromFile(f);d.src.fromFile=true;if(S.keep!==0)await offerKeep(d);begin(d);}catch(x){$('#ready').hidden=false;$('#work').hidden=true;err(WHY[x.message]||'That file could not be opened: '+x.message);}};
-(async()=>{try{kept=await keptDisc();}catch{}if(kept){$('#go').textContent='Play';$('#hint').textContent='Your game is saved in this browser.';const o=el('<button class="plain">Use another game file</button>');o.onclick=()=>{Sound.start();$('#file').click();};$('#ready').append(o);}})();
+(async()=>{try{kept=await keptDisc();}catch{}if(kept){$('#go').textContent='Play';$('#hint').textContent='Your game is saved in this browser.';
+  try{went=await Moments.newest('solo');}catch{}if(went){$('#again').hidden=false;$('#again').append(card(went,()=>{Sound.start();begin(kept,went);},'Continue'));$('#go').hidden=true;const b=el('<button class="plain" id="title">Start at the title screen</button>');b.onclick=()=>{Sound.start();begin(kept,'title');};$('#ready').append(b);}
+  if(!invited()&&(await Rooms.list()).length){const b=el('<button class="plain" id="home2">Play with friends</button>');b.onclick=()=>{Sound.start();begin(kept,'friends');};$('#ready').append(b);}const o=el('<button class="plain">Use another game file</button>');o.onclick=()=>{Sound.start();$('#file').click();};$('#ready').append(o);}})();
 
 /* website: come in through a friend's link, or put the game on the Home Screen */
 if(SITE.web){
@@ -596,12 +911,12 @@ if(SITE.web){
   $('#tip').hidden=!$('#tip').textContent;
   /* one tap to see if this device and network can play with friends: two ends of a room meet right here, over the real service */
   $('#fr').hidden=false;$('#ct').onclick=async()=>{const say=t=>{$('#ctr').textContent=t;};$('#ct').disabled=true;say('Asking the service');let a=null,b=null;const t0=performance.now();
-    try{const code=newCode();a=await webLink(code,true);const t1=performance.now();say('Connecting');b=await webLink(code,false);const t2=performance.now();
-      const ms=await new Promise((y,n)=>{const T=setTimeout(()=>n(Error('Connected, but nothing came through. Try another network.')),8000),at=[],d=[];let k=0;a.onPeers(l=>{const f=l.find(p=>!p.sameTab&&p.presence);if(f)a.presence({e:f.presence.k});});b.onPeers(l=>{const h=l.find(p=>!p.sameTab&&p.presence);if(h&&at[h.presence.e]&&!d[h.presence.e]){d[h.presence.e]=performance.now()-at[h.presence.e];if(Object.keys(d).length>=20){clearTimeout(T);clearInterval(I);y(Object.values(d).sort((x,y)=>x-y)[10]);}}});const I=setInterval(()=>{at[++k]=performance.now();b.presence({k});},33);});
+    try{const code=newCode();a=await new Link(code,true).open();const t1=performance.now();say('Connecting');b=await new Link(code,false).open();const t2=performance.now();
+      const ms=await new Promise((y,n)=>{const T=setTimeout(()=>{clearInterval(I);n(Error('Connected, but nothing came through. Try another network.'));},8000),at=new Map(),d=[];let k=0;a.on.fast=(p,u)=>a.fast(p,u);b.on.fast=(p,u)=>{const t=at.get(u[0]);if(t){at.delete(u[0]);d.push(performance.now()-t);if(d.length>=60){clearTimeout(T);clearInterval(I);y(d.sort((x,y)=>x-y)[30]);}}};const I=setInterval(()=>{k=k+1&255;at.set(k,performance.now());for(const p of b.P.keys())b.fast(p,Uint8Array.of(k));},16);});
       say('It works. The service answered in '+((t1-t0)/1000).toFixed(1)+' s, the connection was up in '+((t2-t1)/1000).toFixed(1)+' s, and a button press takes '+Math.max(1,Math.round(ms))+' ms there and back on this device.');}
-    catch(e){say(a&&!b?'The service answered, but this network blocks direct connections between players. Try again on Wi-Fi or on mobile data.':'It does not work here: '+e.message);}finally{if(b)b.leave();if(a)setTimeout(()=>a.leave(),300);$('#ct').disabled=false;}};
+    catch(e){say(a&&!b?'The service answered, but this network blocks direct connections between players. Try again on Wi-Fi or on mobile data.':'It does not work here: '+e.message);}finally{if(b)b.close();if(a)setTimeout(()=>a.close(),300);$('#ct').disabled=false;}};
   /* a slip of the finger on a computer should not close a running game */
-  addEventListener('beforeunload',e=>{if(game&&!window.leaving&&hand!=='touch'&&game.tick>3600){e.preventDefault();e.returnValue='';}});
+  addEventListener('beforeunload',e=>{if(game&&!window.leaving&&hand!=='touch'&&game.tick>3600&&Date.now()-Auto.at>60000){e.preventDefault();e.returnValue='';}});
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
@@ -615,19 +930,52 @@ function offerKeep(d){return new Promise(async y=>{
 });}
 function sheet(h,close){const s=el(`<div class="sheet"><div>${h}</div></div>`);$('#sheets').append(s);if(close)s.addEventListener('click',e=>{if(e.target===s&&s.dataset.x){s.remove();close();}});return s;}
 
-/* saves */
-async function saves(){try{const k=(await Store.keys()).filter(x=>String(x).startsWith('save/'));const r=[];for(const x of k){const v=await Store.get(x);if(v)r.push({slot:x.slice(5),...v});}return r.sort((a,b)=>b.at-a.at);}catch{return[];}}
-const when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+/* saves. Single player and every room have their own shelf, and never see each other */
+const shelf=()=>game&&game.net?'rs/'+game.net.room.rid+'/':'save/';
+async function saves(p='save/'){try{const k=(await Store.keys()).filter(x=>String(x).startsWith(p));const r=[];for(const x of k){const v=await Store.get(x);if(v)r.push({slot:x.slice(p.length),...v});}return r.sort((a,b)=>b.at-a.at);}catch{return[];}}
+const when=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+(m===1?' minute ago':' minutes ago'):new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});};
+const PICS=/^data:image\/jpeg;base64,/;
+/* a saved moment as a button with its picture. big = the word for the large version */
+function card(m,go,big,del){
+  const n=el(`<div class="mo${big?' big':''}"><button class="go"><img alt=""><span class="tx"><b></b><span></span></span></button></div>`),i=n.querySelector('img');if(PICS.test(m.pic||''))i.src=m.pic;else i.remove();
+  n.querySelector('b').textContent=big||m.place||'Title screen';n.querySelector('.tx span').textContent=[big?m.place||'Title screen':'',m.names&&m.names.length>1?'With '+m.names.filter(x=>x!==S.nm).join(' and '):'',when(m.at)+(m.auto?', saved by itself':''),m.from?'On '+m.from+'’s device':''].filter(Boolean).join('\n');n.querySelector('.go').onclick=go;
+  if(del){const d=el('<button class="rm" aria-label="Delete">✕</button>');d.onclick=()=>{if(d.dataset.s){del();n.remove();}else{d.dataset.s=1;d.textContent='Delete?';}};n.append(d);}return n;
+}
+/* leaves the game standing at that moment; whoever calls lets it run */
+async function wakeSolo(m){busyNote('Loading');try{const f=await Moments.thaw('solo',m.id);game.pause();await game.calm();await useVersion(f.ver);game.wake(f);const have=await saves();for(const s of have)if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();await game.step(true);}finally{busyNote('');}}
+/* the wanted save, or if it can not be read the next newest one that can */
+async function wakeAny(m){let why='';for(const x of[m,...(await Moments.list('solo')).filter(q=>q.id!==m.id)])try{await wakeSolo(x);if(why)note('That save could not be opened, this is the one before it',7000);return;}catch(e){console.warn(e);why=e.message;if(/older version/.test(why))break;}
+  await useVersion();game.reset(1,(await saves()).map(s=>s.slot));Auto.place='';note(why,8000);}
+let bn=null;function busyNote(t,p){if(!t){if(bn)bn.remove();bn=null;return;}if(!bn)bn=sheet('<h2></h2><div class="bar"><i></i></div>');bn.querySelector('h2').textContent=t;const b=bn.querySelector('.bar');b.hidden=p===undefined;b.firstChild.style.width=Math.round((p||0)*100)+'%';}
+/* single player saves itself: a few seconds into every new place, every three minutes, and when you leave */
+const Auto={n:0,due:0,place:'',at:0,
+  woke(){this.place=game.place();this.due=game.tick+10800;this.at=Date.now();},
+  look(){if(++this.n%30||!game||game.hurry)return;const p=game.place();if(!p){this.place='';return;}if(p!==this.place){this.place=p;this.due=Math.min(this.due||Infinity,game.tick+300);}
+    if(this.due>game.tick+10800)this.due=game.tick+10800;if(game.tick<this.due||!game.still()||game.D.getUint32(0x08804000+0x361744,true))return;this.due=game.tick+10800;if(game.net){if(game.net.host)game.net.keep(true);}else this.keep(true);},
+  /* fast: the page may disappear any moment */
+  async keep(auto,fast){
+    if(!game||game.net||!game.still())return null;const place=game.place();if(auto&&!place)return null;const f=game.freeze();if(!f)return null;this.at=Date.now();this.due=game.tick+10800;const add=pic=>Moments.add('solo',f,{auto,place,pic},fast);
+    if(navigator.storage&&navigator.storage.persist&&!this.asked){this.asked=1;navigator.storage.persist().catch(()=>{});}
+    try{return await(auto&&!fast&&!game.paused?new Promise((y,n)=>{game.snap=pic=>add(pic).then(y,n);}):add(game.picture()));}catch(e){console.warn(e);if(!auto)throw e;return null;}}
+};
+/* the list of saved moments, single player */
+async function loadScreen(back){
+  const l=await Moments.list('solo'),own=await saves(),s=sheet(`<h2>Load</h2><p>${l.length?'Pick a moment and you are right back in it.':'Nothing saved yet. Tap <b>Save</b> in the menu at any moment, and it also saves by itself while you play.'}</p><div id="c"></div>${own.length?'<p style="margin-top:14px">Saves you made inside the game itself are on its title screen, under Load Game.</p>':''}<button class="plain" id="m1">Back</button>`);
+  for(const m of l)s.querySelector('#c').append(card(m,async()=>{s.remove();try{await wakeSolo(m);back(true);}catch(e){note(e.message,6000);back(false);}},'',()=>Moments.del('solo',m.id)));s.querySelector('#m1').onclick=()=>{s.remove();back(false);};
+}
 async function saveScreen(q){
-  const all=await saves(),put=async slot=>{await Store.put('save/'+slot,{data:q.data,title:q.title,detail:q.detail,at:Date.now()});return{slot};};
+  const at=shelf(),net=game.net,all=await saves(at),put=async slot=>{await Store.put(at+slot,{data:q.data,title:q.title,detail:q.detail,at:Date.now()});return{slot};};
   if(q.mode===1||q.mode===3)return put(q.name);
   if(q.mode===0||q.mode===2){const v=all.find(x=>x.slot===q.name)||all[0];return v?{slot:v.slot,data:v.data}:null;}
-  if(q.mode===4&&!all.length)return null;
-  const T={4:['Load game','Which one?'],5:['Save game','Where should it go?'],6:['Delete a save','This cannot be undone.'],7:['Delete saves','This cannot be undone.']}[q.mode];if(!T)return null;
-  if(window.autoSlot)return q.mode===5?put(q.slots[0]||'USER000'):q.mode===4?{slot:all[0].slot,data:all[0].data}:null;
-  return new Promise(y=>{const s=sheet(`<h2>${T[0]}</h2><p>${T[1]}</p><div></div><button class="plain">Back</button>`),b=s.querySelector('div div'),end=r=>{s.remove();y(r);};s.querySelector('.plain').onclick=()=>end(null);
+  if(window.autoSlot)return q.mode===5?put(q.slots[0]||'USER000'):q.mode===4&&all.length?{slot:all[0].slot,data:all[0].data}:null;
+  /* the game's own Load Game: its saves, and every saved moment too. Without any it says so, instead of just blinking */
+  const mo=q.mode===4?net?await net.shelf():await Moments.list('solo'):[],none=q.mode===4&&!all.length;
+  const T={4:none?['Load game',mo.length?'There is no save made inside the game yet, but you can jump back to one of these:':'There is no saved game yet. The game saves inside a level, and you can also save at any moment: tap the menu at the top, then Save.']:['Load game','Which one?'],5:['Save game','Where should it go?'],6:['Delete a save','This cannot be undone.'],7:['Delete saves','This cannot be undone.']}[q.mode];if(!T)return null;
+  return new Promise(y=>{const s=sheet(`<h2>${T[0]}</h2><p>${T[1]}</p><div id="c"></div><button class="plain" id="m1">Back</button>`),b=s.querySelector('#c'),end=r=>{s.remove();y(r);};s.querySelector('#m1').onclick=()=>end(null);
     if(q.mode===5){const free=q.slots.find(n=>!all.some(a=>a.slot===n))||'USER000';const n=el('<button class="slot"><b>New save</b><span>Keeps the others as they are</span></button>');n.onclick=async()=>end(await put(free).catch(()=>null));b.append(n);}
-    for(const a of all){const n=el('<button class="slot"><b></b><span></span></button>');n.firstChild.textContent=a.title||'Save';n.lastChild.textContent=[a.detail,when(a.at)].filter(Boolean).join('\n');n.onclick=async()=>{if(q.mode===5)end(await put(a.slot).catch(()=>null));else if(q.mode===4)end({slot:a.slot,data:a.data});else{if(n.dataset.sure){await Store.del('save/'+a.slot);end({slot:a.slot});}else{n.dataset.sure=1;n.firstChild.textContent='Tap again to delete';}}};b.append(n);}});
+    for(const a of all){const n=el('<button class="slot"><b></b><span></span></button>');n.firstChild.textContent=a.title||'Save';n.lastChild.textContent=[a.detail,when(a.at)].filter(Boolean).join('\n');n.onclick=async()=>{if(q.mode===5)end(await put(a.slot).catch(()=>null));else if(q.mode===4)end({slot:a.slot,data:a.data});else{if(n.dataset.sure){await Store.del(at+a.slot);end({slot:a.slot});}else{n.dataset.sure=1;n.firstChild.textContent='Tap again to delete';}}};b.append(n);}
+    if(mo.length&&!none)b.append(el('<p style="margin:16px 0 0">Or jump back to a saved moment:</p>'));
+    for(const m of mo)b.append(card(m,()=>{const p=game.pend;end(null);Promise.resolve(p).then(()=>new Promise(r=>setTimeout(r,60))).then(()=>net?Friends.play(m):wakeSolo(m).finally(()=>game.run())).catch(e=>note(e.message,6000));}));});
 }
 
 /* the picture and the touch controls */
@@ -695,12 +1043,12 @@ function gamepad(){const l=(navigator.getGamepads?[...navigator.getGamepads()]:[
 let gp=[0,128,128];function apply(){if(!game)return;let b=touch|gp[0];for(const c of down)b|=B[K[c]];let x=tx!==128||ty!==128?tx:gp[1],y=tx!==128||ty!==128?ty:gp[2];
   /* the stick also moves through the menus */
   const st=game.menuUp&&game.menuUp();if(st||game.sticky){if(y<48)b|=B.U;if(y>208)b|=B.D;if(x<48)b|=B.L;if(x>208)b|=B.R;}
-  game.pad=b;game.sx=x;game.sy=y;}
+  game.hit|=b&~game.pad;game.pad=b;game.sx=x;game.sy=y;if(game.net)game.net.input();}
 /* a controller also works the page's own menus: up and down choose, ✕ presses, ○ goes back, left and right move a slider */
 let mute=false,nv=0;function menus(l){let b=0;for(const[k,x,y]of l)b|=k|(y<40?B.U:0)|(y>216?B.D:0)|(x<40?B.L:0)|(x>216?B.R:0);const hit=b&~nv;nv=b;const s=[...document.querySelectorAll('.sheet')].pop()||(pl.hidden?$('#home'):null);if(!s){if(mute&&!b)mute=false;return mute;}
   if(!hit)return true;const f=[...s.querySelectorAll('button,input:not([type=file]),summary')].filter(e=>e.offsetParent&&!e.disabled),i=f.indexOf(document.activeElement),e=f[i],go=j=>{const q=f[Math.max(0,Math.min(f.length-1,j))];if(q){q.focus({preventScroll:false});q.scrollIntoView({block:'nearest'});}};
   if(hit&(B.U|B.D))go(i<0?0:i+(hit&B.D?1:-1));else if(hit&(B.L|B.R)&&e){if(e.type==='range'){e.value=+e.value+(hit&B.R?.1:-.1);e.dispatchEvent(new Event('input',{bubbles:true}));}else if(e.closest('.seg'))go(i+(hit&B.R?1:-1));}
-  else if(hit&(B.cro|B.start)){if(e)e.click();else go(0);mute=true;}else if(hit&B.cir){const k=s.querySelector('#m1,#f3,#g0,#k2,.back');if(k)k.click();mute=true;}return true;}
+  else if(hit&(B.cro|B.start)){if(e)e.click();else go(0);mute=true;}else if(hit&B.cir){const k=s.querySelector('#m1,#f3,#g0,#k2,#k0,.back');if(k)k.click();mute=true;}return true;}
 /* read 125 times a second. A worn stick that drifts a little must not count as somebody playing */
 let had=0,lost=0,seenAt=0,home=false;setInterval(()=>{const raw=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).map(onePad),busy=raw.length?menus(raw):false,n=busy?[0,128,128]:gamepad(),now=performance.now();
   if(n.some((v,i)=>v!==gp[i])){gp=n;apply();}
@@ -714,76 +1062,132 @@ function menu(){
   if(!game)return;const live=!!game.net;if(live&&Friends.box)return;if(!live)game.pause();
   const seg=(k,o)=>`<span class="seg" data-k="${k}">${o.map(([v,t])=>`<button aria-pressed="${String(S[k])===String(v)}" data-v="${v}">${t}</button>`).join('')}</span>`;
   const s=sheet(`<h2>${live?'Playing together':'Paused'}</h2>
-  <button class="brick" id="m1">Back to the game</button><button class="brick two" id="m2">Play with friends</button>
+  <button class="brick" id="m1">Back to the game</button>
+  <div class="two2"><button class="brick two" id="m5">${live?'Save for all':'Save'}</button>${live?'':'<button class="brick two" id="m6">Load</button>'}<button class="brick two" id="m2">${live?'Room '+Friends.room.code:'Friends'}</button></div>
+  <p id="mm" role="status" style="margin:12px 0 0"></p>
   <div class="row" style="margin-top:18px">Sound <input type="range" id="vol" min="0" max="1" step=".05" value="${S.vol}" aria-label="Sound"></div>
   <div class="row">Sharpness ${seg('q',[['auto','Auto'],['1.5','Fast'],['3','Sharp']])}</div>
   <div class="row">Buttons ${seg('size',[['.85','Small'],['1','Normal'],['1.18','Big']])}</div>
   <div class="row">Button look ${seg('clear',[['.35','Faint'],['1','Clear']])}</div>
   <div class="row">Touch buttons ${seg('tc',[['auto','Auto'],['on','Always'],['off','Off']])}</div>
   <div class="row">Controllers ${seg('co',[['0','All player 1'],['1','One each']])}</div>
-  <button class="plain" id="m3">Full screen</button><button class="plain" id="m4">Back to the start screen</button>`,()=>{});
+  <div class="row">Show details ${seg('info',[['0','Off'],['1','On']])}</div>
+  <button class="plain" id="m3">Full screen</button><button class="plain" id="m4">${live?'Leave the room':'Save and go to the start screen'}</button>`,()=>{}),tell2=t=>{const q=s.querySelector('#mm');if(q)q.textContent=t;};
+  if(live)tell2(Friends.room.at&&Friends.room.last?'Saved '+when(Friends.room.at)+'. Only for this room, your single player game is safe':'');else if(Auto.at)tell2('Saved '+when(Auto.at));
+  s.querySelector('#m5').onclick=async e=>{const b=e.currentTarget;b.disabled=true;if(live){game.net.keep(false);tell2('Saving for everybody');setTimeout(out,250);return;}tell2('Saving');try{const m=await Auto.keep(false);tell2(m?'Saved. You can go on from exactly here any time':'The game is busy. Try again in a second');}catch(x){tell2('It could not be saved. '+(/quota/i.test(x.name+x.message)?'This device has no room left':x.message));}b.disabled=false;};
+  const m6=s.querySelector('#m6');if(m6)m6.onclick=()=>{s.remove();loadScreen(done=>{if(done)game.run();else menu();});};
   const out=()=>{s.remove();layout();if(!live&&game.paused)game.run();};
   s.querySelector('#m1').onclick=()=>{Sound.start();out();};s.querySelector('#vol').oninput=e=>{S.vol=+e.target.value;Sound.set(S.vol);keepS();};
-  for(const g of s.querySelectorAll('.seg'))g.onclick=e=>{const v=e.target.dataset.v;if(!v)return;const k=g.dataset.k;S[k]=isNaN(+v)?v:+v;keepS();for(const b of g.children)b.setAttribute('aria-pressed',b===e.target);if(k==='q'){game.auto=v==='auto';game.gl.setScale(scale());}};
-  s.querySelector('#m2').onclick=()=>{s.remove();window.Friends?Friends.open(out):out();};
+  for(const g of s.querySelectorAll('.seg'))g.onclick=e=>{const v=e.target.dataset.v;if(!v)return;const k=g.dataset.k;S[k]=isNaN(+v)?v:+v;keepS();for(const b of g.children)b.setAttribute('aria-pressed',b===e.target);if(k==='q'){game.auto=v==='auto';game.gl.setScale(scale());}if(k==='info')showInfo();};
+  s.querySelector('#m2').onclick=()=>{s.remove();Friends.open(out);};
   const f=s.querySelector('#m3');if(!document.documentElement.requestFullscreen)f.remove();else f.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});out();};
-  s.querySelector('#m4').onclick=e=>{if(e.target.dataset.s){window.leaving=true;location.reload();}else{e.target.dataset.s=1;e.target.textContent='Tap again: anything not saved is lost';}};
+  s.querySelector('#m4').onclick=async()=>{s.remove();if(live){await Friends.leave();return;}busyNote('Saving');await Auto.keep(true).catch(()=>{});window.leaving=true;location.reload();};
 }
+function showInfo(){$('#perf').hidden=!S.info;$('#perf').textContent='';}
 /* phones report the new size late after turning, so look a few times and rebuild only when something changed */
 const resized=()=>{if(pl.hidden)return;const[a,,,d]=edges();if(seenSize!==innerWidth+'x'+innerHeight+'x'+d+'x'+a){P.clear();touches();layout();}};addEventListener('resize',resized);if(window.visualViewport)visualViewport.addEventListener('resize',resized);addEventListener('orientationchange',()=>{for(const t of[0,120,350,700,1200])setTimeout(resized,t);});
 /* keeps the screen on, also when playing with a controller */
 let lock=null;const awake=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});};
-document.addEventListener('visibilitychange',()=>{if(!game)return;if(!document.hidden)awake();if(document.hidden){if(!game.net&&!game.paused){game.pause();game.back=true;}if(Sound.ctx)Sound.ctx.suspend();}else{if(Sound.ctx)Sound.ctx.resume();if(game.back&&!document.querySelector('.sheet')){game.back=false;game.run();}else if(game.back){game.back=false;}}});
+document.addEventListener('visibilitychange',()=>{if(!game)return;if(!document.hidden)awake();if(document.hidden){if(game.net)game.net.sleep(true);else{if(Date.now()-Auto.at>1500)Auto.keep(true,true);if(!game.paused){game.pause();game.back=true;}}Sound.stop();if(Sound.ctx)Sound.ctx.suspend();}else{if(Sound.ctx)Sound.wake();if(game.net){game.net.sleep(false);game.last=0;}if(game.back&&!document.querySelector('.sheet')){game.back=false;game.run();}else if(game.back){game.back=false;}}});
 
-/* friends */
-window.Friends={
+/* friends. An adventure = a room with its own code and its own saves, kept on everybody's device */
+const ME=S.me||(S.me=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36).padStart(2,'0')).join(''),keepS(),S.me);
+window.Friends={net:null,room:null,box:null,
   async open(out){
-    if(game.net){this.lobby(out);return;}
-    const s=sheet(`<h2>Play with friends</h2><p>Up to four people, each on their own device with their own copy of the game. Everybody plays in the same level, one hero each.</p>
+    this.out=out||(()=>{});if(this.net){this.lobby();return;}
+    const rooms=await Rooms.list(),inv=invited(),s=sheet(`<h2>Play with friends</h2><p>Up to four people, each on their own device with their own copy of the game. Adventures with friends have their own saves. Your single player game stays exactly as it is.</p>
     <label for="nm">Your name</label><input type="text" id="nm" maxlength="12" autocomplete="off" style="font-size:19px;letter-spacing:0;text-transform:none;margin:4px 0 6px">
-    <button class="brick" id="f1">Start a room</button>
+    <div id="c"></div><button class="brick" id="f1">New adventure</button>
     <div class="row" style="border:0;margin-top:20px"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code"><button class="plain" id="f2" style="margin:0;width:auto">Join</button></div>
-    <p id="fm" role="status"></p><button class="plain" id="f3">Back</button>`),q=x=>s.querySelector(x),say=t=>{q('#fm').textContent=t;};
-    q('#nm').value=S.nm||'';if(invited())q('#code').value=invited();const nick=()=>{S.nm=q('#nm').value.trim()||'Player';keepS();return S.nm;};
-    q('#f3').onclick=()=>{s.remove();out();};
-    const go=async(host,code)=>{const name=nick();say('Connecting');q('#f1').disabled=q('#f2').disabled=true;try{let w=null;for(let i=0;!w;i++)try{w=await this.wire(code,host);}catch(e){if(!e.taken||i>4)throw e;code=newCode();}s.remove();this.code=code;this.host=host;this.make(w,host,name,out);this.lobby(out);}catch(e){say(e.message);q('#f1').disabled=q('#f2').disabled=false;}};
-    q('#f1').onclick=()=>{go(true,newCode());};
-    q('#f2').onclick=()=>{const c=q('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('A code is four letters.');go(false,c);};
+    <p id="fm" role="status"></p><button class="plain" id="f3">Back</button>`),q=x=>s.querySelector(x);this.menu=s;
+    const say=this.say=t=>{q('#fm').textContent=t;},nick=()=>{S.nm=q('#nm').value.trim()||'Player';keepS();return S.nm;};this.nick=nick;q('#nm').value=S.nm||'';if(inv)q('#code').value=inv;
+    const quiet=on=>{for(const b of s.querySelectorAll('button:not(#f3)'))b.disabled=on;};
+    const go=async f=>{nick();quiet(true);const id=this.try=(this.try||0)+1;try{await f(()=>this.try!==id||!s.isConnected);s.remove();this.menu=null;}catch(e){if(this.try===id&&s.isConnected){say(e.message);quiet(false);}}};
+    for(const r of rooms){const o=Object.entries(r.players||{}).filter(([k])=>k!==ME).map(([,p])=>p.name),c=card({pic:r.pic,place:o.length?'With '+o.join(' and '):'Room '+r.code,at:r.at},()=>go(off=>this.enter(r,off)),'',()=>Rooms.del(r.rid));c.querySelector('.tx span').textContent=[r.place||'Not started yet',when(r.at)+', room '+r.code].join('\n');q('#c').append(c);}
+    if(rooms.length)q('#c').prepend(el('<p style="margin:12px 0 0">Go on together:</p>'));
+    q('#f3').onclick=()=>{this.try++;s.remove();this.menu=null;this.out();};q('#f1').onclick=()=>go(off=>this.enter(null,off));
+    q('#f2').onclick=()=>{const c=q('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('A code is four letters.');go(off=>this.join(c,off));};
+    if(inv&&S.nm)q('#f2').click();
   },
-  async wire(code,host){
-    if(SITE.web)return webLink(code,host);
-    const no='This page cannot connect to other people here. Everyone needs to be signed in to Claude and invited to this page by its owner.';
-    if(!window.claude||!claude.use)throw Error(no);const room=await Promise.race([claude.use('room'),new Promise(y=>setTimeout(y,30000))]);if(!room)throw Error(no);
-    /* connected? a visitor who is not signed in or not invited gets an error here */
-    await new Promise((y,n)=>{const t=setTimeout(()=>n(Error('The connection did not answer. Try again in a moment.')),15000),off=room.onConnection(c=>{if(c){clearTimeout(t);off&&setTimeout(off,0);y();}},()=>{clearTimeout(t);n(Error(no));});});
-    /* everybody on this page shares one channel; the code says who belongs together */
-    const keys=new Set();let off=null;const mine=p=>p.sameTab||(p.presence&&p.presence.rm===code);
-    return{presence:m=>{const o={rm:code};for(const k of keys)if(!(k in m))o[k]=null;for(const k in m)if(m[k]!==undefined){o[k]=m[k];keys.add(k);}room.presence(o).catch(()=>{});},
-      onPeers:f=>{off=room.onPeers(c=>f(c.peers.filter(mine)),()=>f([]));},me:()=>(room.peers().find(p=>p.sameTab)||{}).peer,leave:()=>{off&&off();const o={rm:null};for(const k of keys)o[k]=null;room.presence(o).catch(()=>{});}};
+  /* open an adventure: whoever comes first opens the room, everybody after that joins it */
+  async enter(r,off){
+    const fresh=!r;if(fresh)r={rid:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(36).padStart(2,'0')).join(''),code:newCode(),at:Date.now(),players:{}};this.say('Opening the room');
+    for(let i=0;i<16;i++){
+      if(off())throw Error('');let l=null;try{l=await new Link(r.code,true).open();}catch(e){if(!e.taken)throw e;}
+      if(l){if(off()){l.close();throw Error('');}r.players[ME]={name:S.nm,slot:0};await Rooms.put(r);await this.make(l,true,r);return;}
+      if(fresh){r.code=newCode();continue;}
+      try{const j=new Link(r.code,false);j.patience=9000;l=await j.open();}catch{}if(l){if(off()){l.close();throw Error('');}await this.make(l,false,r);return;}
+      this.say('Opening the room. After a lost connection this can take a minute');await new Promise(y=>setTimeout(y,4000));
+    }throw Error('The room could not be opened. Try again in a minute.');
   },
-  make(w,host,name,out){
-    const ver=VERSION+'-'+(disc.files.get('psp_game/usrdir/game.dat')||{}).n;let bar=null;
-    this.net=new Net(game,w,{host,name,ver,ui:{note:t=>note(t),lobby:()=>this.draw&&this.draw(),
-      begin:()=>{if(this.box){this.box.remove();this.box=null;}layout();Sound.start();},
-      chase:p=>{if(p>=1){if(bar){bar.remove();bar=null;}return;}if(!bar){bar=sheet('<h2>Getting everyone together</h2><p>Catching up with the game.</p><div class="bar"><i></i></div>');}bar.querySelector('i').style.width=Math.round(p*100)+'%';},
-      wait:on=>{if(on)note('Waiting for the connection',1e6);else note('');},hostSaves:on=>{if(on)note('The host is at the save screen',1e6);else note('');},
-      end:t=>{note(t,6000);}}});
+  async join(code,off){
+    this.say('Looking for room '+code);const mine=await Rooms.byCode(code);
+    for(let i=0;;i++){if(off())throw Error('');try{const l=await new Link(code,false).open();if(off()){l.close();throw Error('');}await this.make(l,false,mine);return;}catch(e){if(!e.noroom)throw e;}
+      if(mine&&i===0&&this.menu){const b=el('<button class="brick two" id="f4">Open it myself</button>');b.onclick=()=>{this.try++;b.remove();const s=this.menu,id=this.try;this.enter(mine,()=>this.try!==id||!s.isConnected).then(()=>{s.remove();this.menu=null;},e=>this.say(e.message));};this.menu.querySelector('#fm').after(b);}
+      this.say('Room '+code+' is not open yet. It connects by itself as soon as your friend opens it.');await new Promise(y=>setTimeout(y,3000));}
   },
-  lobby(out){
-    const n=this.net,s=this.box=sheet(`<h2>Room <span style="letter-spacing:.12em"></span></h2><p>${this.host?(SITE.web?'Send the link, or let friends type this code on the same page. Everybody needs their own copy of the game.':'Friends open this page, load their own game file, tap Play with friends and type the code. New friends need an invite as Commenter first.'):'You are in. The host starts the game.'}</p>${this.host&&SITE.web?'<button class="brick two" id="gi">Send the invite link</button>':''}<div id="who"></div>
-    ${this.host?`<button class="brick" id="g1">${n.on?'Start again from the title':'Start the game'}</button><p style="margin-top:12px">Everyone starts at the title screen together. Load your save there and it counts for the whole room.</p>`:''}
-    ${!this.host?'':SITE.web?'':'<claude-share hidden><button class="plain" type="button">Invite friends to this page</button></claude-share>'}${n.on?'<button class="plain" id="g0">Back to the game</button>':''}<button class="plain" id="g2">Leave the room</button>`);
-    s.querySelector('h2 span').textContent=this.code;
-    this.draw=()=>{const w=s.querySelector('#who');if(!w)return;w.textContent='';const l=this.host?[[n.name+' (you, host)',1],...[...n.friends.values()].map(f=>[f.name,f.slot+1])]:[[n.name+' (you)',(n.slot||0)+1]];for(const[t,k]of l){const d=el('<div class="row"><span></span><b></b></div>');d.firstChild.textContent=t;d.lastChild.textContent=k>1||this.host?'Hero '+k:'';w.append(d);}};this.draw();
-    const g=s.querySelector('#g1');if(g)g.onclick=async()=>{Sound.start();n.start((await saves()).map(s=>s.slot));};const b=s.querySelector('#g0');if(b)b.onclick=()=>{s.remove();this.box=null;layout();};
-    const gi=s.querySelector('#gi');if(gi)gi.onclick=()=>invite(this.code);s.querySelector('#g2').onclick=()=>{const was=n.on;n.close();this.net=null;s.remove();this.box=null;if(was)saves().then(l=>game.reset(1,l.map(s=>s.slot)));out();if(game.paused)game.run();};
-  }
+  async make(link,host,room){
+    /* put the single player game safely away first */
+    if(!this.net&&game&&!game.net){game.pause();const m=game.place()?await Auto.keep(true).catch(()=>null):null;this.parked=m?m.id:null;}
+    const ver=PAGEVER+'-'+(disc.files.get('psp_game/usrdir/game.dat')||{}).n;this.room=room;clearTimeout(this.lt);
+    const n=this.net=new Net(game,link,{host,me:ME,name:S.nm,ver,build:BUILD,room,ui:{note:t=>this.net===n&&note(t),lobby:()=>this.draw&&this.draw(),
+      begin:()=>{this.close();layout();Sound.start();Auto.woke();note('');},
+      load:(t,p)=>{if(p>=1)busyNote('');else busyNote(t,p);},wait:t=>note(t,1e9),
+      moment:(f,auto)=>this.moment(f,auto),
+      room:async r=>{const old=await Rooms.get(r.rid);this.room=old?Object.assign(old,{code:r.code}):{...r,at:Date.now(),players:{}};this.room.players=this.room.players||{};this.room.players[ME]={name:S.nm,slot:0};if(n.hostPid)this.room.players[n.hostPid]={name:n.hostName,slot:0};await Rooms.put(this.room);return this.room;},
+      players:()=>Rooms.put(this.room),kept:(q,slot)=>q.data&&[1,3,5].includes(q.mode)?Store.put('rs/'+n.room.rid+'/'+slot,{data:q.data,title:q.title,detail:q.detail,at:Date.now()}):q.mode>5?Store.del('rs/'+n.room.rid+'/'+slot):null,
+      version:v=>useVersion(v),lost:said=>this.lost(said),back:()=>{clearTimeout(this.lt);if(this.gone){this.gone.remove();this.gone=null;}note('');if(!n.on&&!this.box&&this.net===n)this.lobby();},
+      over:()=>{this.close();this.lobby();},old:newer=>this.old(newer)}});
+    this.lobby();
+  },
+  close(){for(const k of['box','gone'])if(this[k]){this[k].remove();this[k]=null;}busyNote('');this.draw=null;},
+  names(){const n=this.net,l=n.people.length?n.people.map(p=>p.name):[S.nm];return[...new Set(l)];},
+  /* everybody freezes at the same step and keeps the same save */
+  moment(f,auto){this.markAt=Date.now();const rid=this.net.room.rid,place=game.place(),names=this.names();if(auto&&!place)return Promise.resolve();
+    if(game.snap){const s=game.snap;game.snap=null;s(game.picture());}
+    return this.saving=new Promise(y=>{const done=pic=>{game.snap=null;Moments.add(rid,f,{auto,place,pic,names}).then(async m=>{await Rooms.change(rid,r=>{Object.assign(r,{at:m.at,place,pic,last:m.id,players:{...r.players,...(this.net&&this.net.host?this.net.room.players:{})}});}).then(r=>{if(r&&this.room&&this.room.rid===rid)Object.assign(this.room,{at:r.at,place,pic,last:m.id});});if(!auto)note('Saved for everybody');y(m);},e=>{console.warn(e);note(/quota/i.test(e.name+e.message)?'This device has no room left for saves':'Saving did not work: '+e.message,6000);y(null);});};if(auto&&game.net)game.snap=done;else done(game.picture());});},
+  /* host: go on from a saved moment (null = new adventure from the title) */
+  async play(m){const n=this.net;if(this.starting)return;this.starting=true;try{if(n.on)n.last();busyNote(m?'Loading':'Getting everyone together',m?undefined:0);await n.start(m,(await saves('rs/'+n.room.rid+'/')).map(s=>s.slot));busyNote('');}catch(e){busyNote('');note(e.message,6000);if(!n.on)this.lobby();}finally{this.starting=false;}},
+  lobby(){
+    const n=this.net;this.close();if(!n)return;const s=this.box=sheet(`<h2>Room <span style="letter-spacing:.12em"></span></h2>${n.on?'<button class="brick" id="g0">Back to the game</button>':''}<div class="two2"><button class="brick two" id="gi">Send the invite link</button><button class="brick" id="g1" hidden>Start the game</button></div><div id="top"></div><div id="who" style="margin-top:10px"></div><p id="gm" style="margin-top:10px"></p><div id="st"></div><button class="plain" id="g2">Leave the room</button>`),q=x=>s.querySelector(x);
+    let sig='';this.draw=async()=>{if(!s.isConnected||!this.net)return;q('h2 span').textContent=this.room?this.room.code:'';q('#gm').textContent=n.host?'Send the link to your friends, or let them type this code on the same page. Everybody needs their own copy of the game.':n.on?'You are playing with '+(n.hostName||'your friend')+'.':'You are in. '+(n.hostName||'The host')+' starts the game.';
+      const w=q('#who');w.textContent='';for(const p of n.people.length?n.people:[{name:n.name,slot:n.host?0:-1,host:n.host}]){const d=el('<div class="row"><span></span><b></b></div>'),me=n.host?p.host:p.slot===n.slot&&!p.host;d.firstChild.textContent=p.name+(me?' (you)':'')+(p.host?', host':'');d.lastChild.textContent=(p.slot>=0?p.slot||p.host?'Hero '+(p.slot+1):'Watching':'')+(p.rtt?'  '+p.rtt+' ms':'');w.append(d);}
+      if(!n.host)return;const l=await n.shelf(),k=l.map(m=>m.id).join()+n.on;if(k===sig||!s.isConnected)return;sig=k;const b=q('#st'),top=q('#top'),g1=q('#g1');b.textContent=top.textContent='';g1.hidden=l.length>0||n.on;
+      const over=el('<button class="plain">Start over from the title screen</button>');over.onclick=()=>this.play(null);
+      if(l.length){const c=card(l[0],()=>this.play(l[0]),n.on?'Load the newest save':'Continue');if(n.on)b.append(c);else top.append(c);c.querySelector('.go').id='gc';if(l.length>1){const d=el('<details><summary>Older saves</summary></details>');for(const m of l.slice(1))d.append(card(m,()=>this.play(m),'',m.from?null:()=>Moments.del(this.room.rid,m.id)));b.append(d);}}
+      if(l.length||n.on)b.append(over);};this.draw();q('#g1').onclick=()=>this.play(null);
+    const g0=q('#g0');if(g0)g0.onclick=()=>{this.close();layout();};q('#gi').onclick=()=>invite(this.room.code);q('#g2').onclick=()=>this.leave();for(const b of s.querySelectorAll('button'))b.addEventListener('click',()=>Sound.start());
+  },
+  /* the host is gone */
+  lost(said){
+    const n=this.net;if(!n||n.host)return;if(n.on&&n.ready&&game.still()&&Date.now()-(this.markAt||0)>4000)this.moment(game.freeze(),true);
+    const ask=()=>{this.close();const who=n.hostName||'The host',s=this.gone=sheet(`<h2></h2><p></p>${n.on?'<button class="brick" id="h1">Keep playing</button>':''}${said?'':'<button class="plain" id="h2">Keep waiting</button>'}<button class="plain" id="h3">Leave the room</button>`);s.querySelector('h2').textContent=said?who+' left':'No connection to '+who;s.querySelector('p').textContent=n.on?'The adventure is saved on your device. Keep playing opens the same room with you as host, and the others can come back with the same code.':'You can come back later with the same code.';
+      const h=s.querySelector('#h1');if(h)h.onclick=()=>this.take();const w=s.querySelector('#h2');if(w)w.onclick=()=>{s.remove();this.gone=null;this.lt=setTimeout(ask,20000);};s.querySelector('#h3').onclick=()=>this.leave();};
+    clearTimeout(this.lt);if(said)ask();else{note('Connection lost, trying again',1e9);this.lt=setTimeout(ask,9000);}
+  },
+  /* a friend becomes the host. The game goes on at once; the room opens behind it, however long the old one takes to disappear */
+  async take(){
+    const n=this.net,r=this.room;this.close();note('');busyNote('One moment');let m=null;try{if(game.still())m=await this.moment(game.freeze(),false);}catch{}m=m||await Moments.newest(r.rid);game.pause();n.close();
+    try{const l=new Link(r.code,true);r.players[ME]={name:S.nm,slot:0};await this.make(l,true,r);this.close();await this.play(m);this.reopen(l,r);}catch(e){busyNote('');note(e.message,6000);this.net=null;await this.solo();}
+  },
+  async reopen(l,r){
+    const mine=()=>this.net&&this.net.link===l&&!l.gone;
+    for(let i=0;i<60&&mine();i++){
+      try{await l.open();if(!mine()){l.close();return;}note('Room '+r.code+' is open, the others can come back',4000);return;}catch(e){if(!mine())return;if(!e.taken){await new Promise(y=>setTimeout(y,5000));continue;}}
+      /* somebody else was faster: go to them */
+      try{const j=new Link(r.code,false);j.patience=6000;await j.open();if(!mine()){j.close();return;}if(game.still())await this.moment(game.freeze(),true);this.net.close();await this.make(j,false,r);note('Together again',3000);return;}catch{}
+      await new Promise(y=>setTimeout(y,2500));}
+  },
+  old(newer){const s=sheet(`<h2>${newer?'There is a newer version':'Your friend has an older version'}</h2><p>${newer?'Reload the page and you are ready. Nothing gets lost.':'Ask them to reload the page, then join again.'}</p>${newer?'<button class="brick" id="o1">Reload</button>':''}<button class="plain" id="m1">Back</button>`);const b=s.querySelector('#o1');if(b)b.onclick=()=>{window.leaving=true;if(this.room||this.net)history.replaceState(null,'','#'+(this.net.link.id.slice(-4).toUpperCase()));location.reload();};s.querySelector('#m1').onclick=()=>{s.remove();this.leave();};},
+  async leave(){const n=this.net;this.close();clearTimeout(this.lt);note('');busyNote('Saving');if(n)await n.leave();game.pause();if(this.saving)await Promise.race([this.saving,new Promise(y=>setTimeout(y,6000))]);this.net=null;if(location.hash)history.replaceState(null,'',location.pathname);busyNote('');await this.solo();},
+  /* back to single player, exactly where it was */
+  async solo(){try{const m=this.parked&&(await Moments.list('solo')).find(x=>x.id===this.parked);if(m)await wakeSolo(m);else{await useVersion();game.reset(1,(await saves()).map(s=>s.slot));Auto.place='';}}catch(e){note(e.message,6000);game.reset(1,(await saves()).map(s=>s.slot));}this.room=null;layout();game.run();}
 };
 function newCode(){const A='BCDFGHJKLMNPQRSTVWXZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
 /* website: a friend's link carries the room code (…#ABCD) */
 function invited(){const c=SITE.web&&/^#([a-z]{4})$/i.exec(location.hash);return c?c[1].toUpperCase():'';}
 async function invite(code){const url=location.origin+location.pathname+'#'+code,text='Play Four heroes with me. Room code '+code;try{if(navigator.share){await navigator.share({title:'Four heroes',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);note('Link copied. Send it to your friends',4000);}catch{note(url,15000);}}
-window.UI={sheet,note,el,$,saves,apply};
+window.UI={sheet,note,el,$,saves,apply,Auto,card,wakeSolo,useVersion,loadScreen,menu};
 }
 
 </script>
