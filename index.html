@@ -88,7 +88,7 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div><pre id="perf" hidden></pre></div>
 <div id="sheets"></div>
 <script src="peerjs.min.js"></script><script>
-const VERSION='f50f27fb',PAGEVER='36eea481',BUILD=29967802,SITE={"web":1,"game":"game.json?v=f50f27fb","music":"music.wasm?v=100b8078"};
+const VERSION='55d62f20',PAGEVER='fc586739',BUILD=29968114,SITE={"web":1,"game":"game.json?v=55d62f20","music":"music.wasm?v=100b8078"};
 /* Loads the player's own game program next to the browser version and connects the two. Used by the page and by the tests. */
 const BASE=0x08804000,DATA0=0x318680,DATA1=0x361108;
 function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer */
@@ -121,9 +121,48 @@ function makeRenderer(canvas,ex,opt){
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',desynchronized:true,preserveDrawingBuffer:!!opt.keep});
   if(!gl)throw Error('This browser has no WebGL2');
   const mem=ex.memory.buffer,U=new Uint32Array(mem),W=512,H=416;let S=opt.scale||2,FMIP=opt.mip!==false;
+  /* Z==0: the game side has done all the maths already (whatever moves its own points). Otherwise it is a piece that never changes shape,
+     kept on the graphics chip: placed and lit here, exactly the way the other side does it */
   const VS=`#version 300 es
+precision highp float;precision highp int;
 layout(location=0) in vec4 p;layout(location=1) in vec3 t;layout(location=2) in vec4 c;layout(location=3) in vec4 s;
-uniform vec2 K;out vec4 vc;out vec4 vs;out vec3 vt;void main(){gl_Position=p;vc=c;vs=s;vt=vec3(t.xy*K,t.z);}`;
+uniform vec4 O[16];uniform vec4 Q[32];uniform vec2 K;uniform int Z;
+#define M(i) O[i]
+#define W(i) O[4+i]
+#define V(i) O[8+i]
+#define uv O[12]
+#define H O[14]
+#define D O[15]
+#define me Q[0]
+#define ma Q[1]
+#define md Q[2]
+#define ms Q[3]
+#define ga Q[4]
+#define ea Q[5]
+#define eb Q[6]
+#define L(i) Q[8+i]
+invariant gl_Position;out vec4 vc;out vec4 vs;out vec3 vt;
+float pw(float x,float y){return x<=0.0?(y<=0.0?1.0:0.0):y<=0.0?1.0:pow(x,y);}
+vec3 nrm(vec3 v){float l=dot(v,v);return l>0.0?v*inversesqrt(l):v;}
+void main(){
+if(Z==0){gl_Position=p;vc=c;vs=s;vt=vec3(t.xy*K,t.z);return;}
+ivec4 F=ivec4(O[13]);vec3 v=p.xyz;gl_Position=M(0)*v.x+M(1)*v.y+(M(3)+M(2)*v.z);
+vec4 w=W(0)*v.x+W(1)*v.y+(W(3)+W(2)*v.z);
+vec3 n=vec3(0,0,1),wn=n;if((F.x&32)!=0){n=s.xyz*((F.x&16)!=0?-32767.0/32768.0:32767.0/32768.0);wn=nrm(W(0).xyz*n.x+W(1).xyz*n.y+W(2).xyz*n.z);}
+vec4 col=(F.x&64)!=0?c:D;vec3 sp=vec3(0);
+if((F.x&2)!=0){vec4 a=(F.z&1)!=0?col:ma;vec3 d=(F.z&2)!=0?col.rgb:md.rgb,e=(F.z&4)!=0?col.rgb:ms.rgb,r=me.rgb+ga.rgb*a.rgb;
+for(int i=0;i<4;i++){if(i>=F.w)break;vec4 P=L(i*6),R=L(i*6+1),k=L(i*6+2),A=L(i*6+3),B=L(i*6+4);vec3 q=P.xyz;float sc=1.0;
+if(P.w!=0.0){q-=w.xyz;float d2=dot(q,q),ds=sqrt(d2);if(ds>0.0)q/=ds;sc=clamp(1.0/(k.x+k.y*ds+k.z*d2),0.0,1.0);if(P.w==2.0){float g=dot(q,R.xyz);sc=g>=R.w?sc*pw(g,k.w):0.0;}}
+float dt=dot(q,wn);
+if(B.w!=0.0&&dt>=0.0){vec3 h=vec3(q.xy,q.z+1.0);float hl=dot(h,h);if(hl>0.0){float hd=dot(h,wn)*inversesqrt(hl);if(hd>0.0)sp+=L(i*6+5).rgb*e*(pw(min(hd,1.0),H.z)*sc);}}
+if(A.w==2.0)dt=dt>0.0?pw(dt,H.z):0.0;dt=max(dt,0.0);r+=(A.rgb*a.rgb+B.rgb*d*dt)*sc;}
+if((F.x&8)==0){r+=sp;sp=vec3(0);}
+col=floor(clamp(vec4(r,ga.a*a.a),0.0,1.0)*255.0+0.5)/255.0;sp=floor(clamp(sp,0.0,1.0)*255.0+0.5)/255.0;}
+vc=col;vs=vec4(sp,(F.x&4)!=0?floor(clamp((w.w+H.x)*H.y,0.0,1.0)*255.0+0.5)/255.0:0.0);
+vec3 tc=vec3(t.xy*uv.xy+uv.zw,1.0);int m=F.y;
+if(m==6)tc=vec3((1.0+dot(ea.xyz,wn))*0.5,(1.0+dot(eb.xyz,wn))*0.5,1.0);
+else if(m!=0){vec3 q=m==1?vec3(tc.xy,0):m==4?v:m==2?nrm(n):n;tc=V(0).xyz*q.x+V(1).xyz*q.y+V(2).xyz*q.z+V(3).xyz;}
+vt=vec3(tc.xy*K,tc.z);}`;
   const FS=`#version 300 es
 precision highp float;precision highp int;in vec4 vc;in vec4 vs;in vec3 vt;uniform sampler2D T;uniform ivec4 A;uniform ivec3 B;uniform vec3 E;uniform vec3 G;uniform vec2 X;out vec4 o;
 bool cmp(int f,int a,int b){return f==1?true:f==0?false:f==2?a==b:f==3?a!=b:f==4?a<b:f==5?a<=b:f==6?a>b:a>=b;}
@@ -140,7 +179,7 @@ if((fl&4)!=0){ivec3 q=ivec3(c.rgb*255.0+0.5);int v=(q.r|q.g<<8|q.b<<16)&B.y,r=B.
 if((fl&8)!=0)c.rgb=mix(G,c.rgb,vs.a);
 if((fl&16)!=0)c.a=min(c.a*2.0,1.0);
 o=c;}`;
-  function prog(v,f){const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h);}gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const u={};for(const n of['K','T','A','B','E','G','X','R'])u[n]=gl.getUniformLocation(P,n);return[P,u];}
+  function prog(v,f){const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h);}gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const u={};for(const n of['K','T','A','B','E','G','X','R','Z','O','Q'])u[n]=gl.getUniformLocation(P,n);return[P,u];}
   const [P,L]=prog(VS,FS);
   const [PP,PL]=prog(`#version 300 es
 uniform vec4 R;out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);v=vec2(q.x*R.x,R.y-q.y*R.y);gl_Position=vec4(q*2.0-1.0,0,1);}`,`#version 300 es
@@ -149,6 +188,11 @@ precision highp float;in vec2 v;uniform sampler2D T;uniform vec3 G;out vec4 o;vo
   for(let i=0;i<NB;i++){vao[i]=gl.createVertexArray();gl.bindVertexArray(vao[i]);vbo[i]=gl.createBuffer();ibo[i]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo[i]);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo[i]);
     gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,36,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,16);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,36,28);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,36,32);}
   const empty=gl.createVertexArray();
+  /* the pieces that stay, and what is said about them for each picture */
+  const fixed=!!ex.ge_fixed&&opt.fixed!==false,boxes=[],CV=fixed?ex.ge_fixed(14):1,CI=fixed?ex.ge_fixed(15):1,HF=new Float32Array(mem);let epoch=-1;
+  function box(i){let b=boxes[i];if(b)return b;b=boxes[i]={a:gl.createVertexArray(),v:gl.createBuffer(),i:gl.createBuffer()};gl.bindVertexArray(b.a);gl.bindBuffer(gl.ARRAY_BUFFER,b.v);gl.bufferData(gl.ARRAY_BUFFER,CV*32,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,CI*2,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,32,20);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.SHORT,true,32,24);return b;}
+  gl.bindVertexArray(empty);if(ex.ge_gpu)ex.ge_gpu(fixed?1:0);
   const samp=[];for(let i=0;i<32;i++){const s=gl.createSampler();gl.samplerParameteri(s,gl.TEXTURE_MIN_FILTER,i&1?(i&16?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR):gl.NEAREST);gl.samplerParameteri(s,gl.TEXTURE_MAG_FILTER,i&2?gl.LINEAR:gl.NEAREST);gl.samplerParameteri(s,gl.TEXTURE_WRAP_S,i&4?gl.CLAMP_TO_EDGE:gl.REPEAT);gl.samplerParameteri(s,gl.TEXTURE_WRAP_T,i&8?gl.CLAMP_TO_EDGE:gl.REPEAT);samp[i]=s;}
   const aniso=gl.getExtension('EXT_texture_filter_anisotropic');if(aniso)for(let i=16;i<32;i++)if(i&1)gl.samplerParameterf(samp[i],aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   const dummy=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dummy);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));const tex=[],fbs=new Map();let depth=null;
@@ -164,44 +208,61 @@ precision highp float;in vec2 v;uniform sampler2D T;uniform vec3 G;out vec4 o;vo
   const FB=FA.slice();FB[0]=gl.SRC_COLOR;FB[1]=gl.ONE_MINUS_SRC_COLOR;
   const fix=(c,other)=>c===0?gl.ZERO:c===0xFFFFFF?gl.ONE:other;
   const BW=ex.ge_ptr(9)/4;let draws=0,tris=0,texfb=0;
+  /* pieces seen for the first time travel over once */
+  function news(){const e=ex.ge_fixed(10),n=ex.ge_fixed(1),m=ex.ge_fixed(4);if(e!==epoch){epoch=e;for(const b of boxes){gl.bindVertexArray(b.a);gl.bindBuffer(gl.ARRAY_BUFFER,b.v);gl.bufferData(gl.ARRAY_BUFFER,CV*32,gl.STATIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,CI*2,gl.STATIC_DRAW);}}
+    if(!n&&!m)return;const parts=(from,n,size,f)=>{for(let a=from,z=from+n;a<z;){const c=a/size|0,q=Math.min(z,(c+1)*size);f(c,a-c*size,a-from,q-a);a=q;}};
+    parts(ex.ge_fixed(2),n,CV,(c,to,at,k)=>{gl.bindVertexArray(empty);gl.bindBuffer(gl.ARRAY_BUFFER,box(c).v);gl.bufferSubData(gl.ARRAY_BUFFER,to*32,new Uint8Array(mem,ex.ge_fixed(0)+at*32,k*32));});
+    parts(ex.ge_fixed(5),m,CI,(c,to,at,k)=>{gl.bindVertexArray(box(c).a);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,to*2,new Uint16Array(mem,ex.ge_fixed(3)+at*2,k));});ex.ge_sent();}
   function flush(){
-    const nv=ex.ge_ptr(3),ni=ex.ge_ptr(4),nb=ex.ge_ptr(5);if(!nb||!ni)return;
-    ring=(ring+1)%NB;gl.bindVertexArray(vao[ring]);gl.bindBuffer(gl.ARRAY_BUFFER,vbo[ring]);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(mem,ex.ge_ptr(0),nv*36),gl.STREAM_DRAW);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(mem,ex.ge_ptr(1),ni),gl.STREAM_DRAW);
-    gl.useProgram(P);gl.uniform1i(L.T,0);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.SCISSOR_TEST);
-    let q=ex.ge_ptr(2)>>2,last={};const set=(k,v,f)=>{if(last[k]!==v){last[k]=v;f();}};const on=(c,v)=>v?gl.enable(c):gl.disable(c);curfb=-1;
+    const nv=ex.ge_ptr(3),ni=ex.ge_ptr(4),nb=ex.ge_ptr(5);if(ex.ge_gpu)ex.ge_gpu(fixed?1:0); /* a fresh start or a loaded save forgets it */if(fixed)news();if(!nb)return;
+    ring=(ring+1)%NB;gl.bindVertexArray(vao[ring]);if(ni){gl.bindBuffer(gl.ARRAY_BUFFER,vbo[ring]);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(mem,ex.ge_ptr(0),nv*36),gl.STREAM_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(mem,ex.ge_ptr(1),ni),gl.STREAM_DRAW);}
+    const OB=fixed?ex.ge_fixed(6)>>2:0,QB=fixed?ex.ge_fixed(8)>>2:0,nl=fixed?ex.ge_fixed(9):0;let kind=0,inbox=-1,ou=0,ol=0;
+    gl.useProgram(P);gl.uniform1i(L.T,0);gl.uniform1i(L.Z,0);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.SCISSOR_TEST);
+    let q=ex.ge_ptr(2)>>2;curfb=-1;
+    /* what is set right now: only what changes is said again. Plain numbers and no little helpers here: this runs a thousand times per picture, and rubbish left behind would make the phone stop to clean up */
+    let lsc0=-1,lsc1=-1,lbl=-1,lb=-1,lfa=-1,lfb=-1,ldt=-1,ldf=-1,ldw=-1,lcu=-1,lcm=-1,ltx=-2,lsm=-1,lsf=-1,ltf=-1,lat=-1,lE=-1,lG=-1,lkx=-1,lky=-1,again=false;
     for(let i=0;i<nb;i++,q+=BW){
-      const fbn=U[q],fl=U[q+1],tx=U[q+2],count=U[q+BW-1],first=U[q+BW-2];if(!count)continue;
-      if((fl&16384)&&(fl&32768)&&tx!==fbn&&i<4){copied=fbn;scene=0;source=tx;const vo=(ex.ge_ptr(0)>>2)+U[(ex.ge_ptr(1)>>2)+first]*9;const vc=U[vo+7],g=(U[q+8]&65536?2:1)/255;gain=[(vc&255)*g,(vc>>8&255)*g,(vc>>16&255)*g];}else if(copied&&fbn===source)scene=fbn;else if(fbn===copied&&!(fl&16384))scene=0;
-      if(fbn!==curfb){const f=fb(fbn);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.viewport(0,0,W*S,H*S);curfb=fbn;last={};if(texfb)gl.bindTexture(gl.TEXTURE_2D,dummy),texfb=0;gl.enable(gl.SCISSOR_TEST);}
-      const s0=U[q+11],s1=U[q+12],x0=s0&1023,y0=s0>>10&1023,x1=(s1&1023)+1,y1=(s1>>10&1023)+1;
-      set('sc',s0*1048576+s1,()=>gl.scissor(x0*S,y0*S,Math.max(0,x1-x0)*S,Math.max(0,y1-y0)*S));
-      let sf=0,kx=1,ky=1;
-      if(fl&2048){const m=fl>>20&7;set('blend',0,()=>gl.disable(gl.BLEND));set('dt',1,()=>gl.enable(gl.DEPTH_TEST));set('df',1,()=>gl.depthFunc(gl.ALWAYS));set('dw',m>>2&1,()=>gl.depthMask(!!(m&4)));set('cull',0,()=>gl.disable(gl.CULL_FACE));set('cm',m&3,()=>{const c=!!(m&1);gl.colorMask(c,c,c,!!(m&2));});}
-      else{
-        if(fl&1){sf=1;let t=tx;if(fl&16384){let f=fb(tx);if(tx===fbn){f=copy(f);gl.bindFramebuffer(gl.FRAMEBUFFER,fb(fbn).f);gl.enable(gl.SCISSOR_TEST);last={};}gl.bindTexture(gl.TEXTURE_2D,f.t);last.tex=-1;texfb=1;kx=U[q+19]/W;ky=U[q+20]/H;sf|=2048;gl.bindFramebuffer(gl.FRAMEBUFFER,fb(fbn).f);curfb=fbn;}
-          else set('tex',tx,()=>gl.bindTexture(gl.TEXTURE_2D,tex[tx]));
-          const sm=(fl>>1&15)|(FMIP&&!(fl&32768)&&!(fl&16384)&&(fl&2)?16:0);set('sm',sm,()=>gl.bindSampler(0,samp[sm]));}
-        const b=U[q+3];
-        if(fl&64){set('blend',1,()=>gl.enable(gl.BLEND));const fa=U[q+4],fbx=U[q+5];set('bf',b+'/'+fa+'/'+fbx,()=>{const sa=b&15,sb=b>>4&15,e=b>>8&7;let A=FA[sa],Bf=FB[sb],cc=-1;
-            if(sa>=10){A=fix(fa,gl.CONSTANT_COLOR);if(A===gl.CONSTANT_COLOR)cc=fa;}
-            if(sb>=10){Bf=fix(fbx,gl.CONSTANT_COLOR);if(Bf===gl.CONSTANT_COLOR){if(cc>=0&&cc!==fbx){if((cc^fbx)===0xFFFFFF)Bf=gl.ONE_MINUS_CONSTANT_COLOR;else Bf=gl.ONE_MINUS_CONSTANT_COLOR;}else cc=fbx;}}
-            if(cc>=0)gl.blendColor((cc&255)/255,(cc>>8&255)/255,(cc>>16&255)/255,1);
-            gl.blendEquationSeparate(EQ[e],gl.FUNC_ADD);gl.blendFuncSeparate(A,Bf,gl.ZERO,gl.ONE);});
-          const sa=b&15,sb=b>>4&15;if((sa>=6&&sa<=9)||(sb>=6&&sb<=9))sf|=16;}
-        else set('blend',0,()=>gl.disable(gl.BLEND));
-        const zt=fl>>7&1;set('dt',zt,()=>on(gl.DEPTH_TEST,zt));if(zt){const z=U[q+7];set('df',z,()=>gl.depthFunc(CF[z]));const zw=fl>>8&1;set('dw',zw,()=>gl.depthMask(!!zw));}
-        const cu=fl>>9&3;set('cull',cu&1?1+(cu>>1):0,()=>{if(cu&1){gl.enable(gl.CULL_FACE);gl.cullFace(cu&2?gl.BACK:gl.FRONT);}else gl.disable(gl.CULL_FACE);});
-        set('cm',9,()=>gl.colorMask(true,true,true,false));
-        if(fl&4096)sf|=2;if(fl&8192)sf|=4;if(fl&32)sf|=8;
+      const fl=U[q+1],tx=U[q+2],count=U[q+BW-1],first=U[q+BW-2];if(!count){again=false;continue;}
+      let same=again&&!(fl&16384);if(same)for(let k=0;k<22;k++)if(U[q+k]!==U[q-BW+k]){same=false;break;}again=true;
+      if(!same){const fbn=U[q];
+        if((fl&16384)&&(fl&32768)&&tx!==fbn&&i<4){copied=fbn;scene=0;source=tx;const vo=(ex.ge_ptr(0)>>2)+U[(ex.ge_ptr(1)>>2)+first]*9;const vc=U[vo+7],g=(U[q+8]&65536?2:1)/255;gain=[(vc&255)*g,(vc>>8&255)*g,(vc>>16&255)*g];}else if(copied&&fbn===source)scene=fbn;else if(fbn===copied&&!(fl&16384))scene=0;
+        let fresh=false;
+        if(fbn!==curfb){const f=fb(fbn);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.viewport(0,0,W*S,H*S);curfb=fbn;fresh=true;if(texfb)gl.bindTexture(gl.TEXTURE_2D,dummy),texfb=0;gl.enable(gl.SCISSOR_TEST);}
+        let sf=0,kx=1,ky=1,own=false;
+        if(!(fl&2048)&&(fl&1)){sf=1;if(fl&16384){let f=fb(tx);if(tx===fbn){f=copy(f);gl.enable(gl.SCISSOR_TEST);fresh=true;}gl.bindTexture(gl.TEXTURE_2D,f.t);own=true;texfb=1;kx=U[q+19]/W;ky=U[q+20]/H;sf|=2048;gl.bindFramebuffer(gl.FRAMEBUFFER,fb(fbn).f);curfb=fbn;}}
+        if(fresh){lsc0=lsc1=lbl=lb=lfa=lfb=ldt=ldf=ldw=lcu=lcm=lsm=lsf=ltf=lat=lE=lG=lkx=lky=-1;ltx=-2;}if(own)ltx=-1;
+        const s0=U[q+11],s1=U[q+12];
+        if(s0!==lsc0||s1!==lsc1){lsc0=s0;lsc1=s1;const x0=s0&1023,y0=s0>>10&1023,x1=(s1&1023)+1,y1=(s1>>10&1023)+1;gl.scissor(x0*S,y0*S,Math.max(0,x1-x0)*S,Math.max(0,y1-y0)*S);}
+        if(fl&2048){const m=fl>>20&7;if(lbl!==0){lbl=0;gl.disable(gl.BLEND);}if(ldt!==1){ldt=1;gl.enable(gl.DEPTH_TEST);}if(ldf!==1){ldf=1;gl.depthFunc(gl.ALWAYS);}if(ldw!==(m>>2&1)){ldw=m>>2&1;gl.depthMask(!!(m&4));}if(lcu!==0){lcu=0;gl.disable(gl.CULL_FACE);}if(lcm!==(m&3)){lcm=m&3;const c=!!(m&1);gl.colorMask(c,c,c,!!(m&2));}}
+        else{
+          if(fl&1){if(!own&&tx!==ltx){ltx=tx;gl.bindTexture(gl.TEXTURE_2D,tex[tx]);}
+            const sm=(fl>>1&15)|(FMIP&&!(fl&32768)&&!(fl&16384)&&(fl&2)?16:0);if(sm!==lsm){lsm=sm;gl.bindSampler(0,samp[sm]);}}
+          const b=U[q+3];
+          if(fl&64){if(lbl!==1){lbl=1;gl.enable(gl.BLEND);}const fa=U[q+4],fbx=U[q+5],sa=b&15,sb=b>>4&15;
+            if(b!==lb||fa!==lfa||fbx!==lfb){lb=b;lfa=fa;lfb=fbx;const e=b>>8&7;let A=FA[sa],Bf=FB[sb],cc=-1;
+              if(sa>=10){A=fix(fa,gl.CONSTANT_COLOR);if(A===gl.CONSTANT_COLOR)cc=fa;}
+              if(sb>=10){Bf=fix(fbx,gl.CONSTANT_COLOR);if(Bf===gl.CONSTANT_COLOR){if(cc>=0&&cc!==fbx)Bf=gl.ONE_MINUS_CONSTANT_COLOR;else cc=fbx;}}
+              if(cc>=0)gl.blendColor((cc&255)/255,(cc>>8&255)/255,(cc>>16&255)/255,1);
+              gl.blendEquationSeparate(EQ[e],gl.FUNC_ADD);gl.blendFuncSeparate(A,Bf,gl.ZERO,gl.ONE);}
+            if((sa>=6&&sa<=9)||(sb>=6&&sb<=9))sf|=16;}
+          else if(lbl!==0){lbl=0;gl.disable(gl.BLEND);}
+          const zt=fl>>7&1;if(ldt!==zt){ldt=zt;if(zt)gl.enable(gl.DEPTH_TEST);else gl.disable(gl.DEPTH_TEST);}if(zt){const z=U[q+7],zw=fl>>8&1;if(z!==ldf){ldf=z;gl.depthFunc(CF[z]);}if(zw!==ldw){ldw=zw;gl.depthMask(!!zw);}}
+          const cu=fl>>9&3,cv=cu&1?1+(cu>>1):0;if(cv!==lcu){lcu=cv;if(cu&1){gl.enable(gl.CULL_FACE);gl.cullFace(cu&2?gl.BACK:gl.FRONT);}else gl.disable(gl.CULL_FACE);}
+          if(lcm!==9){lcm=9;gl.colorMask(true,true,true,false);}
+          if(fl&4096)sf|=2;if(fl&8192)sf|=4;if(fl&32)sf|=8;
+        }
+        const tf=U[q+8],at=U[q+6];
+        if(sf!==lsf||tf!==ltf||at!==lat){lsf=sf;ltf=tf;lat=at;gl.uniform4i(L.A,sf,tf,at,0);}if(sf&4)gl.uniform3i(L.B,U[q+15],U[q+14],U[q+13]);
+        if((tf&7)===2){const e=U[q+9];if(e!==lE){lE=e;gl.uniform3f(L.E,(e&255)/255,(e>>8&255)/255,(e>>16&255)/255);}}
+        if(sf&8){const g=U[q+10];if(g!==lG){lG=g;gl.uniform3f(L.G,(g&255)/255,(g>>8&255)/255,(g>>16&255)/255);}}
+        if(kx!==lkx||ky!==lky){lkx=kx;lky=ky;gl.uniform2f(L.K,kx,ky);}
+        if(!(sf&1)&&ltx===-1){gl.bindTexture(gl.TEXTURE_2D,dummy);ltx=0;}
       }
-      const tf=U[q+8],at=U[q+6];
-      set('A',sf+'/'+tf+'/'+at,()=>gl.uniform4i(L.A,sf,tf,at,0));if(sf&4)gl.uniform3i(L.B,U[q+15],U[q+14],U[q+13]);
-      if((tf&7)===2){const e=U[q+9];set('E',e,()=>gl.uniform3f(L.E,(e&255)/255,(e>>8&255)/255,(e>>16&255)/255));}
-      if(sf&8){const g=U[q+10];set('G',g,()=>gl.uniform3f(L.G,(g&255)/255,(g>>8&255)/255,(g>>16&255)/255));}
-      set('K',kx*1e4+ky,()=>gl.uniform2f(L.K,kx,ky));
-      if(!(sf&1)&&last.tex===-1){gl.bindTexture(gl.TEXTURE_2D,dummy);last.tex=0;}
-      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4);draws++;tris+=count/3;
+      const u=U[q+22],k=u?1:0,c=u?first/CI|0:0;if(k!==kind||u&&c!==inbox){if(k!==kind)gl.uniform1i(L.Z,k);kind=k;inbox=c;gl.bindVertexArray(k?box(c).a:vao[ring]);}
+      if(u){if(u!==ou){ou=u;gl.uniform4fv(L.O,HF,OB+u*64,64);}const l=U[q+23]+1;if(nl&&l!==ol){ol=l;gl.uniform4fv(L.Q,HF,QB+l*128-128,128);}
+        gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,(first-c*CI)*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,first*4);
+      draws++;tris+=count/3;
     }
     gl.bindSampler(0,null);gl.bindVertexArray(empty);gl.bindTexture(gl.TEXTURE_2D,dummy);texfb=0;
   }
@@ -416,6 +477,10 @@ const Freeze={
     let o=0;for(let i=0;i<f.runs.length;i+=2){U8.set(f.data.subarray(o,o+f.runs[i+1]),f.runs[i]);o+=f.runs[i+1];}for(let i=0;i<f.ar.length;i+=2){am.set(f.data.subarray(o,o+f.ar[i+1]),f.ar[i]);o+=f.ar[i+1];}
     if(ex.state_hash()>>>0!==f.hash)throw Error('This save is damaged');
   },
+  /* reads from a frozen game without waking it */
+  read(f,a,n){const o=new Uint8Array(n);let at=0;for(let i=0;i<f.runs.length;i+=2){const s=f.runs[i],l=f.runs[i+1],x=Math.max(a,s),y=Math.min(a+n,s+l);if(x<y)o.set(f.data.subarray(at+x-s,at+y-s),x-a);at+=l;}return o;},
+  /* what the player has collected and unlocked, who is on the team, and where the game is */
+  loot(f){const w=a=>new DataView(this.read(f,a,4).buffer).getUint32(0,true),B=0x8804000,p=w(B+0x36172C),l=w(0x8b63a90);if(!(p>=0x8800000&&p<0xC000000&&l>=0x8800000&&l<0xC000000))return null;return{all:this.read(f,p,0x7E18),slot:w(B+0x35E488),own:w(B+0x35F3A4),level:this.read(f,l+0x120,1)[0]};},
   /* packing and unpacking happen in the background, so the game keeps running smoothly */
   workers:{},jobs:new Map(),no:0, /* one for packing, one for unpacking: loading never waits for a save */
   job(m,tr){
@@ -496,6 +561,15 @@ class Game{
   }
   /* back to the moment the console was switched on, without asking the phone for new memory */
   reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();this.gl.wipe();}
+  /* straight to a place, with everything the player had. Returns true when the game stands there */
+  async jump(loot,slots,busy){
+    const w=a=>this.D.getUint32(a,true),B=0x8804000,ok=a=>a>=0x8800000&&a<0xC000000;this.pause();await this.calm();this.reset(1,slots);const net=this.net,hurry=this.hurry;this.net=null;this.hurry=true;let good=0;
+    try{for(let n=0;n<5000;n++){const t=this.tick;
+      if(t<1500){this.D.setUint32(0x8b63af0,loot.level,true);const p=w(B+0x36172C);if(ok(p)){this.U8.set(loot.all,p);this.D.setUint32(B+0x35E488,loot.slot,true);this.D.setUint32(B+0x35F3A4,loot.own,true);}}
+      this.pad=!good&&t>=1650&&(t-1650)%120<6?8:0;await this.step(false);if(busy&&n%60===0){busy(Math.min(.95,t/2000));await new Promise(y=>setTimeout(y));}
+      const l=w(0x8b63a90);if(t>1600&&ok(l)&&this.U8[l+0x120]===loot.level&&ok(w(0x8b4ec98))&&this.still()){if(++good>20){this.pad=0;await this.step(true);return true;}}else good=0;}
+    }finally{this.pad=0;this.net=net;this.hurry=hurry;Sound.stop();}return false;
+  }
   /* ---- a picture of now, small, for the list of saves ---- */
   picture(){try{if(!this.lost)this.gl.present(this.ex.fbinfo(0));const c=document.createElement('canvas');c.width=320;c.height=181;c.getContext('2d').drawImage(this.canvas,0,0,320,181);return c.toDataURL('image/jpeg',.72);}catch{return'';}}
   place(){let p=this.ex.place_name();if(p<0x8000000||p>=0xC000000)return'';let e=p;while(this.U8[e]&&e<p+80)e++;try{return new TextDecoder().decode(this.U8.slice(p,e)).trim();}catch{return'';}}
@@ -518,17 +592,19 @@ class Game{
   }
   hold(){return this.film&&!this.film.over?this.film.wait:this.disc.want?this.disc.wait():Promise.resolve();}
   pads(){if(this.net)return;this.ex.set_pad(this.pad|this.hit,this.sx,this.sy);this.hit=0; /* hit: even the shortest tap between two pictures counts */const c=this.co;if(c){this.ex.set_players(c.mask);for(let k=1;k<4;k++)if(c.mask>>k&1)this.ex.set_padn(k,...c.pad[k]);}else if(this.coWas)this.ex.set_players(1);this.coWas=!!c;}
+  /* a step nobody sees does not have to work out where anything is on the screen, except when the game draws into pictures it uses later */
+  look(show){if(show||!this.special)this.ex.ge_fast(show?0:1);else this.ex.ge_fast(0);}
   /* one step of the game (1/60 second); show=false: only think, do not draw */
   async step(show){
-    this.skip=!show||this.lost;this.pads();let r;
+    this.skip=!show||this.lost;this.look(show);this.pads();let r;
     while((r=this.ex.frame())===1)await this.hold();
     return this.after(r,show);
   }
   stepNow(show){ /* the same without waiting; false when data is still coming */
-    this.skip=!show||this.lost;this.pads();const r=this.ex.frame();if(r===1)return false;this.after(r,show);return true;
+    this.skip=!show||this.lost;this.look(show);this.pads();const r=this.ex.frame();if(r===1)return false;this.after(r,show);return true;
   }
   after(r,show){
-    if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2));
+    if(show)this.special=!!this.ex.ge_ptr(10);if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2));
     this.tick++;if(show&&!this.lost){this.gl.present(this.ex.fbinfo(0));this.perf.draws++;if(this.snap){const f=this.snap;this.snap=null;f(this.picture());}}this.perf.steps++;if(this.each)this.each();if(r===2){this.paused=true;this.on.end&&this.on.end();}return r;
   }
   run(){if(!this.paused)return;this.paused=false;this.last=0;this.acc=0;const loop=now=>{if(this.paused)return;this.raf=requestAnimationFrame(loop);this.beat(now);};this.raf=requestAnimationFrame(loop);}
@@ -539,27 +615,34 @@ class Game{
     dt=this.rhythm(dt);const t0=performance.now();
     if(this.net){this.net.beat(dt,t0);Sound.flush();this.count(t0,dt);this.quality(dt);return;}
     this.acc=Math.min(this.acc+dt,TICK*8);const n=Math.floor(this.acc/TICK+.02);if(n<1)return;this.acc-=n*TICK;
-    for(let i=0;i<n;i++){if(!this.stepNow(i===n-1)){this.wait(i===n-1);break;}if(i<n-1&&performance.now()-t0>45){this.acc=0;break;}}
+    const see=this.see(n);for(let i=0;i<n;i++){const v=see&&i===n-1;if(!this.stepNow(v)){this.wait(v);break;}if(i<n-1&&performance.now()-t0>45){this.acc=0;break;}}
     Sound.flush();this.count(t0,dt);this.quality(dt);
   }
+  /* a phone that cannot show 60 pictures a second would jump between 60 and 30: an even 30 looks much smoother. The game itself always goes at full speed */
+  see(n){return !this.half||n>1||(this.flip=!this.flip);}
   /* screens show 60, 90, 120 or 144 pictures a second, and the times they report wobble. Learn the real rhythm and count in it,
      so on every screen the game's steps come evenly */
-  rhythm(dt){const R=this.rh||(this.rh={l:[],i:0,p:0});
-    /* Safari only gives whole milliseconds, so take the average of many, without the hitches */
-    if(dt<60){R.l[R.i++%60]=dt;if(R.l.length>20&&(R.i%20===0||!R.p)){const s=[...R.l].sort((a,b)=>a-b),m=s[s.length>>1],k=s.filter(x=>x>m*.6&&x<m*1.4);R.p=k.reduce((a,b)=>a+b,0)/k.length;}}
+  rhythm(dt){const R=this.rh||(this.rh={l:[],i:0,p:0,best:0});
+    /* the screen's own beat is the shortest time that keeps coming back: longer ones are pictures that came too late. Safari only gives whole milliseconds, so take the average of many */
+    if(dt<60&&dt>3){R.l[R.i++%60]=dt;if(R.l.length>20&&(R.i%20===0||!R.p)){const s=[...R.l].sort((a,b)=>a-b),m=s[s.length*.15|0],k=s.filter(x=>x>m*.8&&x<m*1.25);R.p=k.reduce((a,b)=>a+b,0)/k.length;if(!R.best||R.p<R.best)R.best=R.p;}}
     const p=R.p;if(!p||dt>=60)return Math.abs(dt-TICK)<1.8?TICK:dt;
-    const m=Math.max(1,Math.round(dt/p)),k=Math.max(1,Math.round(TICK/p)),q=Math.max(1,Math.round(p/TICK));
+    const m=Math.round(dt/p);if(!m||Math.abs(dt/p-m)>.3)return dt; /* between two beats: real time */
+    const k=Math.max(1,Math.round(TICK/p)),q=Math.max(1,Math.round(p/TICK));
     if(Math.abs(k*p-TICK)<.4)return m*TICK/k; /* 60, 120 */if(q>1&&Math.abs(p-q*TICK)<.7)return m*q*TICK; /* 30 */return m*p; /* 75, 90, 144: real time */}
   async wait(show){this.busy=true;try{let r;do{await this.hold();r=this.ex.frame();}while(r===1);this.after(r,true);Sound.flush();}catch(e){this.on.error&&this.on.error(e);this.paused=true;}this.busy=false;}
   /* the small print for "Show details": how well this device keeps up */
-  count(t0,dt){const p=this.perf,ms=performance.now()-t0;p.ms+=ms;p.n=(p.n||0)+1;if(ms>p.max)p.max=ms;if(dt>p.gap||!p.gap)p.gap=dt;if(t0-p.t>1000){const s=(t0-p.t)/1000;if(p.t)p.text=`game ${(p.steps/s).toFixed(0)}/s  picture ${(p.draws/s).toFixed(0)}/s  work ${(p.ms/p.n).toFixed(1)} ms (most ${p.max.toFixed(0)})  longest gap ${p.gap.toFixed(0)} ms  sharpness ${this.gl.scale}\nsound ${Sound.info()}\nfile waits ${this.disc.stops} (${this.disc.stopms.toFixed(0)} ms)${this.net?'\n'+this.net.info():''}`;p.steps=p.draws=p.ms=p.n=p.max=p.gap=0;p.t=t0;this.on.perf&&this.on.perf(p.text);}}
-  /* lowers the sharpness when the phone cannot keep up, raises it again when there is room */
+  count(t0,dt){const p=this.perf,ms=performance.now()-t0;p.ms+=ms;p.n=(p.n||0)+1;if(ms>p.max)p.max=ms;if(dt>p.gap||!p.gap)p.gap=dt;if(t0-p.t>1000){const s=(t0-p.t)/1000;if(p.t)p.text=`game ${(p.steps/s).toFixed(0)}/s  picture ${(p.draws/s).toFixed(0)}/s  work ${(p.ms/p.n).toFixed(1)} ms (most ${p.max.toFixed(0)})  longest gap ${p.gap.toFixed(0)} ms  sharpness ${this.gl.scale}${this.half?', even 30':''}, beat ${this.rh?this.rh.p.toFixed(1):'?'}\nsound ${Sound.info()}\nfile waits ${this.disc.stops} (${this.disc.stopms.toFixed(0)} ms)${this.net?'\n'+this.net.info():''}`;p.steps=p.draws=p.ms=p.n=p.max=p.gap=0;p.t=t0;this.on.perf&&this.on.perf(p.text);}}
+  /* when the device cannot keep up: first less sharp, and if that does not help, an even 30 pictures a second. Later it tries again */
   quality(dt){
-    if(this.opt.scale!=='auto'&&!this.auto)return;const q=this.q||(this.q={slow:0,n:0,down:0,was:0,till:0});q.n++;if(dt>TICK*1.4)q.slow++;if(q.n<90)return;
-    const lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale),bad=q.slow>14,now=performance.now();q.n=q.slow=0;if(!bad){q.down=0;return;}if(now<q.till)return;
-    /* two steps less sharp and still no faster: then sharpness is not the reason (a phone in low power mode shows 30 pictures a second), so give it back */
-    if(q.down>=2){this.gl.setScale(q.was);q.down=0;q.till=now+90000;return;}
-    if(i>0){if(!q.down)q.was=this.gl.scale;q.down++;this.gl.setScale(lv[i-1]);}
+    const q=this.q||(this.q={slow:0,n:0,down:0,was:0,till:0,hold:30000}),best=this.rh&&this.rh.best;if(!best)return;const beat=q.low?Math.max(TICK,best):TICK;q.n++;if(dt>beat*(this.half?2.4:1.4))q.slow++;if(q.n<90)return;
+    const auto=this.opt.scale==='auto'||this.auto,lv=[1,1.5,2,2.5,3],i=lv.indexOf(this.gl.scale),bad=q.slow>14,now=performance.now();q.n=q.slow=0;
+    if(this.half){if(bad&&auto&&i>0){this.gl.setScale(lv[i-1]);q.till=now+q.hold;}else if(now>q.till){this.half=false;q.test=now;q.down=0;}return;}
+    if(!bad){q.down=0;if(q.test&&now-q.test>20000){q.test=0;q.hold=30000;}return;}
+    if(q.test){this.half=true;q.test=0;q.hold=Math.min(q.hold*2,240000);q.till=now+q.hold;return;} /* tried again, still too much */
+    if(auto&&i>0&&q.down<2){if(!q.down)q.was=this.gl.scale;q.down++;this.gl.setScale(lv[i-1]);return;}
+    if(auto&&q.was&&q.down)this.gl.setScale(q.was);q.down=0;
+    if(best>TICK*1.5&&!q.low){q.low=true;return;} /* never faster than 30, however little there is to do: a phone in low power mode. That is even already */
+    this.half=true;q.till=now+q.hold;
   }
   /* the PSP's save screens */
   savedata(p,mode){this.pend=this.saving(p,mode).finally(()=>{this.pend=null;});}
@@ -754,7 +837,7 @@ class Net{
     if(this.holding(now)){this.acc=0;return;}
     this.acc=dt>90?TICK:Math.min(this.acc+dt,TICK*5);const n=Math.floor(this.acc/TICK+.02);if(n<1)return;
     for(let i=0;i<n;i++)this.make(now-this.acc+(i+1)*TICK,now);this.acc-=n*TICK;this.send(now);
-    const end=this.log.n;while(this.step<end)if(!this.run(this.step===end-1))break;
+    const end=this.log.n,see=this.game.see(end-this.step);while(this.step<end)if(!this.run(see&&this.step===end-1))break;
   }
   follow(dt,now){
     const gap=now-(this.beatAt||now);this.beatAt=now;if(gap>45)this.pace.m=null;
@@ -762,7 +845,7 @@ class Net{
     if(have>90){this.chase();return;}
     this.acc=Math.min(this.acc+dt,TICK*4);const n=Math.floor(this.acc/TICK+.02);this.acc-=n*TICK;
     let k=this.pace.steps(now,dt,n,this.log,this.step);if(this.pace.acc!==null)this.acc=this.pace.acc;if(k>have){if(this.log.n>this.step||this.dry===0)this.dries=(this.dries||0)+1;k=have;}this.dry=have?0:(this.dry||0)+1;
-    const from=this.log.when(this.step);let i=0;for(;i<k;i++){if(!this.run(i===k-1)){i++;break;}if(i<k-1&&Net.now()-now>28)break;}this.pace.ran(dt,this.log.when(this.step)-from);
+    const from=this.log.when(this.step);let i=0;const see=k>0&&this.game.see(k);for(;i<k;i++){if(!this.run(see&&i===k-1)){i++;break;}if(i<k-1&&Net.now()-now>28)break;}this.pace.ran(dt,this.log.when(this.step)-from);
     this.report();
   }
   /* one step from the list; false = something has to be waited for first */
@@ -959,8 +1042,17 @@ function card(m,go,big,del){
   n.querySelector('b').textContent=big||m.place||'Title screen';n.querySelector('.tx span').textContent=[big?m.place||'Title screen':'',m.names&&m.names.length>1?'With '+m.names.filter(x=>x!==S.nm).join(' and '):'',when(m.at)+(m.auto?', saved by itself':''),m.from?'On '+m.from+'’s device':''].filter(Boolean).join('\n');n.querySelector('.go').onclick=go;
   if(del){const d=el('<button class="rm" aria-label="Delete">✕</button>');d.onclick=()=>{if(d.dataset.s){del();n.remove();}else{d.dataset.s=1;d.textContent='Delete?';}};n.append(d);}return n;
 }
+/* a save from before a repair of the game would wake up in the unrepaired game. Better: the same place again, repaired, with everything that was collected.
+   Returns true when that is done, false when the player wants the old one */
+const stay=new Set();
+async function mend(f,m){
+  if(!f.ver||f.ver===VERSION||stay.has(f.ver))return false;const loot=Freeze.loot(f);if(!loot||loot.level<5||loot.level>228)return false;busyNote('');
+  const yes=await new Promise(y=>{const s=sheet(`<h2>The game is repaired</h2><p>This save is from before. In there, enemies still come without end, some heroes have no moves, and it runs less smoothly.</p><button class="brick" id="r1">Go on, repaired</button><p style="margin-top:6px">The place starts again from its beginning. Everything you collected and unlocked comes with you.</p><button class="plain" id="r2">Go on exactly there, not repaired</button>`);s.querySelector('h2').after(el('<p><b></b></p>'));s.querySelector('b').textContent=(m&&m.place)||'';s.querySelector('#r1').onclick=()=>{s.remove();y(true);};s.querySelector('#r2').onclick=()=>{s.remove();y(false);};});
+  if(!yes){stay.add(f.ver);return false;}
+  busyNote('Loading',0);await useVersion();const ok=await game.jump(loot,f.slots||[],p=>busyNote('Loading',p));if(!ok)throw Error('That did not work. Load the save again and choose the other way.');return true;
+}
 /* leaves the game standing at that moment; whoever calls lets it run */
-async function wakeSolo(m){busyNote('Loading');try{const f=await Moments.thaw('solo',m.id);game.pause();await game.calm();await useVersion(f.ver);game.wake(f);const have=await saves();for(const s of have)if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();await game.step(true);}finally{busyNote('');}}
+async function wakeSolo(m){busyNote('Loading');try{const f=await Moments.thaw('solo',m.id);game.pause();await game.calm();if(await mend(f,m)){for(const s of await saves())if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();Auto.due=game.tick+300;return;}busyNote('Loading');await useVersion(f.ver);game.wake(f);const have=await saves();for(const s of have)if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();await game.step(true);}finally{busyNote('');}}
 /* the wanted save, or if it can not be read the next newest one that can */
 async function wakeAny(m){let why='';for(const x of[m,...(await Moments.list('solo')).filter(q=>q.id!==m.id)])try{await wakeSolo(x);if(why)note('That save could not be opened, this is the one before it',7000);return;}catch(e){console.warn(e);why=e.message;if(/older version/.test(why))break;}
   await useVersion();game.reset(1,(await saves()).map(s=>s.slot));Auto.place='';note(why,8000);}
@@ -1165,7 +1257,10 @@ window.Friends={net:null,room:null,box:null,
     if(game.snap){const s=game.snap;game.snap=null;s(game.picture());}
     return this.saving=new Promise(y=>{const done=pic=>{game.snap=null;Moments.add(rid,f,{auto,place,pic,names}).then(async m=>{await Rooms.change(rid,r=>{Object.assign(r,{at:m.at,place,pic,last:m.id,players:{...r.players,...(this.net&&this.net.host?this.net.room.players:{})}});}).then(r=>{if(r&&this.room&&this.room.rid===rid)Object.assign(this.room,{at:r.at,place,pic,last:m.id});});if(!auto)note('Saved for everybody');y(m);},e=>{console.warn(e);note(/quota/i.test(e.name+e.message)?'This device has no room left for saves':'Saving did not work: '+e.message,6000);y(null);});};if(auto&&game.net)game.snap=done;else done(game.picture());});},
   /* host: go on from a saved moment (null = new adventure from the title) */
-  async play(m){const n=this.net;if(this.starting)return;this.starting=true;try{if(n.on)n.last();busyNote(m?'Loading':'Getting everyone together',m?undefined:0);await n.start(m,(await saves('rs/'+n.room.rid+'/')).map(s=>s.slot));busyNote('');}catch(e){busyNote('');note(e.message,6000);if(!n.on)this.lobby();}finally{this.starting=false;}},
+  async play(m){const n=this.net;if(this.starting)return;this.starting=true;try{if(n.on)n.last();if(m&&m.ver&&m.ver!==VERSION)m=await this.mended(m);busyNote(m?'Loading':'Getting everyone together',m?undefined:0);await n.start(m,(await saves('rs/'+n.room.rid+'/')).map(s=>s.slot));busyNote('');}catch(e){busyNote('');note(e.message,6000);if(!n.on)this.lobby();}finally{this.starting=false;}},
+  /* an adventure from before a repair: the host repairs it, and everybody goes on from there */
+  async mended(m){const n=this.net,rid=n.room.rid,was=n.ready;busyNote('Loading');n.ready=false;const f=await Moments.thaw(rid,m.id);if(!await mend(f,m)){n.ready=was;return m;}
+    const g=game.freeze(),x=g&&await Moments.add(rid,g,{auto:true,place:game.place(),pic:game.picture(),names:m.names||this.names()});if(!x)throw Error('Saving did not work');await Rooms.change(rid,r=>{Object.assign(r,{at:x.at,place:x.place,pic:x.pic,last:x.id});});return x;},
   lobby(){
     const n=this.net;this.close();if(!n)return;const s=this.box=sheet(`<h2>Room <span style="letter-spacing:.12em"></span></h2>${n.on?'<button class="brick" id="g0">Back to the game</button>':''}<div class="two2"><button class="brick two" id="gi">Send the invite link</button><button class="brick" id="g1" hidden>Start the game</button></div><div id="top"></div><div id="who" style="margin-top:10px"></div><p id="gm" style="margin-top:10px"></p><div id="st"></div><button class="plain" id="g2">Leave the room</button>`),q=x=>s.querySelector(x);
     let sig='';this.draw=async()=>{if(!s.isConnected||!this.net)return;q('h2 span').textContent=this.room?this.room.code:'';q('#gm').textContent=n.host?'Send the link to your friends, or let them type this code on the same page. Everybody needs their own copy of the game.':n.on?'You are playing with '+(n.hostName||'your friend')+'.':'You are in. '+(n.hostName||'The host')+' starts the game.';
@@ -1205,7 +1300,7 @@ function newCode(){const A='BCDFGHJKLMNPQRSTVWXZ';let c='';for(let i=0;i<4;i++)c
 /* website: a friend's link carries the room code (…#ABCD) */
 function invited(){const c=SITE.web&&/^#([a-z]{4})$/i.exec(location.hash);return c?c[1].toUpperCase():'';}
 async function invite(code){const url=location.origin+location.pathname+'#'+code,text='Play Four heroes with me. Room code '+code;try{if(navigator.share){await navigator.share({title:'Four heroes',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);note('Link copied. Send it to your friends',4000);}catch{note(url,15000);}}
-window.UI={sheet,note,el,$,saves,apply,Auto,card,wakeSolo,useVersion,loadScreen,menu};
+window.UI={mend,sheet,note,el,$,saves,apply,Auto,card,wakeSolo,useVersion,loadScreen,menu};
 }
 
 </script>
