@@ -82,13 +82,64 @@ input[type=range]{width:150px;accent-color:#ffd166}
 <p>Turn your phone sideways. Left thumb moves, right thumb has the four buttons. <b>△</b> swaps to the hero next to you, and <b>SELECT</b> opens the team menu, where you choose who heroes 3 and 4 are.</p>
 <p>A controller works too: connect it and press any button. On a keyboard: arrows or WASD to move, <b>J K L I</b> for □ ✕ ○ △, <b>Q E</b> for L and R, <b>Enter</b> for START, <b>Tab</b> for SELECT.</p>
 <p>The button at the top opens the menu: <b>Save</b> at any moment, <b>Load</b> any saved moment, play with <b>Friends</b>, sound and sharpness. The game also saves by itself: in every new place, every three minutes, and when you leave.</p></details>
+<details><summary>Heroes from LEGO Batman 2</summary>
+<p>If you also own LEGO Batman 2 for PC, this page can bring its 50 heroes and villains into the game: Superman, Wonder Woman, the Flash, Cyborg, Lex Luthor and many more. Tap <b>Batman 2 heroes</b> on this screen or in the menu and pick the file <b>GAME.DAT</b> from the game's folder. Your device makes the heroes from it, with their own looks, moves, voices and powers. If you pick <b>GAME0.DAT</b> in the same go, they also hold their real weapons.</p>
+<p><b>Flying</b> (Superman, Supergirl, Wonder Woman, Martian Manhunter and the others who can): press ✕ again in the air. Hold ✕ to go up and ○ to go down, touch the ground to land.</p>
+<p><b>Heat vision, freeze breath, sonic scream, water jet:</b> hold □. Superman's freeze breath: hold ○ while he stands on the ground.</p>
+<p>With friends, everybody needs their own Batman 2 file, or you play without these heroes.</p></details>
 <details id="fr" hidden><summary>Playing with friends</summary><p>Everybody opens this page on their own device with their own copy of the game. One of you opens the menu in the game, taps <b>Friends</b>, then <b>New adventure</b>, and sends the link.</p><p>Every adventure keeps its own saves on everybody's device, separate from single player. Next time any of you taps the adventure and the others use the same link or code. Best is the same Wi-Fi.</p><button class="plain" id="ct" style="max-width:320px">Test the connection</button><p id="ctr" role="status" style="margin-top:10px"></p></details>
 <details><summary>What this is</summary><p>A fan-made version for people who own the game. No pictures, music or levels from the game are on this page: without your own copy it cannot start. Not made or approved by the companies behind the game. The music decoder is at3_standalone (LGPL, from FFmpeg and PPSSPP).</p></details>
 </section></main>
 <div id="play" hidden><canvas id="screen"></canvas><canvas id="film" hidden></canvas><div id="ctl"></div><div id="note" role="status" hidden></div><pre id="perf" hidden></pre></div>
 <div id="sheets"></div>
 <script src="peerjs.min.js"></script><script>
-const VERSION='55d62f20',PAGEVER='fc586739',BUILD=29968114,SITE={"web":1,"game":"game.json?v=55d62f20","music":"music.wasm?v=100b8078"};
+const VERSION='ba0286c5',PAGEVER='5c9aea95',BUILD=29968948,MAKER='041a3e17',SITE={"web":1,"game":"game.json?v=ba0286c5","music":"music.wasm?v=100b8078","maker":"maker.js?v=c5633c7f"};
+// the sounds and voices of Batman 2's heroes. They stay as they are in the player's own file; the page plays them itself, next to the sound of the game
+(function(){
+const R=typeof require!=='undefined';
+const txt=x=>{let s='';for(let i=0;i<x.length;i+=8192)s+=String.fromCharCode.apply(null,x.subarray(i,i+8192));return s;};
+class Sounds{
+ static async open(D){const s=new Sounds;s.D=D;s.one=new Map;s.many=new Map;s.at=new Map;s.used=new Map;if(!D.has('audio\\samples.cfg'))return null;
+  // the list of all sounds: one per line, and groups to choose from
+  let on=true;for(const l0 of txt(await D.read('audio\\samples.cfg')).split(/\r?\n/)){const l=l0.replace(/(;|\/\/).*$/,'').trim(),p=/^platform\s+(.*)$/i.exec(l);if(p){on=/\bpc\b/i.test(p[1]);continue;}if(/^endplatform/i.test(l)){on=true;continue;}if(!on)continue;
+   const w=[...l.matchAll(/"([^"]*)"|(\S+)/g)].map(m=>m[1]===undefined?m[2]:m[1]);if(/^sample$/i.test(w[0])&&/^name$/i.test(w[1])){const q={name:w[2],vol:1,rv:0,rp:0,loop:false,file:''};for(let i=3;i<w.length;i++){const k=w[i].toLowerCase(),n=()=>+w[++i]||0;if(k==='filename')q.file=w[++i].toLowerCase();else if(k==='volume')q.vol=n();else if(k==='randvol')q.rv=n();else if(k==='randpitch')q.rp=n();else if(k==='loop')q.loop=true;}if(!s.one.has(w[2].toLowerCase()))s.one.set(w[2].toLowerCase(),q);}
+   else if(/^group$/i.test(w[0])&&/^name$/i.test(w[1])&&/^samples$/i.test(w[3]||''))s.many.set(w[2].toLowerCase(),w.slice(4).map(z=>z.toLowerCase()));}
+  // two packs hold them; only their lists of contents are read here
+  for(const f of['audio\\globalsfx_pc.pac','audio\\restsfx_pc.pac']){if(!D.has(f))continue;const[a,z,n0]=D.e[D.f.get(f)];if(z!==n0)continue;const h=await D.rd(a,64),v=new DataView(h.buffer,h.byteOffset,h.length);if(v.getUint32(0,true)!==0x1234567a)continue;const n=v.getUint32(4,true),end=v.getUint32(28,true),x=await D.rd(a,Math.min(end,z)),d=new DataView(x.buffer,x.byteOffset,x.length);
+   for(let i=0;i<n;i++){const q=24+28*i,o=d.getUint32(q,true),b=d.getUint32(q+4,true),c=d.getUint32(q+8,true);let e=o;while(e<x.length&&x[e])e++;const nm=txt(x.subarray(o,e)).toLowerCase();if(!s.at.has(nm))s.at.set(nm,[a+b,c]);}}
+  return s;}
+ parts(name){const k=name.toLowerCase(),l=this.many.get(k)||(this.one.has(k)?[k]:[]);return l.map(n=>this.one.get(n)).filter(q=>q&&this.where(q));}
+ where(q){return this.at.get('samples\\'+q.file+'.wav')||this.at.get('samples\\'+q.file+'.cbx');}
+ has(name){return!!name&&this.parts(name).length>0;}
+ // a name the game can use; '' when Batman 2 has no such sound
+ use(name){if(!this.has(name))return'';const k=name.toLowerCase();if(!this.used.has(k))this.used.set(k,name);return'b2:'+name;}
+ // for the game: one name per line, with a star when it goes on and on
+ list(){return[...this.used].map(([k,n])=>(this.parts(k)[0].loop?'*':'-')+n).join('\n')+'\n';}
+ // for the page: what every name is made of, and the pieces themselves, one after the other
+ async data(){const L=[],P=new Map,out=[];let at=0;for(const[k]of this.used)L.push(this.parts(k).map(q=>{if(!P.has(q.file)){const[a,n]=this.where(q);P.set(q.file,{a,n,at});at+=n;}const p=P.get(q.file);return{at:p.at,n:p.n,vol:q.vol,rv:q.rv,rp:q.rp,loop:q.loop};}));for(const p of P.values())out.push(await this.D.rd(p.a,p.n));const x=new Uint8Array(at);let o=0;for(const b of out){x.set(b,o);o+=b.length;}return{list:L,bytes:x};}}
+// --- the small voice format of Batman 2: "MicroTalk". Worked out by Andrew D'Addesio (utkencode) and the vgmstream authors (ISC licence, Copyright (c) 2008-2025 Adam Gashlin, bnnm and others)
+const RC=[0,-.996776,-.990327,-.983879,-.977431,-.970982,-.964534,-.958085,-.951637,-.930754,-.90496,-.879167,-.853373,-.827579,-.801786,-.775992,-.750198,-.724405,-.698611,-.670635,-.619048,-.56746,-.515873,-.464286,-.412698,-.361111,-.309524,-.257937,-.206349,-.154762,-.103175,-.051587];for(let i=32;i<64;i++)RC.push(i===32?0:-RC[64-i]);
+const NEXT=[1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],SIZE=[8,7,8,7,2,2,2,3,3,4,4,3,3,5,5,4,4,6,6,5,5,7,7,6,6,8,8,7,7],PULSE=[0,0,0,0,0,-1,1,-1,1,-2,2,-2,2,-3,3,-3,3,-4,4,-4,4,-5,5,-5,5,-6,6,-6,6];
+// the two code books, rebuilt from the lengths of their words (lowest bit first)
+const BOOK=[new Uint8Array(256),new Uint8Array(256)];
+{const a=BOOK[0],b=BOOK[1];for(let i=0;i<256;i++){const l=i&3;a[i]=l===0?4:l===1?6:l===2?5:(i&7)===3?((i&15)===3?9:10):(i&15)===7?((i&31)===7?13:14):(i&31)===15?((i&63)===15?17:18):(i&63)===31?((i&127)===31?21:22):(i&127)===63?((i&255)===63?25:26):(i&255)===127?0:2;
+  b[i]=(i&3)===0?4:(i&3)===2?((i&7)===2?7:8):(i&7)===1?11:(i&7)===5?12:(i&15)===3?15:(i&15)===11?16:(i&31)===7?19:(i&31)===23?20:(i&63)===15?23:(i&63)===47?24:(i&127)===31?27:(i&127)===95?28:(i&127)===63?1:3;}}
+const GAIN=new Float32Array(64);{let g=64;for(let i=0;i<64;i++){GAIN[i]=g;g*=1.068;}}
+function talk(x){const total=new DataView(x.buffer,x.byteOffset,x.length).getUint32(4,true)>>1,out=new Int16Array(total);let p=12,val=x[p++]||0,cnt=8;const bits=n=>{const r=val&(1<<n)-1;val>>>=n;cnt-=n;if(cnt<8){val|=(p<x.length?x[p++]:0)<<cnt;cnt+=8;}return r;},peek=n=>val&(1<<n)-1;
+ const rc=new Float64Array(12),hist=new Float64Array(12),buf=new Float64Array(756),S=324,ex=new Float64Array(118),dl=new Float64Array(12),lpc=new Float64Array(12),t1=new Float64Array(12),t2=new Float64Array(12);let n=0;
+ const residual=(multi,o)=>{let i=0;if(multi){let m=0;while(i<108){const c=BOOK[m][peek(8)];m=NEXT[c];bits(SIZE[c]);if(c>3){ex[o+i]=PULSE[c];i+=2;}else if(c>1){let k=7+bits(6);if(i+k*2>108)k=108-i>>1;while(k-->0){ex[o+i]=0;i+=2;}}else{let v=7;while(bits(1)&&v<4000)v++;if(!bits(1))v=-v;ex[o+i]=v;i+=2;}}}else while(i<108){const c=peek(2);let v=0;if(c===1){v=-2;bits(2);}else if(c===3){v=2;bits(2);}else bits(1);ex[o+i]=v;i+=2;}};
+ const filter=(at,blocks)=>{for(let i=10;i>=0;i--)t2[i+1]=rc[i];t2[0]=1;for(let i=0;i<12;i++){let v=-(rc[11]*t2[11]);for(let j=10;j>=0;j--){v-=rc[j]*t2[j];t2[j+1]=v*rc[j]+t2[j];}t2[0]=v;t1[i]=v;for(let j=0;j<i;j++)v-=t1[i-1-j]*lpc[j];lpc[i]=v;}
+  let q=S+at;for(let i=0;i<blocks;i++)for(let j=0;j<12;j++){let v=buf[q];let k=0;for(;k<j;k++)v+=lpc[k]*hist[k-j+12];for(;k<12;k++)v+=lpc[k]*hist[k-j];hist[11-j]=v;buf[q++]=v;}};
+ while(n<total){let multi=false;for(let i=0;i<12;i++){let k;if(i===0){k=bits(6);if(k<24)multi=true;}else k=i<4?bits(6):16+bits(5);dl[i]=(RC[k]-rc[i])*.25;}
+  for(let i=0;i<4;i++){const lag=bits(8),pg=bits(4)/15;let g=GAIN[bits(6)];const al=bits(1),zero=bits(1);residual(multi,5+al);const o=5+1-al;if(zero)for(let j=0;j<108;j+=2)ex[o+j]=0;else{for(let j=0;j<5;j++)ex[j]=ex[113+j]=0;for(let j=0;j<108;j+=2){const a=ex[o+j-5]+(o+j+5<118?ex[o+j+5]:0),b=ex[o+j-3]+ex[o+j+3],c=ex[o+j-1]+ex[o+j+1];ex[o+j]=a*.01803268-b*.11459156+c*.59738597;}g*=.5;}
+   for(let j=0;j<108;j++)buf[S+108*i+j]=g*ex[5+j]+pg*buf[Math.max(0,108*i+216-lag+j)];}
+  for(let i=0;i<324;i++)buf[i]=buf[S+108+i];for(let i=0;i<4;i++){for(let j=0;j<12;j++)rc[j]+=dl[j];filter(12*i,i<3?1:33);}
+  for(let i=0;i<432&&n<total;i++)out[n++]=Math.max(-32768,Math.min(32767,Math.round(buf[S+i])));}
+ return out;}
+// one piece -> its samples and their speed
+function decode(x){const v=new DataView(x.buffer,x.byteOffset,x.length);if(x[0]===33)return{rate:v.getUint32(8,true)&0xffff||22050,pcm:talk(x)};let p=12,rate=22050,bits=16,ch=1,pcm=null,loop=null;while(p+8<=x.length){const id=v.getUint32(p,true),n=v.getUint32(p+4,true);if(id===0x20746d66){ch=v.getUint16(p+10,true);rate=v.getUint32(p+12,true);bits=v.getUint16(p+22,true);}else if(id===0x61746164){const m=Math.min(n,x.length-p-8)/(bits>>3)/ch|0;pcm=new Int16Array(m);for(let i=0;i<m;i++)pcm[i]=bits===8?(x[p+8+i*ch]-128)<<8:v.getInt16(p+8+2*i*ch,true);}else if(id===0x6c706d73&&n>=60&&v.getUint32(p+36,true))loop=[v.getUint32(p+8+44,true),v.getUint32(p+8+48,true)+1];p+=8+n+(n&1);}return{rate,pcm:pcm||new Int16Array(1),loop};}
+const SOUNDS={Sounds,decode,talk};if(R)module.exports=SOUNDS;else self.SOUNDS=SOUNDS;})();
+
 /* Loads the player's own game program next to the browser version and connects the two. Used by the page and by the tests. */
 const BASE=0x08804000,DATA0=0x318680,DATA1=0x361108;
 function loadProgram(mem,elf,shift=0){ /* shift: put it lower in a small buffer */
@@ -283,7 +334,7 @@ precision highp float;in vec2 v;uniform sampler2D T;uniform vec3 G;out vec4 o;vo
 }
 
 /* Reads the player's own game: .iso, .cso, or the copy kept in this browser. Nothing leaves the device. */
-const CHUNK=1<<19;
+const CHUNK=1<<19,FAR=2**30;
 /* unpacks one small deflate block of a CSO file; stops when the block is full, so padding behind it does not matter */
 const INF=(()=>{const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],de=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],or=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
   /* table: 15 bits in, symbol*16+length out, first 10 bits direct */
@@ -298,7 +349,14 @@ function inflate(u,o){let p=0,b=0,n=0,w=0;const{lb,le,db,de,or,make,FL,FD}=INF,E
     for(;;){let s=sym(A);if(s<0||w>=E&&s!==256)return o;if(s<256){o[w++]=s;continue;}if(s===256)break;s-=257;const l=lb[s]+bits(le[s]);s=sym(B);if(s<0)return o;const d=db[s]+bits(de[s]);for(let i=0;i<l&&w<E;i++,w++)o[w]=o[w-d];}
   }return o;}
 class Disc{
-  constructor(src){this.src=src;this.files=new Map();this.open=[];this.names=[];this.cache=new Map();this.pin=new Map();this.want=null;this.max=96;this.stops=0;this.stopms=0;}
+  constructor(src){this.src=src;this.files=new Map();this.open=[];this.names=[];this.cache=new Map();this.pin=new Map();this.want=null;this.max=96;this.stops=0;this.stopms=0;this.pack=null;this.heroes='';}
+  /* the heroes made from Batman 2 lie behind the end of the disc, so everything that reads, keeps and looks ahead works for them too.
+     heroes = the fingerprint of the ones the running game knows, '' = none */
+  take(p){for(const k of[...this.cache.keys()])if(k>=FAR)this.cache.delete(k);this.pack=p;if(!this.can(this.heroes))this.heroes='';}
+  get best(){return this.pack?this.pack.print:'';}
+  can(p){return !p||!!this.pack&&this.pack.print===p;}
+  use(p){if(!this.can(p))throw Error('This save has the Batman 2 heroes in it. Add your Batman 2 file first: menu, Batman 2 heroes.');this.heroes=p||'';}
+  find(p){return KEEP.test(p)?this.files.get(p):this.heroes?this.pack.files.get(p):undefined;}
   /* the pieces the game asks for in the middle of every level (hero pictures and the like): kept in memory from the start, so play never waits for them */
   async warm(){const f=this.files.get('psp_game/usrdir/game.dat');if(!f)return;for(const k of[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,1233,1235,1236,1237,1238,1239]){for(let i=Math.floor((f.o+k*524288)/CHUNK);i*CHUNK<Math.min(f.o+f.n,f.o+(k+1)*524288);i++)if(!this.pin.has(i)){while(this.want)await new Promise(r=>setTimeout(r,50));try{this.pin.set(i,await this.load(i));}catch{return;}await new Promise(r=>setTimeout(r,4));}}}
   ahead(i,f){if(i*CHUNK<f.o+f.n&&!this.pin.has(i)&&!this.cache.has(i))this.load(i).catch(()=>{});}
@@ -327,12 +385,12 @@ class Disc{
   fopen(p){p=p.toLowerCase().replace(/\\/g,'/').replace(/^[a-z0-9]+:\/*/,'').replace(/\/+/g,'/');
     /* the game only ever sees the files that the copy in the browser has too. So playing from the picked file and from the kept copy,
        or two friends of which one does this and one that, are exactly the same game */
-    const f=KEEP.test(p)&&this.files.get(p);if(!f)return -1;let h=this.names.indexOf(p);if(h<0){h=this.names.length;this.open.push(f);this.names.push(p);}
+    const f=this.find(p);if(!f)return -1;let h=this.names.indexOf(p);if(h<0){h=this.names.length;this.open.push(f);this.names.push(p);}
     /* music: have the start ready, and the start of its calm or action twin too, because the game jumps between them */
     if(/\.at3$/.test(p))for(const q of[p,p.replace(/_(qui|act)\.at3$/,(_,x)=>x==='qui'?'_act.at3':'_qui.at3')]){const g=this.files.get(q);if(g)this.ahead(Math.floor(g.o/CHUNK),g);}
     return h;}
   /* after waking a frozen game: the files it had open, in the same places */
-  reopen(names){this.names=[];this.open=[];this.want=null;for(const p of names){this.names.push(p);this.open.push(this.files.get(p)||{o:0,n:0,gone:true});}} /* a file that is not here (the disc's icon) must never stop a save from opening */
+  reopen(names){this.names=[];this.open=[];this.want=null;for(const p of names){this.names.push(p);this.open.push(this.find(p)||this.files.get(p)||{o:0,n:0,gone:true});}} /* a file that is not here (the disc's icon) must never stop a save from opening */
   get(i){const c=this.pin.get(i)||this.cache.get(i);return c instanceof Uint8Array?c:null;}
   fsize(h){return this.open[h].n;}
   fread(mem,h,off,dst,len){const f=this.open[h];if(f.gone){mem.fill(0,dst,dst+len);return len;}const a=f.o+off,i0=Math.floor(a/CHUNK),i1=Math.floor((a+len-1)/CHUNK);let miss=null;
@@ -342,7 +400,7 @@ class Disc{
     /* always stay ahead of whoever reads in a row */
     const nx=a+len;if(nx<f.o+f.n){const k=Math.floor(nx/CHUNK);this.ahead(k,f);if(len>=65536||nx%CHUNK>CHUNK*.6)this.ahead(k+1,f);}
     return len;}
-  load(i){let c=this.pin.get(i)||this.cache.get(i);if(c)return c;c=this.src.read(i*CHUNK,CHUNK).then(b=>{this.cache.set(i,b);for(const k of this.cache.keys()){if(this.cache.size<=this.max)break;if(this.cache.get(k) instanceof Uint8Array&&!(this.want&&this.want.includes(k)))this.cache.delete(k);}return b;},e=>{this.cache.delete(i);throw e;});this.cache.set(i,c);return c;}
+  load(i){let c=this.pin.get(i)||this.cache.get(i);if(c)return c;c=(i>=FAR?this.pack.read((i-FAR)*CHUNK,CHUNK):this.src.read(i*CHUNK,CHUNK)).then(b=>{this.cache.set(i,b);for(const k of this.cache.keys()){if(this.cache.size<=this.max)break;if(this.cache.get(k) instanceof Uint8Array&&!(this.want&&this.want.includes(k)))this.cache.delete(k);}return b;},e=>{this.cache.delete(i);throw e;});this.cache.set(i,c);return c;}
   async wait(){const w=this.want,t=performance.now();await Promise.all(w.map(i=>this.load(i)));this.want=null;this.stops++;this.stopms+=performance.now()-t;}
 }
 /* ---- the copy kept in this browser, and the saves ---- */
@@ -367,6 +425,20 @@ async function keptDisc(){
   const d=new Disc({read:async(o,len)=>{const out=new Uint8Array(len);for(let i=Math.floor(o/B);i*B<o+len;i++){const b=await Store.get(i,'disc');if(!b)break;const s=i*B,from=Math.max(o,s),to=Math.min(o+len,s+b.size);if(to>from)out.set(new Uint8Array(await b.slice(from-s,to-s).arrayBuffer()),from-o);}return out;}});
   for(const[p,o,n]of m.table)d.files.set(p,{o,n});return d;
 }
+/* ---- the heroes made from the player's own copy of LEGO Batman 2, kept in this browser ---- */
+const Extra={
+  async info(){try{return await Store.get('b2')||null;}catch{return null;}},
+  /* what a disc needs to hand them to the game */
+  async open(){const m=await this.info();if(!m)return null;const B=m.piece,files=new Map(m.table.map(([p,o,n])=>['psp_game/usrdir/'+p,{o:FAR*CHUNK+o,n}]));
+    const read=async(o,len)=>{const out=new Uint8Array(len);for(let i=Math.floor(o/B);i*B<Math.min(o+len,m.total);i++){const b=await Store.get('b2d/'+m.id+'/'+i);if(!b)throw Error('The Batman 2 heroes are not in this browser any more. Reload and add them again.');const s=i*B,from=Math.max(o,s),to=Math.min(o+len,s+b.size);if(to>from)out.set(new Uint8Array(await b.slice(from-s,to-s).arrayBuffer()),from-o);}return out;};
+    if(!await Store.get('b2d/'+m.id+'/0'))return null;return{print:m.print,info:m,files,read,sound:()=>read(m.sound[0],m.sound[1])};},
+  /* writes a new set next to the old one; the last step puts it in its place, so a set is always whole */
+  async writer(){const id=Date.now().toString(36),B=1<<22,buf=new Uint8Array(B);let fill=0,i=0,pos=0;const table=[],flush=async()=>{await Store.put('b2d/'+id+'/'+i++,new Blob([buf.subarray(0,fill)]));fill=0;};
+    const put=async d=>{const at=pos;for(let o=0;o<d.length;){const k=Math.min(B-fill,d.length-o);buf.set(d.subarray(o,o+k),fill);fill+=k;o+=k;pos+=k;if(fill===B)await flush();}while(pos&15&&fill<B){buf[fill++]=0;pos++;}if(fill===B)await flush();return at;};
+    return{file:async(p,d)=>{table.push([p.toLowerCase().replace(/\\/g,'/'),await put(d),d.length]);},put,done:async m=>{if(fill)await flush();const r={...m,id,piece:B,total:pos,table,at:Date.now()};await Store.put('b2',r);await Extra.tidy(id);return r;},stop:()=>Extra.tidy()};},
+  async tidy(id){if(!id){const m=await this.info();id=m&&m.id;}for(const k of await Store.keys())if(String(k).startsWith('b2d/')&&!String(k).startsWith('b2d/'+id+'/'))await Store.del(k);},
+  async remove(){await Store.del('b2');await this.tidy();}
+};
 
 /* Sound output. The game makes 44.1 kHz stereo on its own clock. Here it is turned into the phone's own rate and laid down
    piece by piece, each at an exact moment a little in the future, so the phone's sound hardware plays it without any script in between.
@@ -419,6 +491,30 @@ const Sound={ctx:null,gain:null,vol:1,head:0,last:null,bus:null,rs:new Resampler
   set(v){this.vol=v;if(this.gain)this.gain.gain.setTargetAtTime(v,this.ctx.currentTime,.02);},
   info(){return this.ctx?this.ctx.state+' '+this.ctx.sampleRate+' ahead '+Math.round(Math.max(0,this.head/this.ctx.sampleRate-this.ctx.currentTime)*1000)+'/'+Math.round(this.cushion*1000)+' ms, late '+this.late:'off';}
 };
+
+/* The voices and power sounds of Batman 2's heroes. The game only says "number 12, this loud on the left, this loud on the right";
+   here they are mixed into the game's own 44.1 kHz sound before it goes to the phone, so both always fit together.
+   A sound that goes on and on is asked for again in every picture; when nobody asks any more, it fades away. */
+class Voices{
+  constructor(decode){this.decode=decode;this.v=[];this.list=null;this.bytes=null;this.pcm=new Map;}
+  load(list,bytes){this.clear();this.list=list;this.bytes=bytes;this.pcm.clear();}
+  clear(){this.v.length=0;}
+  piece(q){let p=this.pcm.get(q.at);if(!p){try{p=this.decode(this.bytes.subarray(q.at,q.at+q.n));}catch{p={rate:22050,pcm:new Int16Array(1)};}this.pcm.set(q.at,p);let sum=0;for(const x of this.pcm.values())sum+=x.pcm.length;if(sum>6e6)for(const[k,x]of this.pcm){if(sum<=4e6)break;if(k!==q.at&&!this.v.some(o=>o.p===x)){this.pcm.delete(k);sum-=x.pcm.length;}}}return p;}
+  play(id,l,r,pitch,key){
+    const L=this.list&&this.list[id];if(!L||!L.length)return;
+    if(L[0].loop){const o=this.v.find(o=>o.id===id&&o.key===key&&!o.gone);if(o){o.l=l;o.r=r;o.wait=.12;return;}}
+    if(!(l>.004||r>.004))return;if(this.v.length>23)this.v.splice(this.v.findIndex(o=>!o.loop),1);
+    const q=L[Math.random()*L.length|0],p=this.piece(q),vol=Math.min(1,q.vol*1.7)*(1-Math.random()*q.rv);
+    this.v.push({id,key,p,loop:q.loop,at:0,step:p.rate/44100*pitch*(1+(Math.random()-.5)*q.rp),vol,l,r,wait:.12,fade:q.loop?0:1,gone:false,a:p.loop&&p.loop[1]<=p.pcm.length?p.loop[0]:0,b:p.loop&&p.loop[1]<=p.pcm.length&&p.loop[1]>p.loop[0]+64?p.loop[1]:p.pcm.length});}
+  /* adds everything to a piece of stereo sound */
+  mix(a){const n=a.length>>1;if(!n||!this.v.length)return;const dt=n/44100;
+    for(const o of this.v){const d=o.p.pcm,end=d.length;let gl=o.l*o.vol,gr=o.r*o.vol,f=o.fade,to=1;if(o.loop){o.wait-=dt;if(o.wait<0)o.gone=true;}if(o.gone)to=0;const df=(to-f>0?1:-1)*1/(44100*(to?.03:.12));let t=o.at;const st=o.step;
+      for(let i=0;i<n;i++){let k=t|0;if(o.loop){if(k>=o.b){t-=o.b-o.a;k=t|0;}}else if(k>=end-1){t=1e9;break;}
+        if(f!==to){f+=df;if(df>0?f>to:f<to)f=to;}
+        const u=t-k,x=d[k],y=k+1<(o.loop?o.b:end)?d[k+1]:o.loop?d[o.a]:0,s=(x+(y-x)*u)*f;let L=a[2*i]+s*gl,R=a[2*i+1]+s*gr;a[2*i]=L>32767?32767:L<-32768?-32768:L;a[2*i+1]=R>32767?32767:R<-32768?-32768:R;t+=st;}
+      o.at=t;o.fade=f;}
+    this.v=this.v.filter(o=>o.at<1e9&&!(o.gone&&o.fade<=0));}
+}
 
 /* Plays the game's own movies (PMF): unpacks them here and lets the device's video chip draw the pictures */
 const Movie={
@@ -506,7 +602,7 @@ const Moments={
   both:(s,m,rec,only)=>Store.tx('kv','readwrite',o=>{const k='mm/'+s+'/'+m.id,q=o.get(k);q.onsuccess=()=>{const old=q.result;if(only&&!old)return;o.put(rec,'md/'+s+'/'+m.id);o.put(old?{...m,auto:m.auto&&old.auto,pic:m.pic||old.pic,at:only?old.at:m.at}:m,k);};}),
   /* f = a frozen game. fast: the page may be closed any moment, so write it down unpacked right away */
   async add(s,f,info,fast){
-    const m={id:this.idOf(f),space:s,at:Date.now(),place:'',pic:'',auto:true,...info,ver:f.ver,tick:f.tick,hash:f.hash};
+    const m={id:this.idOf(f),space:s,at:Date.now(),place:'',pic:'',auto:true,...info,ver:f.ver,heroes:f.heroes||'',tick:f.tick,hash:f.hash};
     const{data,...rest}=f;let rec;if(fast){rec={raw:1,head:rest,d:data.buffer};m.raw=1;}else{const u=await Freeze.pack(f,{});rec=u.buffer;m.size=u.length;m.raw=0;}
     await this.both(s,m,rec);await this.tidy(s).catch(()=>{});return m;
   },
@@ -545,11 +641,11 @@ async function unlock(prog,packed){ /* the game code only opens with the data of
 class Game{
   constructor(o){Object.assign(this,{canvas:o.canvas,disc:o.disc,on:o.on||{},paused:true,pad:0,hit:0,sx:128,sy:128,frames:0,slots:[],opt:o.opt||{},tick:0,busy:false,logs:[],perf:{steps:0,draws:0,ms:0,max:0,t:0,text:''}});}
   async init(wasm,at3wasm,prog,ver){
-    this.ver=ver;
+    this.ver=ver;this.disc.use(this.disc.best);if(!this.voices&&typeof Voices!=='undefined')this.voices=new Voices(SOUNDS.decode);
     /* one memory for the whole visit: also a save from an older version of the game code wakes up in it */
     const mod=await WebAssembly.compile(wasm),M=Game.memory||(Game.memory=new WebAssembly.Memory({initial:3072,maximum:3072}));if(Game.used)new Uint8Array(M.buffer).fill(0);Game.used=true;let U8=new Uint8Array(M.buffer);const td=new TextDecoder(),str=p=>{let e=p;while(U8[e])e++;return td.decode(U8.slice(p,e));};
     const at3=makeAt3(await WebAssembly.compile(at3wasm)),g=this,D=this.disc;
-    const js={log:(t,s,a,b,c)=>{if(g.logs.length>400)g.logs.splice(0,200);g.logs.push([str(t),s?str(s):'',a>>>0,b>>>0,(c>>>0).toString(16)].join(' '));},
+    const js={snd:(i,l,r,p,k)=>{if(g.voices)g.voices.play(i,l,r,p,k);},log:(t,s,a,b,c)=>{if(g.logs.length>400)g.logs.splice(0,200);g.logs.push([str(t),s?str(s):'',a>>>0,b>>>0,(c>>>0).toString(16)].join(' '));},
       fopen:p=>D.fopen(str(p)),fsize:h=>D.fsize(h),fread:(h,o,d,n)=>D.fread(U8,h,o>>>0,d,n),save:(i,d,p,n)=>{const s=g.slots[i];if(!s)return 0;const b=new TextEncoder().encode(str(d)+s);U8.set(b.subarray(0,n-1),p);return 1;},random:()=>1,savedata:(p,m)=>g.savedata(p,m),
       tex:(...a)=>g.gl.tex(...a),texfree:()=>{},flush:()=>{if(!g.lost)g.gl.flush();},copyfb:(...a)=>g.gl.copyfb(...a),
       movie:p=>g.movie(str(p)),
@@ -560,10 +656,10 @@ class Game{
     this.tick=0;this.pend=this.film=null;this.busy=false;this.ex.boot(this.opt.seed||1);
   }
   /* back to the moment the console was switched on, without asking the phone for new memory */
-  reset(seed,slots){if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();this.gl.wipe();}
+  reset(seed,slots,heroes){this.disc.use(heroes===undefined?this.disc.best:heroes);if(this.voices)this.voices.clear();if(slots)this.slots=slots.slice();const u=this.U8;u.fill(0,0x10000,0x14000);u.fill(0,0x100000,this.ex.__heap_base.value);u.fill(0,0x4000000,0x4200000);u.fill(0,0x8400000);u.set(this.fresh,0x100000);this.disc.reopen([]);loadProgram(this.mem,this.prog);Sound.stop();this.tick=0;this.pad=this.hit=0;this.sx=this.sy=128;this.pend=null;this.film=null;this.ex.boot(seed||1);this.ex.ge_forget();this.gl.wipe();}
   /* straight to a place, with everything the player had. Returns true when the game stands there */
-  async jump(loot,slots,busy){
-    const w=a=>this.D.getUint32(a,true),B=0x8804000,ok=a=>a>=0x8800000&&a<0xC000000;this.pause();await this.calm();this.reset(1,slots);const net=this.net,hurry=this.hurry;this.net=null;this.hurry=true;let good=0;
+  async jump(loot,slots,busy,heroes){
+    const w=a=>this.D.getUint32(a,true),B=0x8804000,ok=a=>a>=0x8800000&&a<0xC000000;this.pause();await this.calm();this.reset(1,slots,heroes);const net=this.net,hurry=this.hurry;this.net=null;this.hurry=true;let good=0;
     try{for(let n=0;n<5000;n++){const t=this.tick;
       if(t<1500){this.D.setUint32(0x8b63af0,loot.level,true);const p=w(B+0x36172C);if(ok(p)){this.U8.set(loot.all,p);this.D.setUint32(B+0x35E488,loot.slot,true);this.D.setUint32(B+0x35F3A4,loot.own,true);}}
       this.pad=!good&&t>=1650&&(t-1650)%120<6?8:0;await this.step(false);if(busy&&n%60===0){busy(Math.min(.95,t/2000));await new Promise(y=>setTimeout(y));}
@@ -577,11 +673,13 @@ class Game{
   /* waits until the game stands still by itself: no file on its way, no save screen, no movie */
   async calm(){for(let i=0;i<1500&&(this.busy||this.pend||this.film&&!this.film.over);i++)await new Promise(r=>setTimeout(r,8));}
   still(){return!this.busy&&!this.pend&&!(this.film&&!this.film.over)&&!this.disc.want&&this.tick>60;}
-  freeze(){if(!this.still())return null;const f=Freeze.take(this.ex,this.at3.memory);return{...f,ver:this.ver,tick:this.tick,names:this.disc.names.slice(),slots:this.slots.slice()};}
+  freeze(){if(!this.still())return null;const f=Freeze.take(this.ex,this.at3.memory);return{...f,ver:this.ver,heroes:this.disc.heroes,tick:this.tick,names:this.disc.names.slice(),slots:this.slots.slice()};}
   wake(f){
-    this.disc.reopen(f.names);Freeze.put(this.ex,this.at3.memory,f);this.slots=f.slots.slice();this.tick=f.tick;this.pend=null;this.film=null;this.busy=false;this.acc=0;this.last=0;this.co=null;this.coWas=true;this.snap=null;
+    this.disc.use(f.heroes);if(this.voices)this.voices.clear();this.disc.reopen(f.names);Freeze.put(this.ex,this.at3.memory,f);this.slots=f.slots.slice();this.tick=f.tick;this.pend=null;this.film=null;this.busy=false;this.acc=0;this.last=0;this.co=null;this.coWas=true;this.snap=null;
     Sound.stop();this.ex.ge_forget();this.gl.wipe();this.ex.ge_fast(0);this.pad=this.hit=0;this.sx=this.sy=128;
   }
+  /* the voices of the Batman 2 heroes, once their file is there */
+  async listen(){const p=this.disc.pack;if(p&&this.voices&&this.heard2!==p.print){const b=await p.sound();this.voices.load(p.info.list,b);this.heard2=p.print;}}
   renderer(){this.gl=makeRenderer(this.canvas,this.ex,{scale:this.opt.scale||2,keep:this.opt.keep});}
   /* -1 = still playing, 0 = over, 1 = skipped */
   movie(path){
@@ -604,7 +702,7 @@ class Game{
     this.skip=!show||this.lost;this.look(show);this.pads();const r=this.ex.frame();if(r===1)return false;this.after(r,show);return true;
   }
   after(r,show){
-    if(show)this.special=!!this.ex.ge_ptr(10);if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n)Sound.push(new Int16Array(this.mem,this.ex.audio_buf(),n*2));
+    if(show)this.special=!!this.ex.ge_ptr(10);if(!this.skip||(!this.lost&&this.ex.ge_ptr(10)))this.gl.flush();this.ex.ge_done();const n=this.ex.audio_take();if(n){const a=new Int16Array(this.mem,this.ex.audio_buf(),n*2);if(this.voices)this.voices.mix(a);Sound.push(a);}
     this.tick++;if(show&&!this.lost){this.gl.present(this.ex.fbinfo(0));this.perf.draws++;if(this.snap){const f=this.snap;this.snap=null;f(this.picture());}}this.perf.steps++;if(this.each)this.each();if(r===2){this.paused=true;this.on.end&&this.on.end();}return r;
   }
   run(){if(!this.paused)return;this.paused=false;this.last=0;this.acc=0;const loop=now=>{if(this.paused)return;this.raf=requestAnimationFrame(loop);this.beat(now);};this.raf=requestAnimationFrame(loop);}
@@ -782,7 +880,10 @@ class Net{
   static now(){return performance.now();}
   close(){if(this.gone)return;clearInterval(this.timer);this.gone=true;Sound.wide=.006;Sound.least=this.least;this.link.close();if(this.game.net===this){this.game.net=null;this.game.hit=0;}for(const f of this.wake||[])f();}
   /* ---- who is here ---- */
-  joined(k){if(this.gone)return;if(this.host)this.link.send(k,{t:'room',v:this.ver,b:this.build,rid:this.room.rid,code:this.room.code,title:this.room.name||'',host:this.name,pid:this.me});else{this.hostKey=k;this.heard=Net.now();}}
+  joined(k){if(this.gone)return;if(this.host)this.link.send(k,this.card0());else{this.hostKey=k;this.heard=Net.now();}}
+  /* what a friend has to know about this room: also which Batman 2 heroes are in it, because everybody needs the same ones */
+  card0(){return{t:'room',v:this.ver,b:this.build,rid:this.room.rid,code:this.room.code,title:this.room.name||'',host:this.name,pid:this.me,x:this.room.heroes||null};}
+  tell(){if(this.host)this.link.all(this.card0());}
   left(k){
     if(this.gone)return;if(!this.host){if(k===this.hostKey){this.hostKey=null;this.lostAt=Date.now();this.ui.lost&&this.ui.lost(this.said);}return;}
     const f=this.friends.get(k);if(!f)return;this.friends.delete(k);this.ui.note&&this.ui.note(f.name+' left');this.who();
@@ -813,7 +914,7 @@ class Net{
   async enter(f,step,no,slots){
     const g=this.game,ep=this.ep,old=()=>this.gone||ep!==this.ep;this.ready=false;this.entering={ep,step};while(this.chasing||this.busy)await new Promise(r=>setTimeout(r,5));await g.calm();if(old())return;this.on=true;g.net=this;if(this.ui.version){await this.ui.version(f?f.ver:null);if(old())return;}this.log=new Log(step);this.step=step;this.no=no;this.acc=0;this.busy=false;this.pace.reset();this.marked=-1;this.hold=null;
     if(f){g.wake(f);if(slots)g.slots=slots.slice();}
-    else{g.reset(1,slots||[]);for(let i=0;i<SKIP;i++)this.log.push([1,REST,REST,REST,REST],Net.now());await this.chase(SKIP);}
+    else{g.reset(1,slots||[],this.room&&this.room.heroes?this.room.heroes.p:'');for(let i=0;i<SKIP;i++)this.log.push([1,REST,REST,REST,REST],Net.now());await this.chase(SKIP);}
     if(old())return;this.ready=true;this.entering=null;this.moving=Net.now();this.edges=[];this.btn=0;this.seq=0;this.report();this.ui.begin&&this.ui.begin();g.run();
   }
   /* who are we waiting for? */
@@ -907,7 +1008,7 @@ class Net{
   async msg(k,m,b){
     if(this.gone)return;const L=this.link;
     if(this.host){const f=this.friends.get(k);
-      if(m.t==='hi')return this.hi(k,m);if(!f)return;
+      if(m.t==='hi')return this.hi(k,m);if(m.t==='other'){this.ui.note&&this.ui.note(String(m.name||'A friend').slice(0,14)+' does not have the same Batman 2 heroes yet. They can make them now, or you switch the room to play without',9000);return;}if(!f)return;
       if(m.t==='need'&&m.ep===this.ep&&this.from){const u=await Moments.bytes(this.room.rid,this.from);if(u)L.send(k,{t:'bytes',ep:this.ep,card:this.card},u);}
       else if(m.t==='h'&&m.ep===this.ep){const h=this.hashes.get(m.s);if(h!==undefined&&h!==m.h&&f.on&&!f.give){this.healed++;f.bad=(f.bad||0)+1;this.game.logs.push('different at '+m.s+' '+f.name);if(f.bad<6)f.give='sync';}}
       else if(m.t==='save'){if(this.on)this.want=KEPT;}
@@ -915,7 +1016,8 @@ class Net{
       return;}
     if(k!==this.hostKey)return;
     if(m.t==='room'){this.ui.back&&this.ui.back();this.hostName=String(m.host||'').slice(0,14);this.hostPid=String(m.pid||'').slice(0,24);if(m.v!==this.ver){this.ui.old&&this.ui.old(m.b>this.build);return;}
-      if(!this.room||this.room.rid!==m.rid)this.room=await this.ui.room({rid:String(m.rid).slice(0,16),code:String(m.code).slice(0,4),name:String(m.title||'').slice(0,40)});const list=(await Moments.list(this.room.rid)).slice(0,20);
+      const x=m.x&&/^[0-9a-f]{16}$/.test(m.x.p)?{p:m.x.p,w:m.x.w?1:0,m:String(m.x.m||'').slice(0,8)}:null;if(this.ui.heroes&&!this.ui.heroes(x)){L.send(k,{t:'other',name:this.name});setTimeout(()=>this.close(),400);return;}
+      if(!this.room||this.room.rid!==m.rid)this.room=await this.ui.room({rid:String(m.rid).slice(0,16),code:String(m.code).slice(0,4),name:String(m.title||'').slice(0,40)});this.room.heroes=x;this.ui.players&&this.ui.players();const list=(await Moments.list(this.room.rid)).slice(0,20);
       L.send(k,{t:'hi',v:this.ver,b:this.build,pid:this.me,name:this.name,ep:this.on||this.entering?this.ep:0,ack:this.entering?this.entering.step:this.log.n,no:this.no,life:this.life,ready:this.on&&this.ready||!!this.entering,list});this.ui.lobby&&this.ui.lobby();}
     else if(m.t==='who'){this.people=(m.l||[]).slice(0,12).map(p=>({name:String(p.name).slice(0,14),slot:p.slot|0,host:p.host?1:0,rtt:p.rtt|0}));this.slot=m.you|0;this.ui.lobby&&this.ui.lobby();}
     else if(m.t==='on'){this.ui.back&&this.ui.back();}
@@ -949,7 +1051,7 @@ class Net{
   info(){const j=Math.round(this.pace.J);return this.host?'host, '+[...this.friends.values()].map(f=>`${f.name} ${Math.round(f.rtt)} ms${this.link.path?' '+this.link.path(f.k):''} behind ${this.log.n-f.step}${f.live?'':' (not playing yet)'}`).join(', ')+' healed '+this.healed:`friend, answer ${Math.round(this.rtt)} ms${this.link.path?' '+this.link.path(this.hostKey):''}, safety ${j} ms, steps waiting ${this.log.n-this.step}, ran dry ${this.dries||0}`;}
 }
 /* a card that came from another device: only what belongs on it */
-function clean(c){const s=(v,n)=>String(v===undefined||v===null?'':v).slice(0,n);return{id:s(c.id,24).replace(/[^0-9a-z]/g,''),at:+c.at||Date.now(),place:s(c.place,60),pic:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.pic)&&c.pic.length<90000?c.pic:'',auto:!!c.auto,ver:s(c.ver,16),tick:+c.tick||0,hash:+c.hash||0,names:Array.isArray(c.names)?c.names.slice(0,4).map(n=>s(n,14)):[]};}
+function clean(c){const s=(v,n)=>String(v===undefined||v===null?'':v).slice(0,n);return{id:s(c.id,24).replace(/[^0-9a-z]/g,''),at:+c.at||Date.now(),place:s(c.place,60),pic:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.pic)&&c.pic.length<90000?c.pic:'',auto:!!c.auto,ver:s(c.ver,16),heroes:s(c.heroes,16).replace(/[^0-9a-f]/g,''),tick:+c.tick||0,hash:+c.hash||0,names:Array.isArray(c.names)?c.names.slice(0,4).map(n=>s(n,14)):[]};}
 
 {
 const $=s=>document.querySelector(s),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
@@ -960,7 +1062,7 @@ for(let x=-20;x<820;){const w=60+R()*70,h=60+R()*110,y=400-h,g=R();n+=g<.4?`<pat
  for(let k=0;k<5;k++)if(R()<.7){const a=x+w*.14+R()*w*.6,b=y+22+R()*(h-30);if(b<318)l+=`<path d="M${a} ${b+15}v-9a4.5 4.5 0 0 1 9 0v9z" opacity="${(.5+R()*.5).toFixed(2)}"/>`;}x+=w-1;}
 $('#mid').innerHTML=m;$('#near').innerHTML=n;$('#lit').innerHTML=l;}
 
-const S={info:0,co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.parse(localStorage.getItem('fh')||'{}'));}catch{}
+const S={fx:1,info:0,co:0,tc:'auto',q:'auto',vol:1,size:1,clear:1};try{Object.assign(S,JSON.parse(localStorage.getItem('fh')||'{}'));}catch{}
 const keepS=()=>{try{localStorage.setItem('fh',JSON.stringify(S));}catch{}};
 let game=null,disc=null,kept=false,full=false;
 const err=t=>{const e=$('#err');e.textContent=t;e.hidden=!t;};
@@ -973,7 +1075,7 @@ let music=null;
 async function begin(d,then){
   err('');$('#ready').hidden=true;$('#work').hidden=false;
   try{
-    disc=d;step('Reading your game',.05);const prog=await d.program();
+    disc=d;d.take(await Extra.open().catch(()=>null));step('Reading your game',.05);const prog=await d.program();
     const[pack,mu]=await Promise.all([get(SITE.game,.1,.6,'Loading the game code'),get(SITE.music,.6,.65,'Loading the game code')]);music=mu;
     step('Unlocking with your copy',.7);const wasm=await unlock(prog,opened(pack));step('Building the city',.85);
     $('#play').hidden=false;layout();
@@ -981,7 +1083,7 @@ async function begin(d,then){
     game.slots=(await saves()).map(s=>s.slot);
     await game.init(wasm,music,prog,VERSION);game.each=()=>Auto.look();step('Ready',1);$('#home').hidden=true;document.body.style.overflow='hidden';Sound.vol=S.vol;if(Sound.gain)Sound.set(S.vol);showInfo();
     window.game=game;awake();idle();const news=()=>{if(hand==='keys')tell('keys');say(full?'There was no room to keep the game in this browser, so you will pick the file again next time.':matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches?'Turn your phone sideways for the big picture':'');};
-    d.warm();setTimeout(()=>Moments.sweep(),20000);
+    d.warm();game.listen().catch(e=>console.warn(e));setTimeout(()=>Moments.sweep(),20000);
     if(invited()||then==='friends'){Friends.open(()=>{layout();if(game.paused&&!game.net)game.run();news();});return;}
     if(then===undefined){const m=await Moments.newest('solo');if(m)then=await new Promise(y=>{const s=sheet(`<h2>Welcome back</h2><p>Go on where you stopped?</p><div id="c"></div><button class="plain" id="k0">Start at the title screen</button>`);s.querySelector('#c').append(card(m,()=>{s.remove();y(m);},'Continue'));s.querySelector('#k0').onclick=()=>{s.remove();y('title');};});}
     if(then&&then.id)await wakeAny(then);game.run();news();
@@ -999,15 +1101,16 @@ let nt;function note(t,ms=3200){const n=$('#note');n.textContent=t;n.hidden=!t;c
 const say=t=>t&&note(t,5000);
 
 $('#go').onclick=()=>{Sound.start();if(kept)begin(kept,went||'title');else $('#file').click();};let went=null;
-$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#ready').hidden=true;$('#work').hidden=false;step('Opening '+f.name,.02);try{const d=await Disc.fromFile(f);d.src.fromFile=true;if(S.keep!==0)await offerKeep(d);begin(d);}catch(x){$('#ready').hidden=false;$('#work').hidden=true;err(WHY[x.message]||'That file could not be opened: '+x.message);}};
-(async()=>{try{kept=await keptDisc();}catch{}if(kept){$('#go').textContent='Play';$('#hint').textContent='Your game is saved in this browser.';
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#ready').hidden=true;$('#work').hidden=false;step('Opening '+f.name,.02);try{const d=await Disc.fromFile(f);d.src.fromFile=true;Heroes.psp=f;kept=null;if(S.keep!==0)await offerKeep(d);begin(d);}catch(x){$('#ready').hidden=false;$('#work').hidden=true;err(WHY[x.message]||'That file could not be opened: '+x.message);}};
+(async()=>{try{kept=await keptDisc();}catch{}if(kept){if(window.tipped)window.tipped();$('#go').textContent='Play';$('#hint').textContent='Your game is saved in this browser.';
   try{went=await Moments.newest('solo');}catch{}if(went){$('#again').hidden=false;$('#again').append(card(went,()=>{Sound.start();begin(kept,went);},'Continue'));$('#go').hidden=true;const b=el('<button class="plain" id="title">Start at the title screen</button>');b.onclick=()=>{Sound.start();begin(kept,'title');};$('#ready').append(b);}
+  {const m=await Extra.info(),b=el('<button class="plain" id="b2"></button>');b.textContent=!m?'Add the LEGO Batman 2 heroes':m.maker!==MAKER?'Refresh your Batman 2 heroes':'Batman 2 heroes: '+m.heroes+' are in';b.onclick=()=>Heroes.open(ok=>{if(ok)location.reload();});$('#ready').append(b);}
   if(!invited()&&(await Rooms.list()).length){const b=el('<button class="plain" id="home2">Play with friends</button>');b.onclick=()=>{Sound.start();begin(kept,'friends');};$('#ready').append(b);}const o=el('<button class="plain">Use another game file</button>');o.onclick=()=>{Sound.start();$('#file').click();};$('#ready').append(o);}})();
 
 /* website: come in through a friend's link, or put the game on the Home Screen */
 if(SITE.web){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
-  if(invited())$('#tip').textContent='You are invited to room '+invited()+'. Pick your own game file, then you can join.';
+  if(invited()){const t=()=>{$('#tip').textContent='You are invited to room '+invited()+(kept?'. Tap Play to join.':'. Pick your own game file, then you can join.');};t();window.tipped=t;}
   else if(ios&&!app)$('#tip').textContent='Best on iPhone: tap Share, then Add to Home Screen, and open it from there. The game gets the whole screen and your saves are safer. Do this first, the Home Screen app keeps its own copy of the game.';
   $('#tip').hidden=!$('#tip').textContent;
   /* one tap to see if this device and network can play with friends: two ends of a room meet right here, over the real service */
@@ -1021,6 +1124,41 @@ if(SITE.web){
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
+/* ---- the heroes of LEGO Batman 2, made here from the player's own copy ---- */
+const Heroes={
+  files:null,
+  /* back(true) = there is a new set. On the start screen or in the paused game */
+  /* first: do that right after making them, instead of bringing them into the running game */
+  async open(back,first){
+    const m=await Extra.info(),old=m&&m.maker!==MAKER,s=sheet(`<h2>Batman 2 heroes</h2>
+    <p>${m?`${m.heroes} heroes from LEGO Batman 2 are in your team menu${m.weapons?', with their weapons':''}. SELECT opens it.`:'Superman, Wonder Woman, the Flash, Cyborg, Lex Luthor and 45 more, with their own looks, voices and powers. Your device makes them from your own copy of <b>LEGO Batman 2 for PC</b>, and they get their own places in the team menu.'}</p>
+    ${old?'<p><b>There is a better way to make them now.</b> Pick the file again to refresh them.</p>':''}
+    <p>${m?'To make them again, pick':'Pick'} the file <b>GAME.DAT</b> from the game\'s folder. If you have <b>GAME0.DAT</b> too, tap both of them in the same go: then Joker, Mr. Freeze and the others hold their real weapons.</p>
+    <button class="brick" id="h1">${m?'Make them again':'Pick GAME.DAT'}</button><input type="file" id="hf" multiple hidden>
+    <p style="margin-top:6px">It takes a minute or two and 60 MB. Nothing leaves this device.</p>
+    ${m?'<button class="plain" id="h2">Take them out</button>':''}<button class="plain" id="m1">Back</button><p class="err" id="he" role="alert" hidden></p>`),q=x=>s.querySelector(x),bad=t=>{q('#he').textContent=t;q('#he').hidden=!t;};
+    q('#m1').onclick=()=>{s.remove();back(false);};q('#h1').onclick=()=>{Sound.start();q('#hf').click();};
+    if(m)q('#h2').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to take them out';return;}await Extra.remove();s.remove();await this.changed(back);};
+    q('#hf').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;bad('');try{await this.make(f);s.remove();if(first)first();else await this.changed(back);}catch(x){bad(x.message);q('#he').scrollIntoView({block:'nearest'});}};
+  },
+  WHY:{notb2:'That is not the GAME.DAT of LEGO Batman 2 for PC. It is a big file (about 1.3 GB) in the folder where the game is installed. The files of other consoles do not work.',only0:'That is GAME0.DAT, it only has the weapons. Pick GAME.DAT as well, both in one go.',nogame:'Pick your LEGO Batman game first and save it in this browser, then add the Batman 2 heroes.'},
+  async make(files){
+    let room=Infinity;try{const e=await navigator.storage.estimate();room=e.quota-e.usage;}catch{}if(room<9e7)throw Error('This device has not enough room left. It needs about 90 MB for a moment.');
+    let lk=null;try{lk=await navigator.wakeLock.request('screen');}catch{}busyNote('Opening your games',0);const w=new Worker(SITE.maker);
+    try{return await new Promise((y,n)=>{w.onmessage=e=>{const m=e.data;if(m.t)busyNote(m.t,m.p);else if(m.done)y(m.done);else{console.warn(m.err,m.stack);n(Error(this.WHY[m.err]||(/quota/i.test(m.err)?'This device has no room left.':/memory|alloc/i.test(m.err)?'This device ran out of memory. Close other tabs and apps, then try again.':'It did not work: '+m.err)));}};
+      w.onerror=e=>n(Error('It did not work. Reload the page and try again.'+(e.message?' ('+e.message+')':'')));w.postMessage({files,psp:kept?null:this.psp,maker:MAKER});});}
+    finally{w.terminate();busyNote('');if(lk)lk.release().catch(()=>{});}
+  },
+  /* the running game does not know them yet: go on in it with the new team, or later */
+  async changed(back){
+    const p=await Extra.open().catch(()=>null);if(!game){if(disc)disc.take(p);back(true);return;}
+    const f=game.still()&&game.place()?game.freeze():null;
+    if(!f){disc.take(p);await game.listen().catch(()=>{});game.reset(1,(await saves()).map(s=>s.slot));note(p?'The new heroes are here. SELECT opens the team menu inside a level.':'The Batman 2 heroes are out.',6000);game.run();return;}
+    const loot=Freeze.loot(f);await Moments.add('solo',f,{auto:false,place:game.place(),pic:game.picture()}).catch(()=>{});disc.take(p);await game.listen().catch(()=>{});busyNote('Loading',0);
+    let ok=false;try{ok=!!loot&&loot.level>=5&&loot.level<=228&&await game.jump(loot,f.slots||[],q=>busyNote('Loading',q));}finally{busyNote('');}
+    if(!ok)game.reset(1,(await saves()).map(s=>s.slot));Auto.woke();Auto.due=game.tick+300;layout();game.run();note(p?p.info.heroes+' new heroes are here. SELECT opens the team menu.':'The Batman 2 heroes are out.',7000);
+  }
+};
 /* a copy inside the browser, so next time it is one tap */
 function offerKeep(d){return new Promise(async y=>{
   let total=0;for(const[p,f]of d.files)if(KEEP.test(p))total+=f.n;let room=Infinity;try{const e=await navigator.storage.estimate();room=e.quota-e.usage;}catch{}
@@ -1045,11 +1183,16 @@ function card(m,go,big,del){
 /* a save from before a repair of the game would wake up in the unrepaired game. Better: the same place again, repaired, with everything that was collected.
    Returns true when that is done, false when the player wants the old one */
 const stay=new Set();
-async function mend(f,m){
-  if(!f.ver||f.ver===VERSION||stay.has(f.ver))return false;const loot=Freeze.loot(f);if(!loot||loot.level<5||loot.level>228)return false;busyNote('');
-  const yes=await new Promise(y=>{const s=sheet(`<h2>The game is repaired</h2><p>This save is from before. In there, enemies still come without end, some heroes have no moves, and it runs less smoothly.</p><button class="brick" id="r1">Go on, repaired</button><p style="margin-top:6px">The place starts again from its beginning. Everything you collected and unlocked comes with you.</p><button class="plain" id="r2">Go on exactly there, not repaired</button>`);s.querySelector('h2').after(el('<p><b></b></p>'));s.querySelector('b').textContent=(m&&m.place)||'';s.querySelector('#r1').onclick=()=>{s.remove();y(true);};s.querySelector('#r2').onclick=()=>{s.remove();y(false);};});
-  if(!yes){stay.add(f.ver);return false;}
-  busyNote('Loading',0);await useVersion();const ok=await game.jump(loot,f.slots||[],p=>busyNote('Loading',p));if(!ok)throw Error('That did not work. Load the save again and choose the other way.');return true;
+/* the same question for a save with other heroes than the ones that are here now. want = the heroes to go on with ('' = only Batman 1) */
+async function mend(f,m,want){
+  if(want===undefined)want=disc.best;const had=f.heroes||'',older=!!f.ver&&f.ver!==VERSION,can=disc.can(had),key=(m&&m.space||'')+'/'+(older?f.ver:'')+'/'+had+'/'+want;
+  if(!older&&had===want||can&&stay.has(key))return false;const loot=Freeze.loot(f);if(!loot||loot.level<5||loot.level>228){if(!can)throw Error('This save has the Batman 2 heroes in it. Add your Batman 2 file first: menu, Batman 2 heroes.');return false;}busyNote('');
+  const T=!can?['Other heroes','This save has Batman 2 heroes in it that are not on this device'+(disc.best?', yours are made from a different file.':'. You can add them in the menu under Batman 2 heroes and then load it again.'),want?'Go on with the heroes I have':'Go on without them','']
+    :older?['The game is updated','This save is from before the update.'+(want?' In there, the Batman 2 heroes are missing and some things are still broken.':' In there, some things are still broken.'),'Go on in the new version','Go on exactly there, in the old version']
+    :want?['New heroes','This save is from before the Batman 2 heroes came in.','Go on with the new heroes','Go on exactly there, without them']:['Without the Batman 2 heroes','This save has them in it, but this room plays without them.','Go on without them','Go on exactly there, with them'];
+  const yes=await new Promise(y=>{const s=sheet(`<h2>${T[0]}</h2><p>${T[1]}</p><button class="brick" id="r1">${T[2]}</button><p style="margin-top:6px">The place starts again from its beginning. Everything you collected and unlocked comes with you.</p><button class="plain" id="r2">${T[3]||'Back'}</button>`);s.querySelector('h2').after(el('<p><b></b></p>'));s.querySelector('b').textContent=(m&&m.place)||'';s.querySelector('#r1').onclick=()=>{s.remove();y(true);};s.querySelector('#r2').onclick=()=>{s.remove();y(false);};});
+  if(!yes){if(!can)throw Error('Nothing was loaded');stay.add(key);return false;}
+  busyNote('Loading',0);await useVersion();const ok=await game.jump(loot,f.slots||[],p=>busyNote('Loading',p),want);if(!ok)throw Error('That did not work. Load the save again and choose the other way.');return true;
 }
 /* leaves the game standing at that moment; whoever calls lets it run */
 async function wakeSolo(m){busyNote('Loading');try{const f=await Moments.thaw('solo',m.id);game.pause();await game.calm();if(await mend(f,m)){for(const s of await saves())if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();Auto.due=game.tick+300;return;}busyNote('Loading');await useVersion(f.ver);game.wake(f);const have=await saves();for(const s of have)if(!game.slots.includes(s.slot))game.slots.push(s.slot);Auto.woke();await game.step(true);}finally{busyNote('');}}
@@ -1182,9 +1325,10 @@ function menu(){
   <div class="row">Touch buttons ${seg('tc',[['auto','Auto'],['on','Always'],['off','Off']])}</div>
   <div class="row">Controllers ${seg('co',[['0','All player 1'],['1','One each']])}</div>
   <div class="row">Show details ${seg('info',[['0','Off'],['1','On']])}</div>
-  <button class="plain" id="m3">Full screen</button><button class="plain" id="m4">${live?'Leave the room':'Save and go to the start screen'}</button>`,()=>{}),tell2=t=>{const q=s.querySelector('#mm');if(q)q.textContent=t;};
+  ${live?'':'<button class="plain" id="m7">Batman 2 heroes</button>'}<button class="plain" id="m3">Full screen</button><button class="plain" id="m4">${live?'Leave the room':'Save and go to the start screen'}</button>`,()=>{}),tell2=t=>{const q=s.querySelector('#mm');if(q)q.textContent=t;};
   if(live)tell2(Friends.room.at&&Friends.room.last?'Saved '+when(Friends.room.at)+'. Only for this room, your single player game is safe':'');else if(Auto.at)tell2('Saved '+when(Auto.at));
   s.querySelector('#m5').onclick=async e=>{const b=e.currentTarget;b.disabled=true;if(live){game.net.keep(false);tell2('Saving for everybody');setTimeout(out,250);return;}tell2('Saving');try{const m=await Auto.keep(false);tell2(m?'Saved. You can go on from exactly here any time':'The game is busy. Try again in a second');}catch(x){tell2('It could not be saved. '+(/quota/i.test(x.name+x.message)?'This device has no room left':x.message));}b.disabled=false;};
+  const m7=s.querySelector('#m7');if(m7)m7.onclick=()=>{s.remove();Heroes.open(()=>menu());};
   const m6=s.querySelector('#m6');if(m6)m6.onclick=()=>{s.remove();loadScreen(done=>{if(done)game.run();else menu();});};
   const out=()=>{s.remove();layout();if(!live&&game.paused)game.run();};
   s.querySelector('#m1').onclick=()=>{Sound.start();out();};s.querySelector('#vol').oninput=e=>{S.vol=+e.target.value;Sound.set(S.vol);keepS();};
@@ -1207,13 +1351,14 @@ window.Friends={net:null,room:null,box:null,
     this.out=out||(()=>{});if(this.net){this.lobby();return;}
     const rooms=await Rooms.list(),inv=invited(),s=sheet(`<h2>Play with friends</h2><p>Up to four people, each on their own device with their own copy of the game. Adventures with friends have their own saves. Your single player game stays exactly as it is.</p>
     <label for="nm">Your name</label><input type="text" id="nm" maxlength="12" autocomplete="off" style="font-size:19px;letter-spacing:0;text-transform:none;margin:4px 0 6px">
-    <div id="c"></div><button class="brick" id="f1">New adventure</button>
+    <div id="c"></div>${disc.best?`<div class="row" style="border:0;margin-top:14px">Batman 2 heroes <span class="seg" id="fx"><button data-v="1" aria-pressed="${!!S.fx}">With</button><button data-v="0" aria-pressed="${!S.fx}">Without</button></span></div><p style="margin:0">With them, every friend needs their own Batman 2 file too.</p>`:''}<button class="brick" id="f1">New adventure</button>
     <div class="row" style="border:0;margin-top:20px"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code"><button class="plain" id="f2" style="margin:0;width:auto">Join</button></div>
     <p id="fm" role="status"></p><button class="plain" id="f3">Back</button>`),q=x=>s.querySelector(x);this.menu=s;
     const say=this.say=t=>{q('#fm').textContent=t;},nick=()=>{S.nm=q('#nm').value.trim()||'Player';keepS();return S.nm;};this.nick=nick;q('#nm').value=S.nm||'';if(inv)q('#code').value=inv;
     const quiet=on=>{for(const b of s.querySelectorAll('button:not(#f3)'))b.disabled=on;};
     const go=async f=>{nick();quiet(true);const id=this.try=(this.try||0)+1;try{await f(()=>this.try!==id||!s.isConnected);s.remove();this.menu=null;}catch(e){if(this.try===id&&s.isConnected){say(e.message);quiet(false);}}};
     for(const r of rooms){const o=Object.entries(r.players||{}).filter(([k])=>k!==ME).map(([,p])=>p.name),c=card({pic:r.pic,place:o.length?'With '+o.join(' and '):'Room '+r.code,at:r.at},()=>go(off=>this.enter(r,off)),'',()=>Rooms.del(r.rid));c.querySelector('.tx span').textContent=[r.place||'Not started yet',when(r.at)+', room '+r.code].join('\n');q('#c').append(c);}
+    if(q('#fx'))q('#fx').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.fx=+v;keepS();for(const b of q('#fx').children)b.setAttribute('aria-pressed',b===e.target);};
     if(rooms.length)q('#c').prepend(el('<p style="margin:12px 0 0">Go on together:</p>'));
     q('#f3').onclick=()=>{this.try++;s.remove();this.menu=null;this.out();};q('#f1').onclick=()=>go(off=>this.enter(null,off));
     q('#f2').onclick=()=>{const c=q('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('A code is four letters.');go(off=>this.join(c,off));};
@@ -1221,7 +1366,9 @@ window.Friends={net:null,room:null,box:null,
   },
   /* open an adventure: whoever comes first opens the room, everybody after that joins it */
   async enter(r,off){
-    const fresh=!r;if(fresh)r={rid:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(36).padStart(2,'0')).join(''),code:newCode(),at:Date.now(),players:{}};this.say('Opening the room');
+    const fresh=!r;if(fresh)r={rid:[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(36).padStart(2,'0')).join(''),code:newCode(),at:Date.now(),players:{},heroes:S.fx?this.mine():null};
+    /* the heroes were made again since: the room goes on with the ones that are here now */
+    if(r.heroes&&!disc.can(r.heroes.p)&&disc.best)r.heroes=this.mine();this.say('Opening the room');
     for(let i=0;i<16;i++){
       if(off())throw Error('');let l=null;try{l=await new Link(r.code,true).open();}catch(e){if(!e.taken)throw e;}
       if(l){if(off()){l.close();throw Error('');}r.players[ME]={name:S.nm,slot:0};await Rooms.put(r);await this.make(l,true,r);return;}
@@ -1240,16 +1387,25 @@ window.Friends={net:null,room:null,box:null,
     /* put the single player game safely away first */
     if(!this.net&&game&&!game.net){game.pause();const m=game.place()?await Auto.keep(true).catch(()=>null):null;this.parked=m?m.id:null;}
     const ver=PAGEVER+'-'+(disc.files.get('psp_game/usrdir/game.dat')||{}).n;this.room=room;clearTimeout(this.lt);
-    const n=this.net=new Net(game,link,{host,me:ME,name:S.nm,ver,build:BUILD,room,ui:{note:t=>this.net===n&&note(t),lobby:()=>this.draw&&this.draw(),
+    const n=this.net=new Net(game,link,{host,me:ME,name:S.nm,ver,build:BUILD,room,ui:{note:(t,ms)=>this.net===n&&note(t,ms),lobby:()=>this.draw&&this.draw(),
       begin:()=>{this.close();layout();Sound.start();Auto.woke();note('');},
       load:(t,p)=>{if(p>=1)busyNote('');else busyNote(t,p);},wait:t=>note(t,1e9),
       moment:(f,auto)=>this.moment(f,auto),
       room:async r=>{const old=await Rooms.get(r.rid);this.room=old?Object.assign(old,{code:r.code}):{...r,at:Date.now(),players:{}};this.room.players=this.room.players||{};this.room.players[ME]={name:S.nm,slot:0};if(n.hostPid)this.room.players[n.hostPid]={name:n.hostName,slot:0};await Rooms.put(this.room);return this.room;},
       players:()=>Rooms.put(this.room),kept:(q,slot)=>q.data&&[1,3,5].includes(q.mode)?Store.put('rs/'+n.room.rid+'/'+slot,{data:q.data,title:q.title,detail:q.detail,at:Date.now()}):q.mode>5?Store.del('rs/'+n.room.rid+'/'+slot):null,
-      version:v=>useVersion(v),lost:said=>this.lost(said),back:()=>{clearTimeout(this.lt);if(this.gone){this.gone.remove();this.gone=null;}note('');if(!n.on&&!this.box&&this.net===n)this.lobby();},
+      version:v=>useVersion(v),heroes:x=>this.heroes(x,n),lost:said=>this.lost(said),back:()=>{clearTimeout(this.lt);if(this.gone){this.gone.remove();this.gone=null;}note('');if(!n.on&&!this.box&&this.net===n)this.lobby();},
       over:()=>{this.close();this.lobby();},old:newer=>this.old(newer)}});
     this.lobby();
   },
+  /* the Batman 2 heroes of this device, and the ones this room plays with */
+  mine:()=>disc.pack?{p:disc.best,w:disc.pack.info.weapons?1:0,m:disc.pack.info.maker}:null,
+  want(){return this.room&&this.room.heroes?this.room.heroes.p:'';},
+  /* a friend: can we play in a room with these heroes? If not, say exactly what is missing */
+  heroes(x,n){
+    if(!x||disc.can(x.p)){if(this.room){this.room.heroes=x;}return true;}const host=n.hostName||'Your friend',my=this.mine(),code=n.link.id.slice(-4).toUpperCase();this.close();this.net=null;clearTimeout(this.lt);
+    const why=!my?host+' plays with the Batman 2 heroes. They are made on your device from your own copy of LEGO Batman 2, so you need that too.':my.m!==MAKER?'Your Batman 2 heroes were made by an older version of this page. Make them again, then you match.':x.m!==MAKER?host+' has Batman 2 heroes from an older version of this page. They need to make them again.':x.w&&!my.w?host+' made the heroes with their weapons. Make yours again and pick both files, GAME.DAT and GAME0.DAT.':my.w&&!x.w?'You made the heroes with their weapons, '+host+' without. Make them again the same way: both with GAME0.DAT, or both without.':'Your Batman 2 files are not the same version, so the two games would not match.';
+    const s=sheet(`<h2>Different heroes</h2><p id="w"></p><button class="brick" id="o1">Make my Batman 2 heroes</button><button class="plain" id="m1">Back</button><p>${'Or the host switches the room to play without them.'}</p>`);s.querySelector('#w').textContent=why;const go=async()=>{s.remove();busyNote('');game.pause();await this.solo();game.pause();};
+    s.querySelector('#m1').onclick=async()=>{await go();game.run();};s.querySelector('#o1').onclick=async()=>{await go();Heroes.open(()=>game.run(),()=>{window.leaving=true;history.replaceState(null,'','#'+code);location.reload();});};return false;},
   close(){for(const k of['box','gone'])if(this[k]){this[k].remove();this[k]=null;}busyNote('');this.draw=null;},
   names(){const n=this.net,l=n.people.length?n.people.map(p=>p.name):[S.nm];return[...new Set(l)];},
   /* everybody freezes at the same step and keeps the same save */
@@ -1257,15 +1413,16 @@ window.Friends={net:null,room:null,box:null,
     if(game.snap){const s=game.snap;game.snap=null;s(game.picture());}
     return this.saving=new Promise(y=>{const done=pic=>{game.snap=null;Moments.add(rid,f,{auto,place,pic,names}).then(async m=>{await Rooms.change(rid,r=>{Object.assign(r,{at:m.at,place,pic,last:m.id,players:{...r.players,...(this.net&&this.net.host?this.net.room.players:{})}});}).then(r=>{if(r&&this.room&&this.room.rid===rid)Object.assign(this.room,{at:r.at,place,pic,last:m.id});});if(!auto)note('Saved for everybody');y(m);},e=>{console.warn(e);note(/quota/i.test(e.name+e.message)?'This device has no room left for saves':'Saving did not work: '+e.message,6000);y(null);});};if(auto&&game.net)game.snap=done;else done(game.picture());});},
   /* host: go on from a saved moment (null = new adventure from the title) */
-  async play(m){const n=this.net;if(this.starting)return;this.starting=true;try{if(n.on)n.last();if(m&&m.ver&&m.ver!==VERSION)m=await this.mended(m);busyNote(m?'Loading':'Getting everyone together',m?undefined:0);await n.start(m,(await saves('rs/'+n.room.rid+'/')).map(s=>s.slot));busyNote('');}catch(e){busyNote('');note(e.message,6000);if(!n.on)this.lobby();}finally{this.starting=false;}},
+  async play(m){const n=this.net;if(this.starting)return;this.starting=true;try{if(n.on)n.last();if(m&&(m.ver&&m.ver!==VERSION||(m.heroes||'')!==this.want()))m=await this.mended(m);busyNote(m?'Loading':'Getting everyone together',m?undefined:0);await n.start(m,(await saves('rs/'+n.room.rid+'/')).map(s=>s.slot));busyNote('');}catch(e){busyNote('');note(e.message,6000);if(!n.on)this.lobby();}finally{this.starting=false;}},
   /* an adventure from before a repair: the host repairs it, and everybody goes on from there */
-  async mended(m){const n=this.net,rid=n.room.rid,was=n.ready;busyNote('Loading');n.ready=false;const f=await Moments.thaw(rid,m.id);if(!await mend(f,m)){n.ready=was;return m;}
+  async mended(m){const n=this.net,rid=n.room.rid,was=n.ready;busyNote('Loading');n.ready=false;const f=await Moments.thaw(rid,m.id);if(!await mend(f,m,this.want())){n.ready=was;return m;}
     const g=game.freeze(),x=g&&await Moments.add(rid,g,{auto:true,place:game.place(),pic:game.picture(),names:m.names||this.names()});if(!x)throw Error('Saving did not work');await Rooms.change(rid,r=>{Object.assign(r,{at:x.at,place:x.place,pic:x.pic,last:x.id});});return x;},
   lobby(){
     const n=this.net;this.close();if(!n)return;const s=this.box=sheet(`<h2>Room <span style="letter-spacing:.12em"></span></h2>${n.on?'<button class="brick" id="g0">Back to the game</button>':''}<div class="two2"><button class="brick two" id="gi">Send the invite link</button><button class="brick" id="g1" hidden>Start the game</button></div><div id="top"></div><div id="who" style="margin-top:10px"></div><p id="gm" style="margin-top:10px"></p><div id="st"></div><button class="plain" id="g2">Leave the room</button>`),q=x=>s.querySelector(x);
     let sig='';this.draw=async()=>{if(!s.isConnected||!this.net)return;q('h2 span').textContent=this.room?this.room.code:'';q('#gm').textContent=n.host?'Send the link to your friends, or let them type this code on the same page. Everybody needs their own copy of the game.':n.on?'You are playing with '+(n.hostName||'your friend')+'.':'You are in. '+(n.hostName||'The host')+' starts the game.';
       const w=q('#who');w.textContent='';for(const p of n.people.length?n.people:[{name:n.name,slot:n.host?0:-1,host:n.host}]){const d=el('<div class="row"><span></span><b></b></div>'),me=n.host?p.host:p.slot===n.slot&&!p.host;d.firstChild.textContent=p.name+(me?' (you)':'')+(p.host?', host':'');d.lastChild.textContent=(p.slot>=0?p.slot||p.host?'Hero '+(p.slot+1):'Watching':'')+(p.rtt?'  '+p.rtt+' ms':'');w.append(d);}
-      if(!n.host)return;const l=await n.shelf(),k=l.map(m=>m.id).join()+n.on;if(k===sig||!s.isConnected)return;sig=k;const b=q('#st'),top=q('#top'),g1=q('#g1');b.textContent=top.textContent='';g1.hidden=l.length>0||n.on;
+      if(!n.host)return;const l=await n.shelf(),k=l.map(m=>m.id).join()+n.on+this.want();if(k===sig||!s.isConnected)return;sig=k;const b=q('#st'),top=q('#top'),g1=q('#g1');b.textContent=top.textContent='';g1.hidden=l.length>0||n.on;
+      if(this.mine()&&!n.on){const on=!!this.want(),d=el(`<div class="row" style="margin-top:14px">Batman 2 heroes <span class="seg"><button data-v="1" aria-pressed="${on}">With</button><button data-v="0" aria-pressed="${!on}">Without</button></span></div>`);d.querySelector('.seg').onclick=e=>{const v=e.target.dataset.v;if(!v||!!+v===!!this.want())return;this.room.heroes=n.room.heroes=+v?this.mine():null;Rooms.change(this.room.rid,r=>{r.heroes=this.room.heroes;});n.tell();sig='';this.draw();};b.append(d);}
       const over=el('<button class="plain">Start over from the title screen</button>');over.onclick=()=>this.play(null);
       if(l.length){const c=card(l[0],()=>this.play(l[0]),n.on?'Load the newest save':'Continue');if(n.on)b.append(c);else top.append(c);c.querySelector('.go').id='gc';if(l.length>1){const d=el('<details><summary>Older saves</summary></details>');for(const m of l.slice(1))d.append(card(m,()=>this.play(m),'',m.from?null:()=>Moments.del(this.room.rid,m.id)));b.append(d);}}
       if(l.length||n.on)b.append(over);};this.draw();q('#g1').onclick=()=>this.play(null);
@@ -1300,7 +1457,7 @@ function newCode(){const A='BCDFGHJKLMNPQRSTVWXZ';let c='';for(let i=0;i<4;i++)c
 /* website: a friend's link carries the room code (…#ABCD) */
 function invited(){const c=SITE.web&&/^#([a-z]{4})$/i.exec(location.hash);return c?c[1].toUpperCase():'';}
 async function invite(code){const url=location.origin+location.pathname+'#'+code,text='Play Four heroes with me. Room code '+code;try{if(navigator.share){await navigator.share({title:'Four heroes',text,url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);note('Link copied. Send it to your friends',4000);}catch{note(url,15000);}}
-window.UI={mend,sheet,note,el,$,saves,apply,Auto,card,wakeSolo,useVersion,loadScreen,menu};
+window.UI={Heroes,mend,sheet,note,el,$,saves,apply,Auto,card,wakeSolo,useVersion,loadScreen,menu};
 }
 
 </script>
