@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8"><title>Portal Player (test)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0c1030"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Portal Player">
-<meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#0c1030;--card:#171d47;--line:#2c3670;--ink:#eef1ff;--dim:#a9b2dc;--go:#5fe0c8;--go2:#0b3a3a;--warn:#ffd27a;font-synthesis:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
@@ -18,6 +17,7 @@ input[type=text]{width:100%;font:16px/1.3 inherit;color:var(--ink);background:#0
 button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-height:46px}button:active{filter:brightness(1.25)}button:focus-visible,input:focus-visible{outline:2px solid var(--go)}
 .go{display:block;width:100%;margin:12px 0;background:var(--go);border-color:var(--go);color:#062a28;font-size:18px}
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;padding:10px 0;min-height:44px;font-weight:500}
+details{margin:10px 0 0;color:var(--dim)}summary{color:var(--ink);padding:8px 0;font-weight:600}ol{margin:4px 0 8px;padding-left:22px}li{margin:0 0 8px}a{color:var(--go)}#key{-webkit-text-security:disc}#key:focus{-webkit-text-security:none}
 .msg{color:var(--warn);min-height:1.4em}.small{font-size:13.5px}
 #wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;background:#0c1030d9;border:1px solid var(--line);border-radius:999px;padding:10px 16px;pointer-events:none;white-space:nowrap}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--go);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
@@ -39,8 +39,10 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,Menl
 <div id="wait" hidden><span class="spin"></span><span id="waitt">Loading</span></div>
 <div id="bar" hidden><button id="speed">Speed –</button><span class="sp"></span><button id="toys">Portal</button><button id="menu">Menu</button></div>
 <div id="home"><div class="card"><h1>Portal Player</h1><p>First test: does your game start in the browser, and how fast? You need your own Wii game file (RVZ). It is read from your Google Drive in small pieces and is not saved on this device.</p>
-<div id="have" hidden><button class="go" id="play">Play</button><button class="link" id="other">Use another file</button></div>
-<form id="ask"><label for="url">Google Drive link of your RVZ file</label><input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…"><button class="go">Start</button><button type="button" class="link" id="pick">or choose a file on this device</button><input type="file" id="file" hidden></form>
+<div id="have" hidden><button class="go" id="play">Play</button><button class="link" id="other">Change the file or the key</button></div>
+<form id="ask"><label for="url">1. Google Drive link of your RVZ file</label><input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…">
+<div id="kbox"><label for="key" style="margin-top:14px">2. Your free Google key</label><input type="text" id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…"><details><summary>How do I get the key?</summary><ol><li>Open <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, sign in, and tap <b>Enable</b>. If Google asks, make a project first. Any name is fine.</li><li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, tap <b>Create credentials</b>, then <b>API key</b>.</li><li>If it asks what the key may do, choose <b>Google Drive API</b>. Copy the key and paste it here.</li></ol><p class="small">It is free and needs no bank card. Google wants a key when a web page reads a Drive file. The key stays on this device and goes only to Google.</p></details></div>
+<button class="go">Start</button><button type="button" class="link" id="pick">or choose a file on this device</button><input type="file" id="file" hidden></form>
 <p class="msg" id="msg" role="status"></p><p class="small">Sharing on Drive must be set to “Anyone with the link”. This page holds only its own code, nothing from the game, and is not made or approved by the game’s companies. <a href="credits.txt" style="color:inherit">Credits</a></p></div></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sht"><h2><span id="sht"></span><button id="shx">Close</button></h2><div id="shb"></div></div></div>
-<script src="app.js?v=6b5eac37"></script></body></html>
+<script src="app.js?v=20cf3783"></script></body></html>
