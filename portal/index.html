@@ -17,7 +17,7 @@ input[type=text]{width:100%;font:16px/1.3 inherit;color:var(--ink);background:#0
 button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-height:46px}button:active{filter:brightness(1.25)}button:focus-visible,input:focus-visible{outline:2px solid var(--go)}
 .go{display:block;width:100%;margin:12px 0;background:var(--go);border-color:var(--go);color:#062a28;font-size:18px}
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;padding:10px 0;min-height:44px;font-weight:500}
-details{margin:10px 0 0;color:var(--dim)}summary{color:var(--ink);padding:8px 0;font-weight:600}ol{margin:4px 0 8px;padding-left:22px}li{margin:0 0 8px}a{color:var(--go)}#key{-webkit-text-security:disc}#key:focus{-webkit-text-security:none}
+a{color:var(--go)}
 .msg{color:var(--warn);min-height:1.4em}.small{font-size:13.5px}
 #wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;background:#0c1030d9;border:1px solid var(--line);border-radius:999px;padding:10px 16px;pointer-events:none;white-space:nowrap}#slow{pointer-events:auto;padding:6px 12px;min-height:34px;font-size:14px}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--go);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
@@ -31,16 +31,27 @@ details{margin:10px 0 0;color:var(--dim)}summary{color:var(--ink);padding:8px 0;
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.row button{flex:1 1 140px}
 pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,Menlo,monospace;background:#0f1438;border-radius:10px;padding:10px;-webkit-user-select:text;user-select:text;margin:10px 0}
 #pad{position:fixed;inset:0;pointer-events:none;touch-action:none}#pad>*{position:absolute;pointer-events:auto;touch-action:none}
-#stick{left:calc(env(safe-area-inset-left) + 4px);bottom:calc(env(safe-area-inset-bottom) + 4px);width:190px;height:190px}#stick i{position:absolute;left:35px;top:35px;width:120px;height:120px;border-radius:50%;background:#0a0e2a66;border:2px solid #ffffff73}#stick b{position:absolute;left:67px;top:67px;width:56px;height:56px;border-radius:50%;background:#ffffff8c}
-.k{width:64px;height:64px;border-radius:50%;background:#0a0e2a8c;border:2px solid #ffffff8c;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}.k.on{background:#5fe0c899}.k.s{width:46px;height:46px;font-size:18px}
+#stick{left:0;bottom:0;width:44%;height:min(78%,330px)}#stick i{position:absolute;left:calc(env(safe-area-inset-left) + 30px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:120px;height:120px;border-radius:50%;background:#0a0e2a66;border:2px solid #ffffff73}#stick b{position:absolute;left:calc(env(safe-area-inset-left) + 62px);bottom:calc(env(safe-area-inset-bottom) + 58px);width:56px;height:56px;border-radius:50%;background:#ffffff8c}
+.k{width:64px;height:64px;border-radius:50%;background:#0a0e2a8c;border:2px solid #ffffff8c;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#fff;text-shadow:0 1px 3px #000}.k b{font-size:20px}.k small{font-size:10px;font-weight:600;opacity:.85}.k.on{background:#5fe0c899}.k.s{width:50px;height:50px}.k.s b{font-size:17px}.k.s small{font-size:9px}
+#cont{display:flex;align-items:center;gap:14px;text-align:left;padding:10px}#cont img{width:120px;aspect-ratio:16/9;border-radius:8px;background:#0b3a3a;object-fit:cover}#cont small{display:block;font-weight:500;font-size:14px;opacity:.8}#play:not(.go){width:100%}
+#wait{z-index:6}#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:7;background:#0c1030f2;border:1px solid var(--line);border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+#toys{border-color:var(--led,transparent);box-shadow:0 0 12px var(--led,transparent)}
+h3{font-size:15px;margin:18px 0 6px}
+.mom{display:flex;align-items:center;gap:10px;margin:8px 0}.mom img{width:96px;aspect-ratio:16/9;border-radius:8px;background:#0f1438;object-fit:cover}.mom span{flex:1;min-width:0}.mom b{display:block;font-size:15px}.mom small{color:var(--dim)}.mom button{padding:8px 12px;min-height:44px}
+.vol{display:flex;align-items:center;gap:14px;font-weight:500}.vol input{flex:1;height:34px;accent-color:var(--go)}
+.spots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.spot{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.spot.on{border-color:var(--go);background:var(--go2)}.spot button{background:none;border:0;text-align:left;font-size:15px;padding:9px 12px;flex:1;min-width:0}.spot button+button{flex:none;width:46px;text-align:center;color:var(--dim)}.spots small{display:block;color:var(--dim);font-weight:500;font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;font-size:14px;padding:8px 12px;min-height:40px;border-radius:999px;border-bottom:3px solid var(--el,var(--line))}.chips .on{background:var(--go2);border-color:var(--go)}
+@media (max-height:520px){#sheet>div{max-height:96%;width:min(780px,100%);padding-top:12px}.spots{grid-template-columns:repeat(4,1fr)}#sheet h2{margin-bottom:6px}}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:12px}th,td{text-align:left;padding:7px 6px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
 </style></head><body>
 <div id="stage" hidden><canvas id="c"></canvas></div>
 <div id="pad" hidden><div id="stick"><i></i><b></b></div></div>
 <div id="wait" hidden><span class="spin"></span><span id="waitt">Loading</span><button id="slow" hidden>What’s taking so long?</button></div>
 <div id="bar" hidden><button id="speed">Speed –</button><span class="sp"></span><button id="toys">Portal</button><button id="menu">Menu</button></div>
 <div id="home"><div class="card"><h1>Portal Player</h1><p>Plays your own Wii copy of Trap Team (the .rvz file) right in the browser.</p>
-<div id="have" hidden><button class="go" id="play">Play</button><button class="link" id="other">Use another file</button></div>
+<div id="have" hidden><button class="go" id="cont" hidden><img id="conti" alt=""><span>Continue<small id="contt"></small></span></button><button class="go" id="play">Play</button><button class="link" id="other">Use another file</button></div>
 <div id="ask"><button class="go" id="pick">Pick your game file</button><p class="small">Choose the file that ends with .rvz in the Files app. It stays on this device and is never uploaded. The page remembers the parts it has used, so next time you can start without picking it again.</p></div><input type="file" id="file" hidden>
 <p class="msg" id="msg" role="status"></p><p class="small">This page holds only its own code, nothing from the game, and is not made or approved by the game’s companies. <a href="credits.txt" style="color:inherit">Credits</a></p></div></div>
+<div id="toast" role="status" hidden></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sht"><h2><span id="sht"></span><button id="shx">Close</button></h2><div id="shb"></div></div></div>
-<script src="app.js?v=cd39b734"></script></body></html>
+<script src="app.js?v=c16813e0"></script></body></html>
