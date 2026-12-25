@@ -19,7 +19,7 @@ button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;padding:10px 0;min-height:44px;font-weight:500}
 details{margin:10px 0 0;color:var(--dim)}summary{color:var(--ink);padding:8px 0;font-weight:600}ol{margin:4px 0 8px;padding-left:22px}li{margin:0 0 8px}a{color:var(--go)}#key{-webkit-text-security:disc}#key:focus{-webkit-text-security:none}
 .msg{color:var(--warn);min-height:1.4em}.small{font-size:13.5px}
-#wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;background:#0c1030d9;border:1px solid var(--line);border-radius:999px;padding:10px 16px;pointer-events:none;white-space:nowrap}
+#wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;background:#0c1030d9;border:1px solid var(--line);border-radius:999px;padding:10px 16px;pointer-events:none;white-space:nowrap}#slow{pointer-events:auto;padding:6px 12px;min-height:34px;font-size:14px}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--go);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 #bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 6px calc(env(safe-area-inset-left) + 10px);pointer-events:none}
 #bar button{pointer-events:auto;padding:6px 12px;min-height:34px;font-size:14px;background:#171d47b8;border-radius:999px}#bar .sp{flex:1}
@@ -36,13 +36,11 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,Menl
 </style></head><body>
 <div id="stage" hidden><canvas id="c"></canvas></div>
 <div id="pad" hidden><div id="stick"><i></i><b></b></div></div>
-<div id="wait" hidden><span class="spin"></span><span id="waitt">Loading</span></div>
+<div id="wait" hidden><span class="spin"></span><span id="waitt">Loading</span><button id="slow" hidden>What’s taking so long?</button></div>
 <div id="bar" hidden><button id="speed">Speed –</button><span class="sp"></span><button id="toys">Portal</button><button id="menu">Menu</button></div>
-<div id="home"><div class="card"><h1>Portal Player</h1><p>First test: does your game start in the browser, and how fast? You need your own Wii game file (RVZ). It is read from your Google Drive in small pieces and is not saved on this device.</p>
-<div id="have" hidden><button class="go" id="play">Play</button><button class="link" id="other">Change the file or the key</button></div>
-<form id="ask"><label for="url">1. Google Drive link of your RVZ file</label><input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…">
-<div id="kbox"><label for="key" style="margin-top:14px">2. Your free Google key</label><input type="text" id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…"><details><summary>How do I get the key?</summary><ol><li>Open <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, sign in, and tap <b>Enable</b>. If Google asks, make a project first. Any name is fine.</li><li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, tap <b>Create credentials</b>, then <b>API key</b>.</li><li>If it asks what the key may do, choose <b>Google Drive API</b>. Copy the key and paste it here.</li></ol><p class="small">It is free and needs no bank card. Google wants a key when a web page reads a Drive file. The key stays on this device and goes only to Google.</p></details></div>
-<button class="go">Start</button><button type="button" class="link" id="pick">or choose a file on this device</button><input type="file" id="file" hidden></form>
-<p class="msg" id="msg" role="status"></p><p class="small">Sharing on Drive must be set to “Anyone with the link”. This page holds only its own code, nothing from the game, and is not made or approved by the game’s companies. <a href="credits.txt" style="color:inherit">Credits</a></p></div></div>
+<div id="home"><div class="card"><h1>Portal Player</h1><p>Plays your own Wii copy of Trap Team (the .rvz file) right in the browser.</p>
+<div id="have" hidden><button class="go" id="play">Play</button><button class="link" id="other">Use another file</button></div>
+<div id="ask"><button class="go" id="pick">Pick your game file</button><p class="small">Choose the file that ends with .rvz in the Files app. It stays on this device and is never uploaded. The page remembers the parts it has used, so next time you can start without picking it again.</p></div><input type="file" id="file" hidden>
+<p class="msg" id="msg" role="status"></p><p class="small">This page holds only its own code, nothing from the game, and is not made or approved by the game’s companies. <a href="credits.txt" style="color:inherit">Credits</a></p></div></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sht"><h2><span id="sht"></span><button id="shx">Close</button></h2><div id="shb"></div></div></div>
-<script src="app.js?v=20cf3783"></script></body></html>
+<script src="app.js?v=cd39b734"></script></body></html>
