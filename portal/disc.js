@@ -127,10 +127,10 @@ class Saves {
 // Reads ahead: the game reads its files in small pieces, one after the other. The pieces that will come next are fetched before the game
 // asks, so that it gets them at once and never has to wait for the next picture.
 class Ahead { // ask(o, len, soft) -> Promise<Uint8Array or null>
-  constructor(ask) { this.ask = ask; this.m = new Map; this.U = 0x20000 / 0x8000 * 0x7c00 * 2; this.max = 40; this.now_ = this.late = 0; }
+  constructor(ask) { this.ask = ask; this.m = new Map; this.U = 0x20000 / 0x8000 * 0x7c00 * 2; this.max = 40; this.run_ = 6; this.now_ = this.late = 0; }
   want(u, soft) { let e = this.m.get(u); if (e) { this.m.delete(u); this.m.set(u, e); if (soft || !e.soft) return e; if (e.d) { e.soft = false; return e; } const q = e.p; e.soft = false; e.p = q.then(() => e.d || this.ask(u * this.U, this.U).then(d => (e.d = d))); return e; }
     e = { d: null, soft, used: false }; e.p = this.ask(u * this.U, this.U, soft).then(d => { if (d) e.d = d; else if (this.m.get(u) === e) this.m.delete(u); return d; }, x => { if (this.m.get(u) === e) this.m.delete(u); if (!soft) throw x; }); if (soft) e.p.catch(() => { }); this.m.set(u, e); while (this.m.size > this.max) this.m.delete(this.m.keys().next().value); return e; }
-  next(a, b) { const q = this.m.get(a - 1), e = this.m.get(a), run = (q && q.used) || (e && e.used); const n = run ? 6 : 1; for (let u = a; u <= b; u++) { const x = this.m.get(u); if (x) x.used = true; } for (let u = b + 1; u <= b + n; u++) if (!this.m.has(u)) this.want(u, true); }
+  next(a, b) { const q = this.m.get(a - 1), e = this.m.get(a), run = (q && q.used) || (e && e.used); const n = run ? this.run_ : 1; for (let u = a; u <= b; u++) { const x = this.m.get(u); if (x) x.used = true; } for (let u = b + 1; u <= b + n; u++) if (!this.m.has(u)) this.want(u, true); }
   cut(o, len) { const U = this.U, out = new Uint8Array(len); for (let at = 0; at < len;) { const u = Math.floor((o + at) / U), x = o + at - u * U, e = this.m.get(u); if (!e || !e.d) return null; const k = Math.min(len - at, U - x); out.set(e.d.subarray(x, x + k), at); at += k; } return out; }
   // the bytes if they are here already, else null
   now(o, len) { if (len > 4 * this.U) return null; const d = this.cut(o, len); if (d) { this.now_++; this.next(Math.floor(o / this.U), Math.floor((o + len - 1) / this.U)); } return d; }
