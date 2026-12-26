@@ -9,8 +9,9 @@
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
 @media (orientation:portrait){#stage{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 44px)}}
 #c{display:block;background:#000;touch-action:none}
-#home{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(900px 500px at 50% -120px,#33409a 0,transparent 70%),var(--bg);display:flex}
-.card{margin:auto;width:min(440px,calc(100% - 32px));padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+#home{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#142a6b url(bg-l.svg?v=64818c5f) center bottom/cover no-repeat;display:flex}@media (orientation:portrait){#home{background-image:url(bg-p.svg?v=64818c5f)}}
+.card{margin:auto;width:min(440px,calc(100% - 32px));padding:22px 20px 12px;background:#0b1240d9;border:1px solid #ffffff2e;border-radius:22px;box-shadow:0 18px 50px #040a2a80}.card p{color:#cdd5f5}
+.drop #home::after,.drop #sheet::after{content:'Drop your game file';position:fixed;inset:12px;z-index:9;display:flex;align-items:center;justify-content:center;border:3px dashed var(--go);border-radius:22px;background:#0b1240f5;color:#fff;font-size:24px;font-weight:700;pointer-events:none}
 h1{font-size:27px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}p{margin:0 0 14px;color:var(--dim)}
 label{display:block;font-weight:600;margin:0 0 6px}
 input[type=text]{width:100%;font:16px/1.3 inherit;color:var(--ink);background:#0f1438;border:1px solid var(--line);border-radius:12px;padding:13px 14px;-webkit-user-select:text;user-select:text;outline-offset:2px}
@@ -50,8 +51,8 @@ table{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:12px}th
 <div id="bar" hidden><button id="speed">Speed –</button><span class="sp"></span><button id="toys">Portal</button><button id="menu">Menu</button></div>
 <div id="home"><div class="card"><h1>Portal Player</h1><p>Plays your own Wii copy of Trap Team (the .rvz file) right in the browser.</p>
 <div id="have" hidden><button class="go" id="cont" hidden><img id="conti" alt=""><span>Continue<small id="contt"></small></span></button><button class="go" id="play">Play</button><button class="link" id="other">Use another file</button></div>
-<div id="ask"><button class="go" id="pick">Pick your game file</button><p class="small">Choose the file that ends with .rvz in the Files app. It stays on this device and is never uploaded. The page remembers the parts it has used, so next time you can start without picking it again.</p></div><input type="file" id="file" hidden>
+<div id="ask"><button class="go" id="pick">Pick your game file</button><p class="small">Or drag the file onto this page and drop it. It is the one that ends with .rvz in the Files app. It stays on this device and is never uploaded. The page remembers the parts it has used, so next time you can start without picking it again.</p></div><input type="file" id="file" hidden>
 <p class="msg" id="msg" role="status"></p><p class="small">This page holds only its own code, nothing from the game, and is not made or approved by the game’s companies. <a href="credits.txt" style="color:inherit">Credits</a></p></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sht"><h2><span id="sht"></span><button id="shx">Close</button></h2><div id="shb"></div></div></div>
-<script src="app.js?v=39c2f8ce"></script></body></html>
+<script src="app.js?v=64818c5f"></script></body></html>
