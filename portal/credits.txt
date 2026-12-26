@@ -4,6 +4,7 @@ Portal Player: credits
 - The layout of RVZ files follows the public description by the Dolphin project (docs/WiaAndRvz.md). No code of Dolphin is used.
 - The sound mixer and the layout of the toys' data follow the Arkeyan project (arkeyan-forge). MIT licence, Copyright (c) 2026 the Arkeyan contributors, see below.
 - The numbers and names of the toys were compared with the lists of the Dolphin and Arkeyan projects.
+- On strong computers, textures are enlarged along their edges. The way to find the edges and to sharpen follows AMD FidelityFX Super Resolution 1 (MIT licence, Copyright (c) 2021 Advanced Micro Devices, Inc.), written anew for this page. The text of the MIT licence is below.
 - Facts about the Wii's hardware and system come from public documentation (WiiBrew, YAGCD, the Dolphin project's documents).
 
 Everything else is this page's own code. It contains nothing from any game. It is a fan-made test and is not made, approved or supported by the companies behind the game or the console. All names and trademarks belong to their owners.
