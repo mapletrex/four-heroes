@@ -3,7 +3,7 @@ name: Xbox app
 on:
   push:
     branches: [main]
-    paths: ['xbox/**', '.github/workflows/xbox.yml']
+    paths: ['xbox/**', '.github/workflows/xbox.yml', '!xbox/index.html']
   workflow_dispatch:
 concurrency: { group: xbox, cancel-in-progress: true }
 permissions: { contents: write }
@@ -43,6 +43,10 @@ jobs:
           $have = @{}; Get-ChildItem $o\dep | % { $i = (M $_.FullName).Package.Identity; $have[$i.Name] = [version]$i.Version }
           $bad = 0; $r = @("version $env:V"); foreach ($d in (M $o\PortalPlayer.msix).Package.Dependencies.PackageDependency) { $h = $have[$d.Name]; $ok = $h -and $h -ge [version]$d.MinVersion; if (!$ok) { $bad++ }; $r += "$($d.Name) needs $($d.MinVersion) has $h $(if ($ok) {'ok'} else {'MISSING'})" }
           Get-ChildItem $o -Recurse -File | % { $r += "$($_.Name) $($_.Length)" }; $r | Tee-Object $o\check.txt; if ($bad) { exit 1 }
+      - name: The file to download
+        run: |
+          $o = "$env:RUNNER_TEMP\out"; $z = "$env:RUNNER_TEMP\zip"; New-Item -ItemType Directory -Force "$z\Dependencies" | Out-Null; Copy-Item $o\PortalPlayer.msix $z\; Copy-Item $o\dep\* $z\Dependencies\; Copy-Item xbox\readme.txt "$z\READ ME FIRST.txt"
+          Compress-Archive -Path $z\* -DestinationPath $o\PortalPlayer-Xbox.zip -Force
       - name: Start it here
         continue-on-error: true
         run: xbox\try.ps1 "$env:RUNNER_TEMP\out" "$env:RUNNER_TEMP\pp.cer"
