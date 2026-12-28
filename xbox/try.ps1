@@ -8,6 +8,7 @@ L "webview $((Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\
 try { Add-AppxPackage -Path "$o\PortalPlayer.msix" -DependencyPath (Get-ChildItem $o\dep | % FullName) -ErrorAction Stop; L 'installed' } catch { L "install: $_" }
 $p = Get-AppxPackage mapletrex.PortalPlayer; L "package $($p.PackageFullName)"
 $ls = "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)\LocalState"; New-Item -ItemType Directory -Force $ls | Out-Null
+New-Item -ItemType Directory -Force "$ls\games" | Out-Null; $r = [byte[]]::new(50MB); [Random]::new(1).NextBytes($r); [IO.File]::WriteAllBytes("$ls\games\random.rvz", $r) # not a game: only to see whether such a file is found and read
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) { try { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = [Drawing.Bitmap]::new($b.Width, $b.Height); $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$o\$n.png"); L "picture $n $($b.Width)x$($b.Height)" } catch { L "picture: $_" } }
 $k = 0; foreach ($q in @('?xbtest=1', '?xbtest=2&card=1')) {
