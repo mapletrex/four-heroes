@@ -45,8 +45,8 @@ jobs:
           Get-ChildItem $o -Recurse -File | % { $r += "$($_.Name) $($_.Length)" }; $r | Tee-Object $o\check.txt; if ($bad) { exit 1 }
       - name: The file to download
         run: |
-          $o = "$env:RUNNER_TEMP\out"; $z = "$env:RUNNER_TEMP\zip"; New-Item -ItemType Directory -Force "$z\Dependencies" | Out-Null; Copy-Item $o\PortalPlayer.msix $z\; Copy-Item $o\dep\* $z\Dependencies\; Copy-Item xbox\readme.txt "$z\READ ME FIRST.txt"
-          Compress-Archive -Path $z\* -DestinationPath $o\PortalPlayer-Xbox.zip -Force
+          python xbox\zip.py "$env:RUNNER_TEMP\out"
+          if ($LASTEXITCODE) { exit 1 }
       - name: Start it here
         continue-on-error: true
         run: xbox\try.ps1 "$env:RUNNER_TEMP\out" "$env:RUNNER_TEMP\pp.cer"
