@@ -51,12 +51,13 @@ svg{display:block}
 .wait{position:absolute;left:50%;top:40%;width:74px;height:74px;margin:-37px;border-radius:50%;border:5px solid #ffffff26;border-top-color:rgb(var(--dye));animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 .bar{position:absolute;right:16px;width:6px;border-radius:3px;background:var(--milk);opacity:.0;transition:opacity .4s;top:0}.bar.s{opacity:.34}
 .jump{position:absolute;right:52px;top:50%;margin-top:-70px;width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:74px;font-weight:700;font-stretch:115%;opacity:0;transform:scale(.6);transition:.18s;pointer-events:none}.jump.s{opacity:1;transform:none}
-.pane.nar .ph h1{font-size:42px}.pane.nar .ph p{font-size:20px;padding-bottom:9px}.pane.side{opacity:.62}.pane.side .it.on .n{font-weight:480}.pane.side .it.on .i{transform:none}#stage{transition:opacity .3s}#stage.away{opacity:0;pointer-events:none}
+.pane.nar .ph h1{font-size:42px}.pane.nar .ph p{font-size:20px;padding-bottom:9px}.pane.side{opacity:.62}.pane.side .it.on .n,.pane.rest .it.on .n{font-weight:480}.pane.side .it.on .i,.pane.rest .it.on .i{transform:none}#stage{transition:opacity .3s}#stage.away{opacity:0;pointer-events:none}
 /* look inside */
 #look{position:absolute;right:60px;top:132px;width:420px;height:816px;border-radius:54px;overflow:hidden}
 #look .pv{position:absolute;left:30px;right:30px;top:30px;height:330px;border-radius:30px;overflow:hidden;display:grid;place-items:center}
 #look .pv img,#look .pv video{max-width:100%;max-height:100%;border-radius:26px;box-shadow:0 0 0 1.5px #ffffff3d,0 12px 30px #0006}#look .pv .i{width:200px;height:200px}
 #look .pv pre{position:absolute;inset:0;padding:20px;font:400 15px/1.55 Mono,monospace;color:var(--milk);background:var(--field);border-radius:26px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;text-align:left}
+#look .pv .big{width:150px;height:150px}#look .hp{position:absolute;left:34px;right:34px;top:446px;font-size:24px;line-height:1.42;color:var(--dim)}
 #look h2{position:absolute;left:34px;right:34px;top:384px;font-size:30px;line-height:1.2;font-weight:640;font-stretch:108%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 #look dl{position:absolute;left:34px;right:34px;bottom:34px;display:grid;grid-template-columns:auto 1fr;gap:12px 20px;font-size:21px}#look dt{color:var(--dim)}#look dd{text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* buttons at the bottom */

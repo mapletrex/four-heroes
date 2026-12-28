@@ -1,0 +1,2 @@
+# waits for the build and shows its results in /tmp/vo
+cd /home/claude/four-heroes; W=$(git rev-parse HEAD | cut -c1-7); A=$(cat /tmp/vo.last 2>/dev/null); for i in $(seq 1 ${1:-28}); do git fetch -q origin +vitro-out:refs/remotes/origin/vitro-out 2>/dev/null || true; B=$(git rev-parse -q --verify origin/vitro-out || true); if [ -n "$B" ] && [ "$B" != "$A" ]; then echo $B > /tmp/vo.last; mkdir -p /tmp/vo; rm -f /tmp/vo/*.png /tmp/vo/*.txt; git archive origin/vitro-out | tar -x -C /tmp/vo; ls /tmp/vo; exit 0; fi; sleep 20; done; echo "not yet"
