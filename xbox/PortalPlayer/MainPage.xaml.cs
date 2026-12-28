@@ -50,7 +50,7 @@ namespace PortalPlayer
                 Log.Line("machine " + Machine().Stringify());
                 await Sixty();
                 Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", BrowserArgs);
-                site = await Site.OpenAsync(); files = new Files(); pads = new Pads { Changed = t => { Log.Line(t); _ = OnUi(() => Say("pads", t)); } };
+                site = await Site.OpenAsync(); files = new Files(); _ = Windows.Storage.ApplicationData.Current.LocalFolder.CreateFolderAsync("games", Windows.Storage.CreationCollisionOption.OpenIfExists); /* so that it is there to put the game file into, see the install page */ pads = new Pads { Changed = t => { Log.Line(t); _ = OnUi(() => Say("pads", t)); } };
                 Log.Line("page " + site.Version + " from the " + site.From);
                 Status.Text = "Starting the browser";
                 // made in code after the page is up, and not reachable by the controller before its browser exists: else the Xbox gives it the focus too early and it never hears the controller
