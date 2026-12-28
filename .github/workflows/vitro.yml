@@ -1,0 +1,57 @@
+# Builds the Xbox app Vitro (vitro/) on a Windows machine, starts it there once, and puts the package, a picture and the logs into the branch "vitro-out".
+name: Vitro
+on:
+  push:
+    branches: [main]
+    paths: ['vitro/Vitro/**', 'vitro/ci/**', '.github/workflows/vitro.yml']
+  workflow_dispatch:
+concurrency: { group: vitro, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/cache@v4
+        with: { path: '~\.nuget\packages', key: "vitro-${{ hashFiles('vitro/Vitro/Vitro.csproj') }}" }
+      - name: The page's files and the version
+        run: |
+          New-Item -ItemType Directory -Force vitro\Vitro\Site, $env:RUNNER_TEMP\out | Out-Null
+          if (Test-Path vitro\ci\site) { Copy-Item vitro\ci\site\* vitro\Vitro\Site\ } else { Copy-Item vitro\app\*.* vitro\Vitro\Site\ }
+          $m = (Resolve-Path vitro\Vitro\Package.appxmanifest).Path; [xml]$x = Get-Content $m
+          $v = "1.0.$($env:GITHUB_RUN_NUMBER).0"; $x.Package.Identity.Version = $v; $x.Save($m); "V=$v" >> $env:GITHUB_ENV
+      - name: Certificate (Dev Mode does not ask whose it is)
+        run: |
+          $c = New-SelfSignedCertificate -Type Custom -Subject 'CN=Vitro' -KeyUsage DigitalSignature -FriendlyName 'Vitro' -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(8) -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          "THUMB=$($c.Thumbprint)" >> $env:GITHUB_ENV
+          Export-Certificate -Cert $c -FilePath $env:RUNNER_TEMP\pp.cer | Out-Null
+      - name: Build
+        run: |
+          msbuild vitro\Vitro\Vitro.csproj -restore -m -nologo -v:minimal -p:Configuration=Release -p:Platform=x64 -p:GenerateAppxPackageOnBuild=true -p:AppxBundle=Never -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageDir=$env:RUNNER_TEMP\pkg\ -p:AppxPackageSigningEnabled=true -p:PackageCertificateThumbprint=$env:THUMB 2>&1 | Tee-Object $env:RUNNER_TEMP\out\build.txt
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Check and collect
+        run: |
+          $o = "$env:RUNNER_TEMP\out"; $t = (Get-ChildItem $env:RUNNER_TEMP\pkg -Directory -Filter *_Test)[0].FullName
+          Copy-Item (Get-ChildItem $t -Filter *.msix)[0].FullName $o\Vitro.msix
+          New-Item -ItemType Directory -Force $o\dep | Out-Null; Copy-Item $t\Dependencies\x64\* $o\dep\
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          function M($p) { $z = [IO.Compression.ZipFile]::OpenRead($p); try { $r = [IO.StreamReader]::new($z.GetEntry('AppxManifest.xml').Open()); [xml]$r.ReadToEnd() } finally { $z.Dispose() } }
+          $have = @{}; Get-ChildItem $o\dep | % { $i = (M $_.FullName).Package.Identity; $have[$i.Name] = [version]$i.Version }
+          $bad = 0; $r = @("version $env:V"); foreach ($d in (M $o\Vitro.msix).Package.Dependencies.PackageDependency) { $h = $have[$d.Name]; $ok = $h -and $h -ge [version]$d.MinVersion; if (!$ok) { $bad++ }; $r += "$($d.Name) needs $($d.MinVersion) has $h $(if ($ok) {'ok'} else {'MISSING'})" }
+          Get-ChildItem $o -Recurse -File | % { $r += "$($_.Name) $($_.Length)" }; $r | Tee-Object $o\check.txt; if ($bad) { exit 1 }
+      - name: The file to download
+        run: |
+          python vitro\ci\zip.py "$env:RUNNER_TEMP\out"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Start it here
+        continue-on-error: true
+        run: vitro\ci\try.ps1 "$env:RUNNER_TEMP\out" "$env:RUNNER_TEMP\pp.cer"
+      - name: Keep
+        if: always()
+        run: |
+          cd $env:RUNNER_TEMP\out; git init -q -b vitro-out; git config user.name builder; git config user.email builder@users.noreply.github.com; git add -A; git commit -qm "Vitro build $env:V"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vitro-out
