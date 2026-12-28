@@ -1,7 +1,7 @@
 @font-face{font-family:Mona;src:url(mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122,U+2191-2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Mona;src:url(monax.woff2) format("woff2");font-weight:200 900;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}
 @font-face{font-family:Mono;src:url(mono.woff2) format("woff2");font-weight:100 800}
-:root{--milk:#f4f1ff;--dim:#f4f1ffb8;--faint:#f4f1ff80;--ink:#050817;--dye:255 176 46;--line:#ffffff2b;--veil:#04061499;--field:#ffffff14;--press:#ffffff26}
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--milk:#f4f1ff;--dim:#f4f1ffb8;--faint:#f4f1ff80;--ink:#050817;--dye:255 176 46;--line:#ffffff2b;--veil:#04061499;--field:#ffffff14;--press:#ffffff26}
 body.day{--milk:#0d1430;--dim:#0d1430c4;--faint:#0d143094;--ink:#fff;--line:#0d143029;--veil:#e9eef8a6;--field:#0d143012;--press:#0d14301f}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#04060f;color:var(--milk);font-family:Mona,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -63,6 +63,7 @@ svg{display:block}
 /* buttons at the bottom */
 #hints{position:absolute;left:66px;right:60px;top:974px;height:60px;display:flex;align-items:center;gap:34px;font-size:22px;color:var(--dim);white-space:nowrap}
 .hb{display:inline-flex;align-items:center;gap:12px;cursor:pointer}.k{min-width:38px;height:38px;border-radius:19px;padding:0 11px;display:inline-grid;place-items:center;font-size:20px;font-weight:700;color:#fff;background:#ffffff1f;box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 -2px 5px #ffffff1f,0 3px 8px #0005}
+.hb.tap{height:62px;padding:0 28px;border-radius:31px;font-size:25px;font-weight:600;color:var(--milk);background:#ffffff1f;box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 -2px 5px #ffffff1f,0 3px 8px #0005}#hints:has(.tap){gap:16px}
 .k.A{background:#2fae4acc}.k.B{background:#d23b3bcc}.k.X{background:#2f6fe0cc}.k.Y{background:#d9a015cc}body.day .k:not(.A):not(.B):not(.X):not(.Y){background:#0d143099}
 #job{position:absolute;right:60px;top:978px;height:54px;display:flex;align-items:center;gap:18px;font-size:21px;font-variant-numeric:tabular-nums}#job[hidden]{display:none}#job b{font-weight:600}#job span{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#job .nt{width:34px;height:34px;flex:none}
 /* what lies on top: this glass bends the page itself */
