@@ -105,7 +105,7 @@ namespace PortalPlayer
             S("family", () => AnalyticsInfo.VersionInfo.DeviceFamily);
             S("os", () => { var n = ulong.Parse(AnalyticsInfo.VersionInfo.DeviceFamilyVersion); return $"{n >> 48}.{n >> 32 & 65535}.{n >> 16 & 65535}.{n & 65535}"; });
             var d = new EasClientDeviceInformation();
-            S("model", () => d.SystemProductName); S("sku", () => d.SystemSku); S("maker", () => d.SystemManufacturer);
+            S("form", () => Windows.System.Profile.AnalyticsInfo.DeviceForm); S("model", () => d.SystemProductName); S("sku", () => d.SystemSku); S("maker", () => d.SystemManufacturer);
             N("cores", () => Environment.ProcessorCount);
             N("limitMB", () => MemoryManager.AppMemoryUsageLimit >> 20); N("usedMB", () => MemoryManager.AppMemoryUsage >> 20);
             S("screen", () => { var h = HdmiDisplayInformation.GetForCurrentView()?.GetCurrentDisplayMode(); return h == null ? "" : $"{h.ResolutionWidthInRawPixels}x{h.ResolutionHeightInRawPixels} {h.RefreshRate:F2} Hz"; });
