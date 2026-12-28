@@ -1,0 +1,13 @@
+version 1.0.6.0
+Microsoft.UI.Xaml.2.8 needs 8.2501.31001.0 has 8.2501.31001.0 ok
+Microsoft.NET.Native.Framework.2.2 needs 2.2.29512.0 has 2.2.29512.0 ok
+Microsoft.NET.Native.Runtime.2.2 needs 2.2.28604.0 has 2.2.28604.0 ok
+Microsoft.VCLibs.140.00 needs 14.0.33519.0 has 14.0.33519.0 ok
+Microsoft.VCLibs.140.00.UWPDesktop needs 14.0.33728.0 has 14.0.33728.0 ok
+build.txt 756
+PortalPlayer.msix 2687646
+Microsoft.NET.Native.Framework.2.2.appx 5204216
+Microsoft.NET.Native.Runtime.2.2.appx 244530
+Microsoft.UI.Xaml.2.8.appx 4932225
+Microsoft.VCLibs.x64.14.00.appx 896581
+Microsoft.VCLibs.x64.14.00.Desktop.appx 6757465

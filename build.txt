@@ -1,0 +1,16 @@
+
+  Determining projects to restore...
+  Restored D:\a\four-heroes\four-heroes\xbox\PortalPlayer\PortalPlayer.csproj (in 5.43 sec).
+  PortalPlayer -> D:\a\four-heroes\four-heroes\xbox\PortalPlayer\bin\x64\Release\PortalPlayer.exe
+  Processing application code
+  Computing application closure and generating interop code
+    Loading 71 modules...
+    Generating code...
+    Interop code generated.
+  Compiling interop code
+  Generating System.Reflection.DispatchProxy proxy code.
+  Cleaning up unreferenced code
+  Generating native code
+  Generating fixups for native code
+  PortalPlayer -> D:\a\_temp\xbox\PortalPlayer_1.0.6.0_x64_Test\PortalPlayer_1.0.6.0_x64.msix
+  PortalPlayer -> obj\x64\Release\Symbols\PortalPlayer_1.0.6.0_x64.appxsym

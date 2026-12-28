@@ -1,0 +1,21 @@
+22:08:02 windows 10.0.26100.0 session 2
+22:08:02 webview 158.0.4370.61
+22:08:04 installed
+22:08:04 package mapletrex.PortalPlayer_1.0.6.0_x64__8h7fjk8anfprj
+22:08:50 picture shot1 1024x768
+22:08:50 msedgewebview2 42 MB cpu 0
+22:08:50 msedgewebview2 84 MB cpu 1
+22:08:50 msedgewebview2 17 MB cpu 0
+22:08:50 msedgewebview2 112 MB cpu 1
+22:08:50 msedgewebview2 19 MB cpu 0
+22:08:50 msedgewebview2 109 MB cpu 2
+22:08:50 PortalPlayer 92 MB cpu 0
+22:09:39 picture shot2 1024x768
+22:09:39 msedgewebview2 40 MB cpu 0
+22:09:39 msedgewebview2 20 MB cpu 0
+22:09:39 msedgewebview2 119 MB cpu 1
+22:09:39 msedgewebview2 17 MB cpu 0
+22:09:39 msedgewebview2 22 MB cpu 0
+22:09:39 msedgewebview2 149 MB cpu 136
+22:09:39 msedgewebview2 107 MB cpu 2
+22:09:39 PortalPlayer 91 MB cpu 0

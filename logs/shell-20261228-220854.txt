@@ -1,0 +1,10 @@
+0.00  Portal Player for Xbox 1.0.6.0
+0.00  machine {"app":"1.0.6.0","family":"Windows.Server","os":"10.0.26100.34034","form":"Unknown","model":"Virtual Machine","sku":"None","maker":"Microsoft Corporation","cores":4,"limitMB":19322,"usedMB":13,"screen":"","browserArgs":"--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --ignore-gpu-blocklist"}
+0.01  page files (website): Could not find a part of the path 'C:\Users\runneradmin\AppData\Local\Packages\mapletrex.PortalPlayer_8h7fjk8anfprj\LocalState\site\now\files.txt'.
+0.02  page 912b27d8 from the package
+0.24  browser 158.0.4370.61
+0.31  test ?xbtest=2&card=1
+0.57  page loaded ok
+0.58  controllers: shared memory
+9.04  page: TEST {"isolated":true,"cores":4,"card":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)","pads":"shared memory","padsNow":0,"beat":{"ev":"beat","level":"Low","limitMB":19322,"readMB":2,"readMs":6,"readWorst":0,"reads":41,"usedMB":248},"ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 PortalPlayerXbox/1.0.6.0","size":"800x600@1","h264":["prefer-hardware:false","prefer-software:true"],"worker":"ok","find":["random.rvz 52428800 Xbox"],"read":"2621440 bytes in 73 ms","take":"This is not the game file. Pick the file whose name ends with .rvz.","gave":"USB Temp (D:) → PortalPlayer → test (2).txt","frames":62}
+24.15  page: TEST2 room 9sydmabw errs 
