@@ -1,7 +1,7 @@
-free 27 GB, memory free 13008 MB
-pwsh 200 MB
-VBCSCompiler 168 MB
+free 27 GB, memory free 13472 MB
 explorer 160 MB
-msedgewebview2 143 MB
+VBCSCompiler 158 MB
 StartMenuExperienceHost 130 MB
-MsMpEng 115 MB
+pwsh 110 MB
+SearchHost 109 MB
+MsMpEng 94 MB
