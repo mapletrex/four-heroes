@@ -20,6 +20,9 @@ Every adventure has its own saves, kept on everybody's device and separate from 
 ## iPhone
 Tap Share, then **Add to Home Screen**, and open it from there. The game gets the whole screen, keeps its saves and works without internet.
 
+## Also here: Vitro
+`vitro` is something of its own: a file explorer made of glass for the Xbox in Dev Mode. Page and download: https://mapletrex.github.io/four-heroes/vitro/
+
 ## Credits
 - Music decoder: at3_standalone from FFmpeg and PPSSPP, LGPL 2.1 (source in `music-decoder`)
 - Connections: PeerJS, MIT
