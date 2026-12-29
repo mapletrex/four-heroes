@@ -41,7 +41,6 @@ $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
   $u = $m.Groups[1].Value; $pin = $m.Groups[2].Value; $sh = $m.Groups[3].Value; $jar = "$env:RUNNER_TEMP\jar"; L "wifi drop at $u"; function C { $x = & curl.exe -s -m 60 -w ' [%{http_code}]' @args 2>&1 | Out-String; $x.Trim().Substring(0, [Math]::Min(420, $x.Trim().Length)) }
   L "page: $((C "$u/" -o NUL))"; L "without pin: $(C "$u/api/drives")"; L "wrong pin: $(C -X POST -H 'X-Vitro: 1' -d '000001' "$u/api/pin")"; L "strange name: $(C -H 'Host: evil.example:8484' "$u/")"; L "no mark: $(C -X POST -d $pin "$u/api/pin")"
   L "right pin: $(C -c $jar -X POST -H 'X-Vitro: 1' -d $pin "$u/api/pin")"; L "drives: $(C -b $jar "$u/api/drives")"; L "list: $(C -b $jar "$u/api/list?p=C:%5Cvt%5Cin")"
-  $w = Measure-Command { C -b $jar -o "$env:RUNNER_TEMP\big" "$u/f?p=C:%5Cvt%5Cin%5Cbig.bin" | % { L "big file: $_" } }; L "same: $((Get-FileHash "$env:RUNNER_TEMP\big").Hash -eq (Get-FileHash "$t\in\big.bin").Hash) in $($w.TotalSeconds) s"
   L "piece: $(C -b $jar -r 6-10 "$u/f?p=C:%5Cvt%5Cin%5Ca.txt")"; L "small picture: $(C -b $jar -o NUL "$u/t?p=C:%5Cvt%5Cin%5Cpic.jpg&m=0")"; L "name: $(C -b $jar -I "$u/f?p=$([uri]::EscapeDataString('C:\vt\in\Ärger & Spaß %20 #1.txt'))")"
   C -b $jar -o "$env:RUNNER_TEMP\deep.zip" "$u/z?p=C:%5Cvt%5Cin%5Cdeep" | % { L "folder: $_" }; 7z t "$env:RUNNER_TEMP\deep.zip" | Select-String 'Everything|Files|ERR' | % { L "zip $_" }
   $bytes = [IO.File]::ReadAllBytes("$t\in\big.bin")[0..20000000]; [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\p1", [byte[]]$bytes[0..8388607]); [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\p2", [byte[]]$bytes[8388608..20000000]); $q = "id=abcdefghij&s=20000001&t=1577934245000&p=&n=from%20phone.bin"
@@ -49,11 +48,15 @@ $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
   $got = "$ls\Files\Downloads\from phone.bin"; [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\pall", [byte[]]$bytes); L "arrived whole: $((Get-FileHash $got).Hash -eq (Get-FileHash "$env:RUNNER_TEMP\pall").Hash) $((Get-Item $got).LastWriteTimeUtc)"
   L "empty file: $(C -b $jar -X POST -H 'X-Vitro: 1' -d '' "$u/api/up?id=emptyempty&s=0&t=0&p=&n=nothing.txt&o=0")"; L "bad name: $(C -b $jar -X POST -H 'X-Vitro: 1' -d 'x' "$u/api/up?id=badbadbad1&s=1&t=0&p=&n=..%5C..%5Cup.txt&o=0")"; L "downloads: $((Get-ChildItem "$ls\Files\Downloads").Name -join ', ')"
   L "text: $(C -b $jar -X POST -H 'X-Vitro: 1' -d 'typed on a phone' "$u/api/text")"; L "without mark: $(C -b $jar -X POST -d 'x' "$u/api/text")"; L "shared: $(C -o "$env:RUNNER_TEMP\sh" $sh) $((Get-FileHash "$env:RUNNER_TEMP\sh").Hash -eq (Get-FileHash "$t\in\pic.jpg").Hash)"; L "wrong link: $(C "$u/d/abcdefghijkmnpqr")"
+  function Mem($t) { L "$t`: Vitro $([int]((Get-Process Vitro -ErrorAction SilentlyContinue).WorkingSet64/1MB)) MB" }; Mem 'before'
+  fsutil file createnew "$t\in\mid.bin" 41943040 | Out-Null; L "40 MB: $(C -b $jar -o NUL "$u/f?p=C:%5Cvt%5Cin%5Cmid.bin")"; Mem 'after 40 MB'
   1..5 | % { $x = C -X POST -H 'X-Vitro: 1' -d '999999' "$u/api/pin" }; L "locked after wrong pins: $(C -X POST -H 'X-Vitro: 1' -d $pin "$u/api/pin")"
 }
+Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
 Get-Process | ? { $_.ProcessName -match '^Vitro|webview' } | % { L "$($_.ProcessName) $([int]($_.WorkingSet64/1MB)) MB cpu $([int]$_.CPU)" }
 Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
 foreach ($q in '?look=1&open=C:\vt\in') { Set-Content "$ls\test.txt" $q -NoNewline; Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!App"; Start-Sleep 25; Shot 'shot3'; Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
-$iso | Stop-Process -ErrorAction SilentlyContinue; Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
+$iso | Stop-Process -ErrorAction SilentlyContinue; Start-Sleep 1; Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
 Get-WinEvent -LogName Application -MaxEvents 80 -ErrorAction SilentlyContinue | ? { $_.Message -match 'Vitro' } | select -First 6 | % { L ($_.Message -replace '\s+', ' ').Substring(0, [Math]::Min(500, $_.Message.Length)) }
+L 'END'
 exit 0

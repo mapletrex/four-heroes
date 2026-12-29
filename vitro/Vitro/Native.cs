@@ -115,8 +115,17 @@ namespace Vitro
         public static void Move(string a, string b) => Two(() => Mov1(L(a), L(b)), () => Mov2(L(a), L(b), 0), a);
 
         public static uint Drives() { try { return GetLogicalDrives(); } catch { return 0; } }
-        public static bool Space(string p, out long free, out long total) { free = total = 0; try { if (!GetDiskFreeSpaceExW(p, out ulong f, out ulong t, out ulong _)) return false; free = (long)f; total = (long)t; return true; } catch { return false; } }
-        public static void Volume(string root, out string name, out string fs, out uint serial) { name = fs = ""; serial = 0; try { var a = new StringBuilder(261); var b = new StringBuilder(261); if (GetVolumeInformationW(root, a, 261, out serial, out uint _, out uint _, b, 261)) { name = a.ToString(); fs = b.ToString(); } } catch { } }
+        [StructLayout(LayoutKind.Sequential)] struct Full { public long Total, Mine, Free; public uint Sectors, Bytes; } [DllImport("ntdll.dll")] static extern int NtQueryVolumeInformationFile(IntPtr h, IntPtr* io, void* o, uint n, int what);
+        [DllImport(K, CharSet = CharSet.Unicode, SetLastError = true)] static extern bool GetVolumeInformationByHandleW(IntPtr h, StringBuilder name, uint n, out uint serial, out uint max, out uint flags, StringBuilder fs, uint m);
+        static IntPtr Look(string dir) { foreach (var acc in new uint[] { 0, 1, 0x80 }) try { return Open(dir, acc, 7, 3, 0x02000000); } catch (IOException) { } return IntPtr.Zero; }
+        /// Free room and size of the drive that holds p. The top of a drive may be closed to apps while a folder below it is open: then that one is asked.
+        public static bool Space(string p, out long free, out long total)
+        {
+            if (Space1(p, out free, out total)) return true; var h = Look(p); if (h != IntPtr.Zero) try { Full f; var io = stackalloc IntPtr[2]; if (NtQueryVolumeInformationFile(h, io, &f, 32, 7) == 0) { long u = (long)f.Sectors * f.Bytes; free = f.Mine * u; total = f.Total * u; if (total > 0) return true; } } catch (Exception e) { Log.Line("room: " + e.Message); } finally { CloseHandle(h); }
+            if (p.Length == 3) try { int k = 0; foreach (var i in List(p)) if (i.Dir && !i.Link && k++ < 12 && Space1(p + i.Name, out free, out total)) return true; } catch (IOException) { } return false;
+        }
+        static bool Space1(string p, out long free, out long total) { free = total = 0; try { if (!GetDiskFreeSpaceExW(p, out ulong f, out ulong t, out ulong _)) return false; free = (long)f; total = (long)t; return true; } catch { return false; } }
+        public static void Volume(string root, out string name, out string fs, out uint serial) { name = fs = ""; serial = 0; try { var a = new StringBuilder(261); var b = new StringBuilder(261); if (GetVolumeInformationW(root, a, 261, out serial, out uint _, out uint _, b, 261)) { name = a.ToString(); fs = b.ToString(); return; } } catch { } var h = Look(root); if (h != IntPtr.Zero) try { var a = new StringBuilder(261); var b = new StringBuilder(261); if (GetVolumeInformationByHandleW(h, a, 261, out serial, out uint _, out uint _, b, 261)) { name = a.ToString(); fs = b.ToString(); } } catch (Exception e) { Log.Line("name of the drive: " + e.Message); } finally { CloseHandle(h); } }
         public static uint Kind(string root) { try { return GetDriveTypeW(root); } catch { return 0; } }
         /// May something new be put here? Asked without changing anything
         public static bool CanAdd(string dir) { try { CloseHandle(Open(dir, 2, 7, 3, 0x02000000)); return true; } catch { return false; } }
