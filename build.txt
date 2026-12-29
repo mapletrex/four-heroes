@@ -1,0 +1,17 @@
+
+  Determining projects to restore...
+  Restored D:\a\four-heroes\four-heroes\vitro\Vitro\Vitro.csproj (in 5.72 sec).
+  Vitro -> D:\a\four-heroes\four-heroes\vitro\Vitro\bin\x64\Release\Vitro.exe
+Package.appxmanifest(274,6): warning APPX0006: This project uses the 'runFullTrust' capability. You should use the Windows Application Packaging Project to produce the store and sideload packages. See https://go.microsoft.com/fwlink/?linkid=871803 for more information. [D:\a\four-heroes\four-heroes\vitro\Vitro\Vitro.csproj]
+  Processing application code
+  Computing application closure and generating interop code
+    Loading 78 modules...
+    Generating code...
+    Interop code generated.
+  Compiling interop code
+  Generating System.Reflection.DispatchProxy proxy code.
+  Cleaning up unreferenced code
+  Generating native code
+  Generating fixups for native code
+  Vitro -> D:\a\_temp\pkg\Vitro_1.0.15.0_x64_Test\Vitro_1.0.15.0_x64.msix
+  Vitro -> obj\x64\Release\Symbols\Vitro_1.0.15.0_x64.appxsym
