@@ -16,7 +16,7 @@ namespace Vitro
             InitializeComponent();
             UnhandledException += (s, e) => { Log.Line("UNHANDLED " + e.Exception); Log.Flush(); e.Handled = true; };
             System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) => { Log.Line("unseen: " + e.Exception.GetBaseException().Message); e.SetObserved(); };
-            Suspending += (s, e) => { Log.Line("going to sleep"); Log.Flush(); }; Resuming += (s, e) => { Log.Line("back from sleep"); Page?.Awake(); };
+            Suspending += (s, e) => { Log.Line("going to sleep"); Log.Flush(); MainPage.Marker(false); }; Resuming += (s, e) => { Log.Line("back from sleep"); MainPage.Marker(true); Page?.Awake(); };
             CoreApplication.EnablePrelaunch(false);
         }
         static MainPage Page => Window.Current?.Content as MainPage;

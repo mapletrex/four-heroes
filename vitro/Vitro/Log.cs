@@ -12,7 +12,7 @@ namespace Vitro
         static readonly StringBuilder Wait = new StringBuilder();
         static readonly DateTime T0 = DateTime.UtcNow;
         static string file;
-        public static string Dir => Path.Combine(ApplicationData.Current.LocalFolder.Path, "logs");
+        public static string Current => file; public static string Dir => Path.Combine(ApplicationData.Current.LocalFolder.Path, "logs");
 
         public static void Open()
         {

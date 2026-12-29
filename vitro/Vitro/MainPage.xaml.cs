@@ -29,7 +29,7 @@ namespace Vitro
     public sealed partial class MainPage : Page
     {
         const string BrowserArgs = "--autoplay-policy=no-user-gesture-required --ignore-gpu-blocklist"; const int Chunk = 8 << 20;
-        readonly DisplayRequest awake = new DisplayRequest(); bool isAwake; WebView2 web; CoreWebView2 core; CoreWebView2SharedBuffer shared; Site site; Pads pads; Wifi wifi; int crashes; bool pageUp; Timer watch; string drives = ""; ExtendedExecutionSession longer; string ver; CancellationTokenSource hash;
+        readonly DisplayRequest awake = new DisplayRequest(); bool isAwake; WebView2 web; CoreWebView2 core; CoreWebView2SharedBuffer shared; Site site; Pads pads; Wifi wifi; int crashes; bool pageUp; Timer watch; ExtendedExecutionSession longer; string ver; CancellationTokenSource hash;
 
         public MainPage()
         {
@@ -52,7 +52,7 @@ namespace Vitro
                 void Try(Action a) { try { a(); } catch (Exception e) { Log.Line("setting: " + e.Message); } } var s = core.Settings; Try(() => s.AreDefaultContextMenusEnabled = false); Try(() => s.IsStatusBarEnabled = false); Try(() => s.IsZoomControlEnabled = false); Try(() => s.IsPinchZoomEnabled = false); Try(() => s.IsSwipeNavigationEnabled = false); Try(() => s.AreBrowserAcceleratorKeysEnabled = false); Try(() => s.IsGeneralAutofillEnabled = false); Try(() => s.IsPasswordAutosaveEnabled = false);
                 core.AddWebResourceRequestedFilter(Site.Root + "*", CoreWebView2WebResourceContext.All); core.WebResourceRequested += OnRequest; core.WebMessageReceived += OnMessage; core.ProcessFailed += OnCrash; core.NewWindowRequested += (o, e) => { e.Handled = true; };
                 core.NavigationStarting += (o, e) => { if (!e.Uri.StartsWith(Site.Root)) { Log.Line("not opened: " + e.Uri); e.Cancel = true; } }; core.PermissionRequested += (o, e) => { e.State = CoreWebView2PermissionState.Deny; }; core.NavigationCompleted += (o, e) => { Log.Line("page loaded " + (e.IsSuccess ? "ok" : e.WebErrorStatus.ToString())); if (e.IsSuccess) StartPads(); };
-                web.IsTabStop = true; core.Navigate(Site.Root + await TestQuery()); watch = new Timer(_ => Watch(), null, 4000, 2500);
+                var test = await TestQuery(); if (test.Contains("xbox=1")) { Places.Xbox = true; Places.Again(); } /* the last run never said goodbye (frozen, unplugged): start gently */ var hard = Marker(true); if (hard) Log.Line("the last run ended hard: gentle start"); web.IsTabStop = true; core.Navigate(Site.Root + (test.Length > 0 ? test : hard ? "?gentle=1" : "")); watch = new Timer(_ => Watch(), null, 4000, Timeout.Infinite);
                 MemoryManager.AppMemoryUsageIncreased += (o, e) => { if (MemoryManager.AppMemoryUsageLevel != AppMemoryUsageLevel.Low) Log.Line($"memory {MemoryManager.AppMemoryUsageLevel}: {MemoryManager.AppMemoryUsage >> 20} of {MemoryManager.AppMemoryUsageLimit >> 20} MB"); };
             }
             catch (Exception e)
@@ -60,10 +60,20 @@ namespace Vitro
                 Log.Line("START FAILED " + e); Ring.IsActive = false; Status.Text = "This did not start: " + e.Message + "\n\n1. Update the Xbox (Settings, System, Updates).\n2. In Dev Home choose this app, press the View button, View details, and try the other App type (Game or App).\n3. Start the app again.\n\nThe log is in the Device Portal: File explorer, LocalState, logs.";
             }
         }
+        static string MarkFile => Path.Combine(ApplicationData.Current.LocalFolder.Path, "running.txt");
+        /// true: we run now, and the answer says whether the mark of an earlier run was still there. false: we go to sleep or end properly
+        public static bool Marker(bool on) { try { if (!on) { File.Delete(MarkFile); return false; } var was = File.Exists(MarkFile); File.WriteAllText(MarkFile, ""); return was; } catch { return false; } }
         /// For my own tests: LocalState\test.txt holds what is put behind the address
         static async Task<string> TestQuery() { try { if (await ApplicationData.Current.LocalFolder.TryGetItemAsync("test.txt") is StorageFile f) { var t = (await FileIO.ReadTextAsync(f)).Trim(); if (t.StartsWith("?") && !t.Contains("\n")) { Log.Line("test " + t); return t; } } } catch { } return ""; }
 
-        void Watch() { try { Places.Any(out var sig); if (sig == drives) return; var firstTime = drives == ""; drives = sig; if (firstTime) return; Places.Again(); Log.Line("drives changed " + sig); Post(new Dictionary<string, object> { ["ev"] = "drives", ["changed"] = true }); } catch (Exception e) { Log.Line("watch: " + e.Message); } }
+        // Every three seconds one cheap look at the list of letters; no drive is touched. The next look only starts when this one is over.
+        uint letters; bool looked; int settle; long beats; readonly System.Diagnostics.Stopwatch up = System.Diagnostics.Stopwatch.StartNew();
+        void Watch()
+        {
+            try { var now = Native.Drives(); if (!looked) { looked = true; letters = now; settle = 5; } else if (now != letters) { Log.Line($"drives changed {letters:x} -> {now:x}"); letters = now; settle = 5; Post(new Dictionary<string, object> { ["ev"] = "drives", ["changed"] = true }); } else if (settle > 0) { settle--; if (Places.Retry()) Post(new Dictionary<string, object> { ["ev"] = "drives", ["changed"] = true }); } } catch (Exception e) { Log.Line("watch: " + e.Message); }
+            try { beats++; if (up.Elapsed.TotalMinutes < 5 ? beats % 4 == 0 : beats % 20 == 0) { ThreadPool.GetMaxThreads(out var m, out _); ThreadPool.GetAvailableThreads(out var a, out _); Log.Line($"alive, memory {MemoryManager.AppMemoryUsage >> 20} MB, busy threads {m - a}, drives asked {Places.Knocks}, page: {said}"); } } catch { }
+            try { watch?.Change(3000, Timeout.Infinite); } catch { }
+        } string said = "";
         void StartPads()
         {
             try { pads.Fallback = null; pads.Stop(); shared?.Dispose(); shared = null; shared = core.Environment.CreateSharedBuffer(Pads.Size); pads.Start(shared.Buffer); core.PostSharedBufferToScript(shared, CoreWebView2SharedBufferAccess.ReadOnly, "{\"pads\":1}"); Log.Line("controllers: shared memory"); }
@@ -85,7 +95,7 @@ namespace Vitro
         async void OnMessage(CoreWebView2 s, CoreWebView2WebMessageReceivedEventArgs e)
         {
             if (!e.Source.StartsWith(Site.Root)) return; JsonObject m; double id; string op; try { m = JsonObject.Parse(e.WebMessageAsJson); id = m.GetNamedNumber("id", 0); op = m.GetNamedString("op", ""); } catch (Exception x) { Log.Line("letter: " + x.Message); return; }
-            var r = new Dictionary<string, object> { ["re"] = id }; try { r["v"] = await Do(op, m); } catch (Exception x) { r["err"] = Job.Plain(x); if (!(x is Said)) Log.Line(op + ": " + x.GetType().Name + " " + x.Message); } if (id > 0) Post(r);
+            var r = new Dictionary<string, object> { ["re"] = id }; var took = System.Diagnostics.Stopwatch.StartNew(); try { r["v"] = await Do(op, m); if (took.ElapsedMilliseconds > 1500) Log.Line($"{op} took {took.ElapsedMilliseconds} ms"); } catch (Exception x) { r["err"] = Job.Plain(x); if (!(x is Said)) Log.Line(op + ": " + x.GetType().Name + " " + x.Message); } if (id > 0) Post(r);
         }
         async Task<object> Do(string op, JsonObject m)
         {
@@ -93,7 +103,7 @@ namespace Vitro
             switch (op)
             {
                 case "hello": pageUp = true; Cover.Visibility = Visibility.Collapsed; Ring.IsActive = false; web.Opacity = 1; FocusWeb(); var d = new EasClientDeviceInformation(); return new Dictionary<string, object> { ["app"] = "Vitro", ["ver"] = ver + ", page " + site.Version, ["console"] = Places.Xbox, ["model"] = d.SystemProductName, ["down"] = Places.Down };
-                case "drives": return await W(() => { if (B("again")) Places.Again(); return Places.All(); });
+                case "drives": { var ag = B("again"); var all = B("sys"); return await W(() => { if (ag) Places.Again(); return Places.All(all); }); }
                 case "list": return await W(() => Look.List(p)); case "stat": return await W(() => Look.Stat(p)); case "about": return await Task.Run(() => Look.About(p));
                 case "sizes": if (B("stop")) { Look.StopSizes(); return true; } return await W(() => Look.Sizes(p));
                 case "search": { var q = S("q"); var id = N("id_"); await Task.Run(() => Look.Search(p, q, id, Post)); return true; }
@@ -112,7 +122,7 @@ namespace Vitro
                 case "pick": { var k = new Windows.Storage.Pickers.FolderPicker { SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.ComputerFolder }; k.FileTypeFilter.Add("*"); StorageFolder f; try { f = await k.PickSingleFolderAsync(); } finally { FocusWeb(); } if (f == null) return false; return await W(() => { var x = Places.Add(f); Log.Line("chosen folder " + f.Name + " " + (f.Path.Length > 0 ? f.Path : "without a path")); return new Dictionary<string, object> { ["path"] = x.Key + "\\", ["name"] = x.Title }; }); } case "unpick": await Task.Run(() => Places.Remove(p)); return true;
                 case "play": Play(p); return true; case "rumble": pads.Rumble((int)N("i"), N("low"), N("high"), N("lt"), N("rt"), N("ms")); return true;
                 case "update": if (B("go")) { await site.Take(); Log.Line("new page"); Log.Flush(); await CoreApplication.RequestRestartAsync(""); return true; } return await site.Look();
-                case "log": Log.Line("page: " + S("text")); return true; default: throw new Said("The page asked for something this version does not know (" + op + "). Load the newest Vitro.");
+                case "log": Log.Line("page: " + S("text")); return true; case "beat": said = S("text"); return true; case "logfile": Log.Flush(); return Log.Current; default: throw new Said("The page asked for something this version does not know (" + op + "). Load the newest Vitro.");
             }
         }
 

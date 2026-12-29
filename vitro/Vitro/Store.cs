@@ -48,7 +48,7 @@ namespace Vitro
         // ---- the trash: a hidden folder on each drive, so that deleting costs no time and no room. The page sees them all as one place.
         public const string TrashPath = "@trash", TrashDir = ".vitro-trash"; static readonly Dictionary<string, (string real, string was)> bin = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase);
         static string OwnRoot => Places.Own.TrimEnd('\\'); static string TrashHome(string p) => Within(p, OwnRoot) ? Path.Combine(ApplicationData.Current.LocalFolder.Path, TrashDir) : Root(p) + "\\" + TrashDir;
-        static IEnumerable<string> Bins() { yield return Path.Combine(ApplicationData.Current.LocalFolder.Path, TrashDir); foreach (var d in Places.Letters()) yield return d + TrashDir; }
+        static IEnumerable<string> Bins() { yield return Path.Combine(ApplicationData.Current.LocalFolder.Path, TrashDir); foreach (var d in Places.Ready()) yield return d + TrashDir; }
         public static List<Item> TrashList() { lock (bin) { bin.Clear(); var o = new List<Item>(); foreach (var b in Bins()) { IEnumerable<Item> ids; try { if (disk.Info(b) == null) continue; ids = disk.List(b); } catch { continue; } foreach (var id in ids.Where(x => x.Dir)) try { var dir = Join(b, id.Name); string was = ""; try { using (var r = new StreamReader(disk.Read(Join(dir, ".was")))) was = r.ReadToEnd(); } catch { } foreach (var it in disk.List(dir).Where(x => x.Name != ".was")) { var n = it.Name; for (int i = 2; bin.ContainsKey(n); i++) n = Path.GetFileNameWithoutExtension(it.Name) + " (" + i + ")" + Path.GetExtension(it.Name); bin[n] = (Join(dir, it.Name), was); o.Add(new Item { Name = n, Dir = it.Dir, Size = it.Size, Time = it.Time, Made = it.Made, Attr = it.Attr }); } } catch { } } return o; } }
         public static Dictionary<string, object> TrashInfo() { var L = TrashList(); long s = 0; int left = 4000; lock (bin) { foreach (var i in L) if (!i.Dir) s += i.Size; else try { s += Weigh(bin[i.Name].real, ref left); } catch { } return new Dictionary<string, object> { ["path"] = TrashPath, ["n"] = L.Count, ["size"] = s, ["was"] = L.ToDictionary(i => i.Name, i => (object)bin[i.Name].was) }; } }
         static long Weigh(string d, ref int left) { long s = 0; foreach (var i in disk.List(d)) { if (--left < 0) return s; if (i.Dir && !i.Link) s += Weigh(Join(d, i.Name), ref left); else if (!i.Dir) s += i.Size; } return s; }
@@ -81,8 +81,9 @@ namespace Vitro
     sealed class Pick : Store
     {
         public readonly string Key, Token, Title; readonly StorageFolder root; public Pick(string key, string token, StorageFolder f) { Key = key; Token = token; root = f; Title = string.IsNullOrEmpty(f.DisplayName) ? f.Name : f.DisplayName; }
-        static T W<T>(Windows.Foundation.IAsyncOperation<T> o) { try { return o.AsTask().GetAwaiter().GetResult(); } catch (FileNotFoundException) { throw new Said(Native.Why(2)); } catch (UnauthorizedAccessException) { throw new Said(Native.Why(5)); } }
-        static void W(Windows.Foundation.IAsyncAction o) { try { o.AsTask().GetAwaiter().GetResult(); } catch (FileNotFoundException) { throw new Said(Native.Why(2)); } catch (UnauthorizedAccessException) { throw new Said(Native.Why(5)); } }
+        static readonly System.Threading.SemaphoreSlim door = new System.Threading.SemaphoreSlim(2); static void Wait(Task t) { try { if (!t.Wait(60000)) throw new Said("The Xbox does not answer for this drive. Unplug it and plug it in again."); } catch (AggregateException e) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.GetBaseException()).Throw(); } }
+        static T W<T>(Windows.Foundation.IAsyncOperation<T> o) { door.Wait(); try { var t = o.AsTask(); Wait(t); return t.Result; } catch (FileNotFoundException) { throw new Said(Native.Why(2)); } catch (UnauthorizedAccessException) { throw new Said(Native.Why(5)); } finally { door.Release(); } }
+        static void W(Windows.Foundation.IAsyncAction o) { door.Wait(); try { Wait(o.AsTask()); } catch (FileNotFoundException) { throw new Said(Native.Why(2)); } catch (UnauthorizedAccessException) { throw new Said(Native.Why(5)); } finally { door.Release(); } }
         string Rel(string p) => p.Length <= Key.Length ? "" : p.Substring(Key.Length).Trim('\\');
         IStorageItem At(string p) { var r = Rel(p); return r.Length == 0 ? root : W(root.TryGetItemAsync(r)); }
         // asking the Xbox for a folder takes time: the last ones are remembered
@@ -119,22 +120,35 @@ namespace Vitro
         }
         public static Pick Add(StorageFolder f) { lock (Store.Picks) { foreach (var p in Store.Picks.Values) try { if (StorageApplicationPermissions.FutureAccessList.CheckAccess(f) && p.Title == f.DisplayName && StorageApplicationPermissions.FutureAccessList.GetFolderAsync(p.Token).AsTask().GetAwaiter().GetResult().IsEqual(f)) return p; } catch { } int i = 1; while (Store.Picks.ContainsKey("@" + i)) i++; var key = "@" + i; var t = StorageApplicationPermissions.FutureAccessList.Add(f, key); return Store.Picks[key] = new Pick(key, t, f); } }
         public static void Remove(string path) { var k = path.TrimEnd('\\'); lock (Store.Picks) if (Store.Picks.TryGetValue(k, out var p)) { try { StorageApplicationPermissions.FutureAccessList.Remove(p.Token); } catch { } Store.Picks.Remove(k); } }
-        /// Drives that can be opened, as "E:\"
-        public static IEnumerable<string> Letters() { var bits = Native.Drives(); for (int i = 0; i < 26; i++) if ((bits >> i & 1) != 0) yield return (char)('A' + i) + ":\\"; }
-        static readonly ConcurrentDictionary<string, (bool ok, string why, bool ro, DateTime at)> known = new ConcurrentDictionary<string, (bool, string, bool, DateTime)>();
-        public static void Again() { known.Clear(); Store.Slow.Clear(); }
-        public static bool Any(out string sig) { sig = Native.Drives().ToString("x"); foreach (var k in known) if (!k.Value.ok && (DateTime.UtcNow - k.Value.at).TotalSeconds > 4 && (DateTime.UtcNow - First(k.Key)).TotalSeconds < 45) { known.TryRemove(k.Key, out _); Probe(k.Key); sig += k.Key + known[k.Key].ok; } return true; }
-        static readonly ConcurrentDictionary<string, DateTime> first = new ConcurrentDictionary<string, DateTime>(); static DateTime First(string r) => first.GetOrAdd(r, _ => DateTime.UtcNow);
-        static (bool ok, string why, bool ro, DateTime at) Probe(string r) => known.GetOrAdd(r, _ => { First(r); try { var n = Native.List(r).Count(); return (true, "", !Native.CanAdd(r), DateTime.UtcNow); } catch (Exception e) { if (e is Native.OpenError o && o.Code == 5) try { var w = Pick.Drive(r); if (w != null) { w.List(r).Count(); Store.Slow[r.Substring(0, 2)] = w; Log.Line(r + " opens the slow way"); return (true, e.Message, false, DateTime.UtcNow); } } catch (Exception x) { Log.Line(r + " not even the slow way: " + x.Message); } return (false, e.Message, true, DateTime.UtcNow); } });
-        public static List<object> All()
+        // The Xbox keeps its own parts behind these letters. They are locked for apps, and every knock costs the console a lot: 1.0 knocked again and again, and that could freeze the whole console.
+        // So: never knock there, except once when somebody asks "What Vitro can reach here".
+        static bool Sys(char c) => Xbox && "ABCGJLMNOQSTUVXY".IndexOf(c) >= 0;
+        public static IEnumerable<string> Letters(bool all = false) { var bits = Native.Drives(); for (int i = 0; i < 26; i++) if ((bits >> i & 1) != 0 && (all || !Sys((char)('A' + i)))) yield return (char)('A' + i) + ":\\"; }
+        struct Seen { public bool Ok, Ro; public string Why; public int Code; } static readonly Dictionary<string, Seen> known = new Dictionary<string, Seen>(); static readonly object one = new object(); public static int Knocks;
+        public static void Again() { lock (one) { known.Clear(); Store.Slow.Clear(); } }
+        /// open drives, without asking anybody
+        public static List<string> Ready() { lock (one) return known.Where(k => k.Value.Ok && !Sys(k.Key[0]) && !Store.Slow.ContainsKey(k.Key.Substring(0, 2))).Select(k => k.Key).ToList(); }
+        /// Each drive is asked once and the answer is kept until the drive goes away. Always one after the other.
+        static Seen Probe(string r)
         {
-            var L = new List<object>(); var seen = Native.Drives(); foreach (var k in known.Keys) if ((seen >> (k[0] - 'A') & 1) == 0) { known.TryRemove(k, out _); first.TryRemove(k, out var _); Store.Slow.TryRemove(k.Substring(0, 2), out var _); }
-            foreach (var r in Letters())
+            lock (one)
             {
-                var p = Probe(r); var c = r[0]; bool sys = Xbox && c != 'D' && c != 'E' && c != 'F' && c != 'G' && c != 'H'; if (!p.ok && (sys || Native.Kind(r) == 5)) continue;
-                var slow = Store.Slow.TryGetValue(r.Substring(0, 2), out var sw); Native.Volume(r, out var name, out var fs, out var _); long free, total; if (slow) { sw.Room(out free, out total); if (name.Length == 0) name = sw.Title; } else Native.Space(r, out free, out total);
+                if (known.TryGetValue(r, out var s)) return s; Knocks++; try { Native.List(r).Count(); s = new Seen { Ok = true, Why = "", Ro = !Sys(r[0]) && !Native.CanAdd(r) }; }
+                catch (Exception e) { s = new Seen { Why = e.Message, Ro = true, Code = (e as Native.OpenError)?.Code ?? 0 }; if (s.Code == 5 && !Sys(r[0])) try { var w = Pick.Drive(r); if (w != null) { w.List(r).Count(); Store.Slow[r.Substring(0, 2)] = w; s.Ok = true; s.Ro = false; } } catch (Exception x) { Log.Line(r + " not even the slow way: " + x.Message); } }
+                Log.Line("asked " + r + (s.Ok ? Store.Slow.ContainsKey(r.Substring(0, 2)) ? " opens the slow way" : " open" : " closed: " + s.Why)); return known[r] = s;
+            }
+        }
+        /// A drive that was only just plugged in may need a moment. True = one of them opens now
+        public static bool Retry() { bool got = false; lock (one) foreach (var k in known.Where(k => !k.Value.Ok && k.Value.Code != 5 && !Sys(k.Key[0])).Select(k => k.Key).ToList()) { known.Remove(k); if (Probe(k).Ok) got = true; } return got; }
+        public static List<object> All(bool sysToo = false)
+        {
+            var L = new List<object>(); var seen = Native.Drives(); lock (one) foreach (var k in known.Keys.ToList()) if ((seen >> (k[0] - 'A') & 1) == 0) { known.Remove(k); Store.Slow.TryRemove(k.Substring(0, 2), out var _); }
+            foreach (var r in Letters(sysToo))
+            {
+                var p = Probe(r); var c = r[0]; bool sys = Sys(c); if (!p.Ok && (sys && !sysToo || Native.Kind(r) == 5)) continue;
+                var slow = Store.Slow.TryGetValue(r.Substring(0, 2), out var sw); string name = "", fs = ""; if (p.Ok) Native.Volume(r, out name, out fs, out var _); long free = 0, total = 0; if (!p.Ok || sys) { } else if (slow) { sw.Room(out free, out total); if (name.Length == 0) name = sw.Title; } else Native.Space(r, out free, out total);
                 var kind = !Xbox ? "disk" : c == 'D' ? "dev" : sys ? "sys" : "usb"; if (name.Length == 0 || kind == "dev") name = kind == "dev" ? "Dev storage" : kind == "usb" ? "USB drive" : "Drive " + c; else if (kind == "sys") name = c + ", " + name;
-                L.Add(new Dictionary<string, object> { ["path"] = r, ["name"] = name, ["kind"] = kind, ["fs"] = fs, ["total"] = total, ["free"] = free, ["ok"] = p.ok, ["ro"] = p.ro, ["why"] = p.why, ["slow"] = slow });
+                L.Add(new Dictionary<string, object> { ["path"] = r, ["name"] = name, ["kind"] = kind, ["fs"] = fs, ["total"] = total, ["free"] = free, ["ok"] = p.Ok, ["ro"] = p.Ro, ["why"] = p.Why, ["slow"] = slow });
             }
             L = L.OrderBy(x => Array.IndexOf(new[] { "usb", "disk", "dev", "sys" }, ((Dictionary<string, object>)x)["kind"])).ToList(); int at = L.Count(x => (string)((Dictionary<string, object>)x)["kind"] != "sys");
             lock (Store.Picks) foreach (var p in Store.Picks.Values) L.Insert(at++, new Dictionary<string, object> { ["path"] = p.Key + "\\", ["name"] = p.Title, ["kind"] = "pick", ["fs"] = "", ["total"] = 0L, ["free"] = 0L, ["ok"] = true, ["ro"] = false });

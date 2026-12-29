@@ -11,6 +11,6 @@ names = ('index.html', 'phone.html', 'credits.txt', 'vitro.css', 'icon.svg', 'mo
 for f in names: shutil.copy(os.path.join(W, f), os.path.join(O, f))
 # files.txt: version, time of building, the program it needs; then a checksum for each file
 import time
-VER, SHELL = '1.0', 1; L = [f'{VER} {int(time.time())} {SHELL}'] + [hashlib.sha256(open(os.path.join(O, f), 'rb').read()).hexdigest() + ' ' + f for f in names + ('vitro.js',)]
+VER, SHELL = '1.1', 1; L = [f'{VER} {int(time.time())} {SHELL}'] + [hashlib.sha256(open(os.path.join(O, f), 'rb').read()).hexdigest() + ' ' + f for f in names + ('vitro.js',)]
 open(os.path.join(O, 'files.txt'), 'w', newline='\n').write('\n'.join(L) + '\n')
 print('built', sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, 'KB')

@@ -28,6 +28,14 @@ open(A + 'broken.zip', 'wb').write(b'PK\x03\x04' + b'rubbish' * 50)
 foreach ($a in 'Rar.rar', 'Rar5.rar') { curl.exe -sLf -o "$t\arc\$a" "https://raw.githubusercontent.com/adamhathcock/sharpcompress/0.32.2/tests/TestArchives/Archives/$a"; L "$a $((Get-Item "$t\arc\$a" -ErrorAction SilentlyContinue).Length)" }
 (Get-Item "$t\in\hidden.txt").Attributes = 'Hidden'; (Get-Item "$t\in\readonly.txt").IsReadOnly = $true; (Get-Item "$t\in\hidden.txt" -Force).LastWriteTimeUtc = [DateTime]'2021-02-03T04:05:06Z'; (Get-Item "$t\in\a.txt").LastWriteTimeUtc = [DateTime]::SpecifyKind([DateTime]'2020-01-03T04:05:06', 'Utc')
 icacls $t /grant '*S-1-15-2-1:(OI)(CI)F' '*S-1-5-11:(OI)(CI)F' /T /Q | Select-Object -Last 1 | % { L $_ }
+# --- drives that do not let anybody in, like the Xbox's own parts: does the app leave them alone when nobody presses anything?
+if ($test) {
+  function Disk($n, $l) { "create vdisk file=C:\$n.vhd maximum=40 type=fixed`nselect vdisk file=C:\$n.vhd`nattach vdisk`ncreate partition primary`nformat fs=ntfs quick label=$n`nassign letter=$l" | Set-Content "$env:RUNNER_TEMP\dp.txt"; diskpart /s "$env:RUNNER_TEMP\dp.txt" | Out-Null; icacls "${l}:\" /inheritance:r /deny '*S-1-1-0:(OI)(CI)F' | Out-Null; L "drive ${l}: $(if (Test-Path "${l}:\") { 'there' } else { 'missing' }), closed: $(try { [IO.Directory]::GetFiles("${l}:\") | Out-Null; 'NO' } catch { 'yes' })" }
+  Disk lock1 V; Disk lock2 W; Disk lock3 F
+  curl.exe -sLf -m 60 -o "$env:RUNNER_TEMP\old.msix" "https://github.com/mapletrex/four-heroes/raw/vitro-out/Vitro.msix"; $oc = (Get-AuthenticodeSignature "$env:RUNNER_TEMP\old.msix").SignerCertificate; if ($oc) { [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\old.cer", $oc.Export('Cert')); Import-Certificate -FilePath "$env:RUNNER_TEMP\old.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null; Import-Certificate -FilePath "$env:RUNNER_TEMP\old.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null }
+  try { Add-AppxPackage -Path "$env:RUNNER_TEMP\old.msix" -DependencyPath (Get-ChildItem $o\dep | % FullName) -ErrorAction Stop; $q = Get-AppxPackage mapletrex.Vitro; L "old one: $($q.Version)"; foreach ($k in 'HKCU:\Software', 'HKLM:\SOFTWARE') { $c = "$k\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\broadFileSystemAccess"; New-Item -Force "$c\$($q.PackageFamilyName)" -ErrorAction SilentlyContinue | Out-Null; Set-ItemProperty $c Value Allow -ErrorAction SilentlyContinue; Set-ItemProperty "$c\$($q.PackageFamilyName)" Value Allow -ErrorAction SilentlyContinue }
+    Start-Process "shell:AppsFolder\$($q.PackageFamilyName)!App"; Start-Sleep 70; Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $z = Get-ChildItem "$env:LOCALAPPDATA\Packages\$($q.PackageFamilyName)\LocalState\logs" | sort Name | select -Last 1 | Get-Content; L "OLD VERSION ALONE FOR 70 s: 'drives changed' $(@($z -match 'drives changed').Count) times, locked drives asked again and again: $(@($z -match 'not even the slow way|places? [VWF]:').Count)"; $z | select -Last 12 | % { L "  old: $_" }; Copy-Item "$env:LOCALAPPDATA\Packages\$($q.PackageFamilyName)\LocalState\logs" "$o\oldlogs" -Recurse } catch { L "old one: $_" }
+}
 # --- the app
 try { Add-AppxPackage -Path "$o\Vitro.msix" -DependencyPath (Get-ChildItem $o\dep | % FullName) -ErrorAction Stop; L 'installed' } catch { L "install: $_" }
 $p = Get-AppxPackage mapletrex.Vitro; L "package $($p.PackageFullName)"; $ls = "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)\LocalState"; New-Item -ItemType Directory -Force $ls | Out-Null
@@ -58,6 +66,12 @@ $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
 Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
 Get-Process | ? { $_.ProcessName -match '^Vitro|webview' } | % { L "$($_.ProcessName) $([int]($_.WorkingSet64/1MB)) MB cpu $([int]$_.CPU)" }
 Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+if ($test) {
+  Set-Content "$ls\test.txt" '?look=1&xbox=1' -NoNewline; Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!App"; Start-Sleep 110; Shot 'alone'
+  $z = (Text_) -split "`r`n"; L "NEW VERSION ALONE FOR 110 s: 'drives changed' $(@($z -match 'drives changed').Count) times, drives asked: $(@($z -match ' asked ').Count)"; $z | ? { $_ -match 'asked|alive|gentle|ended' } | select -Last 16 | % { L "  new: $_" }
+  "select vdisk file=C:\lock3.vhd`ndetach vdisk" | Set-Content "$env:RUNNER_TEMP\dp.txt"; diskpart /s "$env:RUNNER_TEMP\dp.txt" | Out-Null; Start-Sleep 9; "select vdisk file=C:\lock3.vhd`nattach vdisk" | Set-Content "$env:RUNNER_TEMP\dp.txt"; diskpart /s "$env:RUNNER_TEMP\dp.txt" | Out-Null; Start-Sleep 12; (Text_) -split "`r`n" | ? { $_ -match 'drives changed|asked' } | select -Last 4 | % { L "  pulled and plugged: $_" }
+  Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+}
 foreach ($q in '?look=1&open=C:\vt\in') { Set-Content "$ls\test.txt" $q -NoNewline; Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!App"; Start-Sleep 25; Shot 'shot3'; Get-Process Vitro -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 $iso | Stop-Process -ErrorAction SilentlyContinue; Start-Sleep 1; Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
 Get-WinEvent -LogName Application -MaxEvents 80 -ErrorAction SilentlyContinue | ? { $_.Message -match 'Vitro' } | select -First 6 | % { L ($_.Message -replace '\s+', ' ').Substring(0, [Math]::Min(500, $_.Message.Length)) }
