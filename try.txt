@@ -1,0 +1,5 @@
+05:06:42 Rar.rar 60029
+05:06:42 Rar5.rar 60066
+05:06:42 Successfully processed 84 files; Failed processing 0 files
+05:06:45 installed
+05:06:45 package mapletrex.Vitro_1.0.15.0_x64__dzfkn4pg8zhqc
