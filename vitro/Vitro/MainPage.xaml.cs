@@ -102,6 +102,8 @@ namespace Vitro
                 case "copy": { var f = L("from"); var to = S("to"); var mv = B("move"); var same = S("same"); var r = await W(() => Job.Copy(f, to, mv, same)); StayAwake(); return r; }
                 case "remove": { var f = L("from"); var ever = B("forever"); return await W(() => Job.Remove(f, ever)); } case "trash": return await W(() => Store.TrashInfo()); case "restore": { var f = L("from"); return await W(() => { foreach (var x in f) Store.Restore(x); return true; }); } case "empty": return await W(() => Job.Empty());
                 case "zip": { var f = L("from"); var to = S("to"); var r = await W(() => Job.Zip(f, to)); StayAwake(); return r; } case "unzip": { var to = S("to"); var r = await W(() => Job.Unzip(p, to)); StayAwake(); return r; }
+                case "password": { var w = S("pw"); return await W(() => { Arch.Unlock(p, w); return true; }); }
+                case "slowtest": if (await TestQuery() == "") throw new Said("?"); { var f = await StorageFolder.GetFolderFromPathAsync(p); lock (Store.Picks) Store.Picks["@9"] = new Pick("@9", "", f); return true; }
                 case "hash": { var c = new CancellationTokenSource(); Interlocked.Exchange(ref hash, c)?.Cancel(); return await W(() => Job.Hash(p, c.Token)); }
                 case "jobs": return Job.List(); case "pause": Job.Get((int)N("job"))?.Pause(B("on")); return true; case "stop": Job.Get((int)N("job"))?.Stop(); return true;
                 case "fetch": { var u = S("url"); var to = S("to"); var r = await W(() => Job.Fetch(u, to)); StayAwake(); return r; }

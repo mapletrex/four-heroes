@@ -6,5 +6,5 @@ Vitro for Xbox (Dev Mode, Series X and Series S)
 4. Next. Add everything from the folder Dependencies. Start.
 5. On the Xbox: Dev Home, Vitro, press the View button, View details, App type: Game. Then start it.
 
-USB drives: NTFS drives must let apps in once. On a PC, open cmd as administrator and type (with the right letter):
-icacls E:\ /grant *S-1-15-2-1:(OI)(CI)F /T
+USB drives: NTFS is the best format, and such a drive must let apps in once. On a PC, open cmd as administrator and type (with the right letter):
+icacls E:\ /grant *S-1-15-2-1:(OI)(CI)F *S-1-5-11:(OI)(CI)F /T

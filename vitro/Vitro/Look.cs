@@ -41,7 +41,7 @@ namespace Vitro
         public static object List(string p)
         {
             if (p.TrimEnd('\\') == Store.TrashPath) return new Dictionary<string, object> { ["items"] = Store.TrashList().Select(Row).ToList() }; p = Arch.Is(p) ? p : Store.Real(p);
-            var L = Arch.Is(p) ? Arch.List(p) : Store.For(p).List(p); return new Dictionary<string, object> { ["items"] = L.Where(i => i.Name != Store.TrashDir && !i.Name.EndsWith(".vitro-part")).Select(Row).ToList() };
+            var L = Arch.Is(p) ? Arch.List(p) : Store.For(p).List(p); return new Dictionary<string, object> { ["items"] = L.Where(i => !Store.Ours(i.Name)).Select(Row).ToList() };
         }
         public static object Stat(string p)
         {
@@ -65,7 +65,7 @@ namespace Vitro
             _ = Task.Factory.StartNew(() =>
             {
                 var got = new List<object>(); int all = 0; bool cut = false; var t = Stopwatch.StartNew(); long told = 0; void send(bool done) { if (c.IsCancellationRequested || !done && got.Count == 0) return; tell(new Dictionary<string, object> { ["ev"] = "found", ["id"] = id, ["items"] = got.ToList(), ["done"] = done, ["cut"] = cut }); got.Clear(); told = t.ElapsedMilliseconds; }
-                void go(string d, int deep) { if (c.IsCancellationRequested || cut || deep > 60) return; IEnumerable<Item> L; try { L = Store.For(d).List(d); } catch { return; } var sub = new List<Item>(); foreach (var i in L) { if (i.Name == Store.TrashDir) continue; if (fits(i.Name)) { got.Add(new object[] { Store.Join(d, i.Name), (i.Dir ? 1 : 0) | (i.Hidden ? 2 : 0), i.Size, i.Time }); if (++all >= 4000) { cut = true; return; } } if (i.Dir && !i.Link) sub.Add(i); } if (got.Count > 150 || t.ElapsedMilliseconds - told > 250) send(false); foreach (var i in sub) go(Store.Join(d, i.Name), deep + 1); }
+                void go(string d, int deep) { if (c.IsCancellationRequested || cut || deep > 60) return; IEnumerable<Item> L; try { L = Store.For(d).List(d); } catch { return; } var sub = new List<Item>(); foreach (var i in L) { if (Store.Ours(i.Name)) continue; if (fits(i.Name)) { got.Add(new object[] { Store.Join(d, i.Name), (i.Dir ? 1 : 0) | (i.Hidden ? 2 : 0), i.Size, i.Time }); if (++all >= 4000) { cut = true; return; } } if (i.Dir && !i.Link) sub.Add(i); } if (got.Count > 150 || t.ElapsedMilliseconds - told > 250) send(false); foreach (var i in sub) go(Store.Join(d, i.Name), deep + 1); }
                 try { go(p, 0); } catch (Exception e) { Log.Line("search: " + e.Message); } send(true);
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }

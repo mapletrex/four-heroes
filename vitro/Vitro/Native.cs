@@ -89,7 +89,7 @@ namespace Vitro
             p = L(p); var h = Open1(p, acc, share, IntPtr.Zero, how, flags, IntPtr.Zero); if (h != Bad && h != IntPtr.Zero) return h; int a = Err;
             h = Open2(p, acc, share, IntPtr.Zero, how, flags, IntPtr.Zero); if (h != Bad && h != IntPtr.Zero) return h; throw new OpenError(Worse(a, Err), p);
         }
-        internal sealed class OpenError : IOException { public readonly int Code; public OpenError(int c, string p) : base(Why(c, p)) { Code = c; } }
+        public sealed class OpenError : IOException { public readonly int Code; public OpenError(int c, string p) : base(Why(c, p)) { Code = c; } }
 
         public static IEnumerable<Item> List(string dir)
         {

@@ -3,6 +3,7 @@ param($o, $cer)
 $ErrorActionPreference = 'Continue'; $log = "$o\try.txt"; $here = Split-Path $PSCommandPath; function L($t) { "$((Get-Date).ToString('HH:mm:ss')) $t" | Tee-Object -Append $log }
 Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null; Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
+$test = Test-Path "$here\site\selftest.js"
 # --- the files
 $t = 'C:\vt'; New-Item -ItemType Directory -Force "$t\in\deep", "$t\arc", "$t\pack\in7" | Out-Null
 [IO.File]::WriteAllText("$t\in\a.txt", 'hello glass'); [IO.File]::WriteAllText("$t\in\hidden.txt", 'h'); [IO.File]::WriteAllText("$t\in\readonly.txt", 'r'); [IO.File]::WriteAllText("$t\in\Ärger & Spaß %20 #1.txt", 'u')
@@ -23,7 +24,7 @@ with gzip.open(A + 'a.txt.gz', 'wb') as z: z.write(b'hello glass')
 with zipfile.ZipFile(A + 'evil.zip', 'w') as z: z.writestr('../../evil1.txt', 'x'); z.writestr('C:/vt/evil2.txt', 'x'); z.writestr('..\\evil3.txt', 'x'); z.writestr('ok/con.txt', 'x'); z.writestr('ok/a:b?.txt', 'x')
 open(A + 'broken.zip', 'wb').write(b'PK\x03\x04' + b'rubbish' * 50)
 '@ | python -
-7z a -bso0 "$t\arc\t.7z" "$t\pack\in7"; 7z a -bso0 -psecret -mhe=on "$t\arc\pw.7z" "$t\pack\in7"
+7z a -bso0 "$t\arc\t.7z" "$t\pack\in7"; 7z a -bso0 -psecret -mhe=on "$t\arc\pw.7z" "$t\pack\in7"; 7z a -bso0 -psecret "$t\arc\pw2.7z" "$t\pack\in7"; 7z a -bso0 -tzip -psecret "$t\arc\pw.zip" "$t\pack\in7"; 7z a -bso0 -tzip -psecret -mem=AES256 "$t\arc\pwaes.zip" "$t\pack\in7"
 foreach ($a in 'Rar.rar', 'Rar5.rar') { curl.exe -sLf -o "$t\arc\$a" "https://raw.githubusercontent.com/adamhathcock/sharpcompress/0.32.2/tests/TestArchives/Archives/$a"; L "$a $((Get-Item "$t\arc\$a" -ErrorAction SilentlyContinue).Length)" }
 (Get-Item "$t\in\hidden.txt").Attributes = 'Hidden'; (Get-Item "$t\in\readonly.txt").IsReadOnly = $true; (Get-Item "$t\in\hidden.txt" -Force).LastWriteTimeUtc = [DateTime]'2021-02-03T04:05:06Z'; (Get-Item "$t\in\a.txt").LastWriteTimeUtc = [DateTime]::SpecifyKind([DateTime]'2020-01-03T04:05:06', 'Utc')
 icacls $t /grant '*S-1-15-2-1:(OI)(CI)F' '*S-1-5-11:(OI)(CI)F' /T /Q | Select-Object -Last 1 | % { L $_ }
@@ -35,6 +36,7 @@ CheckNetIsolation LoopbackExempt -a "-n=$($p.PackageFamilyName)" | Out-Null; $is
 New-NetFirewallRule -DisplayName vitro -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8484 -ErrorAction SilentlyContinue | Out-Null
 function Shot($n) { try { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = [Drawing.Bitmap]::new($b.Width, $b.Height); $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$o\$n.png"); L "picture $n" } catch { L "picture: $_" } }
 function Text_() { (Get-ChildItem "$ls\logs" -ErrorAction SilentlyContinue | sort Name | select -Last 1 | Get-Content -Raw) }
+if ($test) {
 Set-Content "$ls\test.txt" '?look=1&test=1&open=C:\vt\in' -NoNewline; Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!App"
 for ($i = 0; $i -lt 150; $i++) { Start-Sleep 2; if ($i -eq 12) { Shot 'shot1' }; if ((Text_) -match 'SELFTEST \d+') { break } }; Shot 'shot2'; L "selftest: $([regex]::Match((Text_), 'SELFTEST.*').Value)"
 $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
@@ -51,6 +53,7 @@ $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
   function Mem($t) { L "$t`: Vitro $([int]((Get-Process Vitro -ErrorAction SilentlyContinue).WorkingSet64/1MB)) MB" }; Mem 'before'
   fsutil file createnew "$t\in\mid.bin" 41943040 | Out-Null; L "40 MB: $(C -b $jar -o NUL "$u/f?p=C:%5Cvt%5Cin%5Cmid.bin")"; Mem 'after 40 MB'
   1..5 | % { $x = C -X POST -H 'X-Vitro: 1' -d '999999' "$u/api/pin" }; L "locked after wrong pins: $(C -X POST -H 'X-Vitro: 1' -d $pin "$u/api/pin")"
+}
 }
 Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
 Get-Process | ? { $_.ProcessName -match '^Vitro|webview' } | % { L "$($_.ProcessName) $([int]($_.WorkingSet64/1MB)) MB cpu $([int]$_.CPU)" }

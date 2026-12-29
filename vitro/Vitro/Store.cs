@@ -25,7 +25,12 @@ namespace Vitro
         public abstract void Move(string a, string b);
 
         static readonly Disk disk = new Disk(); public static readonly Dictionary<string, Pick> Picks = new Dictionary<string, Pick>();
-        public static Store For(string p) { if (p.StartsWith("@")) { lock (Picks) { var i = p.IndexOf('\\'); if (Picks.TryGetValue(i < 0 ? p : p.Substring(0, i), out var s)) return s; } throw new Said("This folder is not on the list any more."); } return disk; }
+        public static Store For(string p) { if (p.StartsWith("@")) { lock (Picks) { var i = p.IndexOf('\\'); if (Picks.TryGetValue(i < 0 ? p : p.Substring(0, i), out var s)) return s; } throw new Said("This folder is not on the list any more."); } return p.Length > 1 && p[1] == ':' && Slow.TryGetValue(p.Substring(0, 2).ToUpperInvariant(), out var w) ? w : (Store)disk; }
+        /// Drives that only open the way the Xbox itself goes (exFAT, FAT32, or NTFS without rights for apps): "E:"
+        public static readonly ConcurrentDictionary<string, Pick> Slow = new ConcurrentDictionary<string, Pick>(); public bool Quick => this is Disk;
+        /// The name of a file while it is being written. The slow way only takes known endings, so there the ending stays.
+        public static string Side(string p, string tag) => For(p).Quick ? p + ".vitro-" + tag : Join(Parent(p), "~vitro-" + tag + " " + Name(p));
+        public static bool Ours(string n) => n == TrashDir || n.EndsWith(".vitro-part") || n.EndsWith(".vitro-old") || n.StartsWith("~vitro-");
 
         public static string Join(string d, string n) => d.EndsWith("\\") ? d + n : d + "\\" + n;
         public static string Parent(string p) { p = p.TrimEnd('\\'); var i = p.LastIndexOf('\\'); return i < 0 ? "" : i == 2 && p[1] == ':' ? p.Substring(0, 3) : p.Substring(0, i); }
@@ -52,7 +57,7 @@ namespace Vitro
         public static bool InTrash(string p) => p.StartsWith(TrashPath);
         /// Puts one thing into the trash of its drive. Nothing is copied.
         public static void ToTrash(string p) { var home = TrashHome(p); if (Same(p, home) || Within(p, home) || Within(home, p)) throw new Said("This cannot go into the trash."); if (disk.Info(home) == null) { disk.MkDir(home); Native.Attr(home, Native.Dir | Native.Hid); } string dir; int k = 0; do dir = Join(home, DateTime.UtcNow.Ticks.ToString("x") + (k++ == 0 ? "" : "-" + k)); while (disk.Info(dir) != null); disk.MkDir(dir); try { using (var s = disk.Create(Join(dir, ".was"), 0)) { var b = Encoding.UTF8.GetBytes(p); s.Write(b, 0, b.Length); } disk.Move(p, Join(dir, Name(p))); } catch { try { disk.DeleteFile(Join(dir, ".was")); } catch { } try { disk.DeleteDir(dir); } catch { } throw; } }
-        public static bool TrashWorks(string p) { if (p.StartsWith("@")) return false; var home = TrashHome(p); try { if (disk.Info(home) == null) { disk.MkDir(home); Native.Attr(home, Native.Dir | Native.Hid); } return true; } catch { return false; } }
+        public static bool TrashWorks(string p) { if (!For(p).Quick) return false; var home = TrashHome(p); try { if (disk.Info(home) == null) { disk.MkDir(home); Native.Attr(home, Native.Dir | Native.Hid); } return true; } catch { return false; } }
         static void Forget(string real) { var dir = Parent(real); try { disk.DeleteFile(Join(dir, ".was")); } catch { } try { disk.DeleteDir(dir); } catch { } }
         public static void Restore(string p) { var n = p.Substring(TrashPath.Length + 1).Split('\\')[0]; (string real, string was) r; lock (bin) if (!bin.TryGetValue(n, out r)) { TrashList(); if (!bin.TryGetValue(n, out r)) throw new Said("This is not in the trash any more."); } if (r.was.Length == 0) throw new Said("Vitro does not know where this came from. Use Move instead."); var to = Parent(r.was); var need = new Stack<string>(); for (var d = to; d.Length > 3 && disk.Info(d) == null; d = Parent(d)) need.Push(d); while (need.Count > 0) disk.MkDir(need.Pop()); var name = Name(r.was); if (disk.Info(r.was) != null) name = Other(to, name, disk.Info(r.real)?.Dir == true); disk.Move(r.real, Join(to, name)); Forget(r.real); lock (bin) bin.Remove(n); }
         public static void Gone(string real) => Forget(real);
@@ -82,8 +87,15 @@ namespace Vitro
         IStorageItem At(string p) { var r = Rel(p); return r.Length == 0 ? root : W(root.TryGetItemAsync(r)); }
         StorageFolder Folder(string p) => At(p) as StorageFolder ?? throw new Said(Native.Why(3, p));
         StorageFile File_(string p) => At(p) as StorageFile ?? throw new Said(Native.Why(2, p));
-        static Item Make(IStorageItem i) { var b = W(i.GetBasicPropertiesAsync()); bool d = i.IsOfType(StorageItemTypes.Folder); return new Item { Name = i.Name, Dir = d, Size = d ? -1 : (long)b.Size, Time = b.DateModified.ToUnixTimeMilliseconds(), Made = i.DateCreated.ToUnixTimeMilliseconds(), Hidden = (i.Attributes & Windows.Storage.FileAttributes.ReadOnly) == 0 && i.Name.StartsWith("."), Locked = (i.Attributes & Windows.Storage.FileAttributes.ReadOnly) != 0 && !d, Attr = (uint)i.Attributes }; }
-        public override IEnumerable<Item> List(string d) => W(Folder(d).GetItemsAsync()).Select(Make).ToList();
+        static Item Make(IStorageItem i) { var b = W(i.GetBasicPropertiesAsync()); bool d = i.IsOfType(StorageItemTypes.Folder); return new Item { Name = i.Name, Dir = d, Size = d ? -1 : (long)b.Size, Time = b.DateModified.ToUnixTimeMilliseconds(), Made = i.DateCreated.ToUnixTimeMilliseconds(), Hidden = i.Name.StartsWith("."), Locked = (i.Attributes & Windows.Storage.FileAttributes.ReadOnly) != 0 && !d, Attr = (uint)i.Attributes }; }
+        public override IEnumerable<Item> List(string d)
+        {
+            var f = Folder(d); try { var q = new Windows.Storage.Search.QueryOptions { FolderDepth = Windows.Storage.Search.FolderDepth.Shallow, IndexerOption = Windows.Storage.Search.IndexerOption.DoNotUseIndexer }; q.SetPropertyPrefetch(Windows.Storage.FileProperties.PropertyPrefetchOptions.BasicProperties, null); return W(f.CreateItemQueryWithOptions(q).GetItemsAsync()).Select(Make).ToList(); }
+            catch (Exception e) when (!(e is Said)) { return W(f.GetItemsAsync()).Select(Make).ToList(); }
+        }
+        public void Room(out long free, out long total) { free = total = 0; try { var r = W(root.Properties.RetrievePropertiesAsync(new[] { "System.FreeSpace", "System.Capacity" })); free = Convert.ToInt64(r["System.FreeSpace"] ?? 0UL); total = Convert.ToInt64(r["System.Capacity"] ?? 0UL); } catch { } }
+        /// The drive with this letter, the way the Xbox itself sees it
+        public static Pick Drive(string r) { foreach (var f in W(KnownFolders.RemovableDevices.GetFoldersAsync())) if (f.Path.StartsWith(r.Substring(0, 2), StringComparison.OrdinalIgnoreCase)) return new Pick(r.Substring(0, 2), "", f); return null; }
         public override Item Info(string p) { try { var i = At(p); return i == null ? null : Make(i); } catch (Said) { return null; } }
         public override Stream Read(string p) => W(File_(p).OpenReadAsync()).AsStreamForRead(1 << 20);
         public override Stream Create(string p, long size) => W(W(Folder(Parent(p)).CreateFileAsync(Name(p), CreationCollisionOption.ReplaceExisting)).OpenAsync(FileAccessMode.ReadWrite)).AsStreamForWrite(1 << 20);
@@ -108,19 +120,19 @@ namespace Vitro
         /// Drives that can be opened, as "E:\"
         public static IEnumerable<string> Letters() { var bits = Native.Drives(); for (int i = 0; i < 26; i++) if ((bits >> i & 1) != 0) yield return (char)('A' + i) + ":\\"; }
         static readonly ConcurrentDictionary<string, (bool ok, string why, bool ro, DateTime at)> known = new ConcurrentDictionary<string, (bool, string, bool, DateTime)>();
-        public static void Again() => known.Clear();
+        public static void Again() { known.Clear(); Store.Slow.Clear(); }
         public static bool Any(out string sig) { sig = Native.Drives().ToString("x"); foreach (var k in known) if (!k.Value.ok && (DateTime.UtcNow - k.Value.at).TotalSeconds > 4 && (DateTime.UtcNow - First(k.Key)).TotalSeconds < 45) { known.TryRemove(k.Key, out _); Probe(k.Key); sig += k.Key + known[k.Key].ok; } return true; }
         static readonly ConcurrentDictionary<string, DateTime> first = new ConcurrentDictionary<string, DateTime>(); static DateTime First(string r) => first.GetOrAdd(r, _ => DateTime.UtcNow);
-        static (bool ok, string why, bool ro, DateTime at) Probe(string r) => known.GetOrAdd(r, _ => { First(r); try { var n = Native.List(r).Count(); return (true, "", !Native.CanAdd(r), DateTime.UtcNow); } catch (Exception e) { return (false, e.Message, true, DateTime.UtcNow); } });
+        static (bool ok, string why, bool ro, DateTime at) Probe(string r) => known.GetOrAdd(r, _ => { First(r); try { var n = Native.List(r).Count(); return (true, "", !Native.CanAdd(r), DateTime.UtcNow); } catch (Exception e) { if (e is Native.OpenError o && o.Code == 5) try { var w = Pick.Drive(r); if (w != null) { w.List(r).Count(); Store.Slow[r.Substring(0, 2)] = w; Log.Line(r + " opens the slow way"); return (true, e.Message, false, DateTime.UtcNow); } } catch (Exception x) { Log.Line(r + " not even the slow way: " + x.Message); } return (false, e.Message, true, DateTime.UtcNow); } });
         public static List<object> All()
         {
-            var L = new List<object>(); var seen = Native.Drives(); foreach (var k in known.Keys) if ((seen >> (k[0] - 'A') & 1) == 0) { known.TryRemove(k, out _); first.TryRemove(k, out var _); }
+            var L = new List<object>(); var seen = Native.Drives(); foreach (var k in known.Keys) if ((seen >> (k[0] - 'A') & 1) == 0) { known.TryRemove(k, out _); first.TryRemove(k, out var _); Store.Slow.TryRemove(k.Substring(0, 2), out var _); }
             foreach (var r in Letters())
             {
                 var p = Probe(r); var c = r[0]; bool sys = Xbox && c != 'D' && c != 'E' && c != 'F' && c != 'G' && c != 'H'; if (!p.ok && (sys || Native.Kind(r) == 5)) continue;
-                Native.Volume(r, out var name, out var fs, out var _); Native.Space(r, out var free, out var total);
+                var slow = Store.Slow.TryGetValue(r.Substring(0, 2), out var sw); Native.Volume(r, out var name, out var fs, out var _); long free, total; if (slow) { sw.Room(out free, out total); if (name.Length == 0) name = sw.Title; } else Native.Space(r, out free, out total);
                 var kind = !Xbox ? "disk" : c == 'D' ? "dev" : sys ? "sys" : "usb"; if (name.Length == 0 || kind == "dev") name = kind == "dev" ? "Dev storage" : kind == "usb" ? "USB drive" : "Drive " + c; else if (kind == "sys") name = c + ", " + name;
-                L.Add(new Dictionary<string, object> { ["path"] = r, ["name"] = name, ["kind"] = kind, ["fs"] = fs, ["total"] = total, ["free"] = free, ["ok"] = p.ok, ["ro"] = p.ro, ["why"] = p.why });
+                L.Add(new Dictionary<string, object> { ["path"] = r, ["name"] = name, ["kind"] = kind, ["fs"] = fs, ["total"] = total, ["free"] = free, ["ok"] = p.ok, ["ro"] = p.ro, ["why"] = p.why, ["slow"] = slow });
             }
             L = L.OrderBy(x => Array.IndexOf(new[] { "usb", "disk", "dev", "sys" }, ((Dictionary<string, object>)x)["kind"])).ToList(); int at = L.Count(x => (string)((Dictionary<string, object>)x)["kind"] != "sys");
             lock (Store.Picks) foreach (var p in Store.Picks.Values) L.Insert(at++, new Dictionary<string, object> { ["path"] = p.Key + "\\", ["name"] = p.Title, ["kind"] = "pick", ["fs"] = "", ["total"] = 0L, ["free"] = 0L, ["ok"] = true, ["ro"] = false });

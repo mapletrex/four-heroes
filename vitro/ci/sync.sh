@@ -11,7 +11,8 @@ mirror(V + 'app/Vitro/', R + 'Vitro/', ('Site', 'bin', 'obj')); mirror(V + 'web/
 if os.path.isdir(R + 'ci/site'): shutil.rmtree(R + 'ci/site')
 if T:
     mirror(V + 'out/web/', R + 'ci/site/'); shutil.copy(V + 'ci/selftest.js', R + 'ci/site/'); open(R + 'ci/site/files.txt', 'a').write(hashlib.sha256(open(V + 'ci/selftest.js', 'rb').read()).hexdigest() + ' selftest.js\n')
-else: mirror(V + 'out/web/', R + 'app/')
+else:
+    mirror(V + 'out/web/', R + 'app/'); [shutil.copy(V + 'page/' + f, R + f) for f in os.listdir(V + 'page')]
 shutil.copy(V + 'ci/vitro.yml', '/home/claude/four-heroes/.github/workflows/vitro.yml')
 P
 cd $R; git add -A vitro .github; git commit -qm "${1:-Vitro}" || true; git push -q 2>&1 | tail -3; git log --oneline | head -1
