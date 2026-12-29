@@ -54,8 +54,18 @@ jobs:
           cd ..; Remove-Item -Recurse -Force $env:RUNNER_TEMP\out\.git
       - name: Start it here
         continue-on-error: true
-        timeout-minutes: 14
-        run: vitro\ci\try.ps1 "$env:RUNNER_TEMP\out" "$env:RUNNER_TEMP\pp.cer"
+        timeout-minutes: 18
+        run: |
+          $o = "$env:RUNNER_TEMP\out"; $g = "$env:RUNNER_TEMP\live"; New-Item -ItemType Directory -Force $g | Out-Null
+          $p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$pwd\vitro\ci\try.ps1", $o, "$env:RUNNER_TEMP\pp.cer" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\run.txt" -RedirectStandardError "$env:RUNNER_TEMP\err.txt"
+          cd $g; git init -q -b vitro-run; git config user.name builder; git config user.email builder@users.noreply.github.com
+          # what is known so far goes out every half minute: when the machine hangs, the last lines tell where
+          for ($i = 0; $i -lt 30 -and !$p.HasExited; $i++) {
+            Start-Sleep 30; Copy-Item "$o\try.txt", "$env:RUNNER_TEMP\run.txt", "$env:RUNNER_TEMP\err.txt", "$o\*.png" $g -ErrorAction SilentlyContinue; Copy-Item "$env:LOCALAPPDATA\Packages\mapletrex.Vitro*\LocalState\logs\*" $g -ErrorAction SilentlyContinue
+            "free $([int]((Get-PSDrive C).Free / 1GB)) GB, memory free $([int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB)) MB" | Set-Content state.txt; Get-Process | sort WS -Descending | select -First 6 | % { "$($_.ProcessName) $([int]($_.WS / 1MB)) MB" } | Add-Content state.txt
+            git add -A; git commit -qm "after $($i * 30 + 30) s"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vitro-run
+          }
+          if (!$p.HasExited) { taskkill /F /T /PID $p.Id }; Copy-Item "$env:RUNNER_TEMP\err.txt" $o -ErrorAction SilentlyContinue
       - name: Keep
         if: always()
         run: |

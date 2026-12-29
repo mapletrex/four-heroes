@@ -7,7 +7,7 @@ for f in ('host.js', 'fx.js', 'qr.js', 'ui.js', 'files.js', 'layers.js', 'do.js'
     s = open(os.path.join(W, f), encoding='utf-8').read().replace("'use strict';\n", '')
     js += f'// {f}\n{s}\n'
 open(os.path.join(O, 'vitro.js'), 'w', encoding='utf-8').write("(() => {\n'use strict';\n" + js + '})();\n')
-names = ('index.html', 'phone.html', 'vitro.css', 'icon.svg', 'mona.woff2', 'monax.woff2', 'mono.woff2')
+names = ('index.html', 'phone.html', 'credits.txt', 'vitro.css', 'icon.svg', 'mona.woff2', 'monax.woff2', 'mono.woff2')
 for f in names: shutil.copy(os.path.join(W, f), os.path.join(O, f))
 # files.txt: version, time of building, the program it needs; then a checksum for each file
 import time
