@@ -84,7 +84,7 @@ namespace Vitro
         {
             var a = Store.For(p); var b = Store.For(t); w.Tick(); if (i.Link && i.Dir) return;
             if (i.Dir) { var have = fresh ? null : b.Info(t); if (have != null && !have.Dir) throw new Said("“" + i.Name + "” is a file there, but a folder here."); if (have == null) b.MkDir(t); foreach (var x in a.List(p).ToList()) One(w, Store.Join(p, x.Name), x, Store.Join(t, x.Name), move, same, have == null); if ((i.Attr & (Native.Hid | Native.Sys)) != 0 && !t.StartsWith("@")) Native.Attr(t, Native.Dir | i.Attr & (Native.Hid | Native.Sys)); if (move) try { a.DeleteDir(p); } catch (IOException) when (a.List(p).Any()) { } return; }
-            w.Name = i.Name; var old = fresh ? null : b.Info(t); if (old != null && same == "skip") { w.Bytes += i.Size; w.Nf++; return; } if (move && old == null && a == b) { a.Move(p, t); w.Bytes += i.Size; w.Nf++; w.Tick(); return; } FatCheck(t, i.Size);
+            w.Name = i.Name; var old = fresh ? null : b.Info(t); if (old != null && same == "skip") { w.Bytes += i.Size; w.Nf++; return; } if (move && old == null && a == b && Store.Root(p) == Store.Root(t)) { a.Move(p, t); w.Bytes += i.Size; w.Nf++; w.Tick(); return; } FatCheck(t, i.Size);
             using (var r = a.Read(p)) Whole(t, i.Size, i.Time, i.Made, o => { if (i.Size > 4 << 20) Pour(w, r, o); else PourSmall(w, r, o); if (o.Position != i.Size && i.Size >= 0) throw new IOException("“" + i.Name + "” was not read completely."); }, old != null);
             if ((i.Attr & Native.Hid) != 0 && !t.StartsWith("@")) Native.Attr(t, 32 | Native.Hid); if (move) a.DeleteFile(p); w.Nf++; w.Tick();
         }
