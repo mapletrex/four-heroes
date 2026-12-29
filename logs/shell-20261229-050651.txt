@@ -1,0 +1,12 @@
+0.00  Vitro 1.0.15 on Windows.Server Virtual Machine None, memory limit 19322 MB, 4 cores
+0.05  page 1.1 (package)
+0.16  asked C:\ open
+0.29  asked D:\ open
+0.35  place C:\ disk NTFS ok=True ro=False 27777/153483 MB 
+0.35  place D:\ disk NTFS ok=True ro=False 150100/153597 MB 
+0.35  place C:\Users\runneradmin\AppData\Local\Packages\mapletrex.Vitro_dzfkn4pg8zhqc\LocalState\Files\ app  ok=True ro=False 27777/153483 MB 
+4.69  browser 158.0.4370.61
+4.73  test ?look=1&open=C:\vt\in
+6.22  page loaded ok
+6.23  controllers: shared memory
+17.91  alive, memory 242 MB, busy threads 0, drives asked 2, page: 11 pictures/s, fine 0.50/1.00, alone 8 s, open 0
