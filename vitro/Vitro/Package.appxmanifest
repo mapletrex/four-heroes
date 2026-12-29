@@ -179,8 +179,6 @@
               <uap:FileType>.lnx</uap:FileType>
               <uap:FileType>.ngp</uap:FileType>
               <uap:FileType>.ngc</uap:FileType>
-              <uap:FileType>.ws</uap:FileType>
-              <uap:FileType>.wsc</uap:FileType>
               <uap:FileType>.32x</uap:FileType>
               <uap:FileType>.sgx</uap:FileType>
               <uap:FileType>.vb</uap:FileType>
