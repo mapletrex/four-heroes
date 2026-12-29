@@ -51,7 +51,8 @@ namespace Vitro
         /// Writes one file whole or not at all
         public static void Whole(string to, long size, long time, long made, Action<Stream> fill, bool replace)
         {
-            var s = Store.For(to); var half = Store.Side(to, "part"); Remember(half, true); bool ok = false;
+            var s = Store.For(to); if (!s.Quick && !replace && size >= 0 && size < 8 << 20 && s.Info(to) == null) { bool fine = false; try { using (var o = s.Create(to, size)) { fill(o); if (o.Length > o.Position) o.SetLength(o.Position); s.Done(o, time, made); } fine = true; } finally { if (!fine) try { s.DeleteFile(to); } catch { } } return; } /* the slow way: small files in one go */
+            var half = Store.Side(to, "part"); Remember(half, true); bool ok = false;
             try { using (var o = s.Create(half, size)) { fill(o); if (o.Length > o.Position) o.SetLength(o.Position); s.Done(o, time, made); (o as HandleStream)?.Dispose(); } if (replace && s.Info(to) is Item old) { if (old.Dir) throw new Said("There is a folder with this name."); var side = Store.Side(to, "old"); if (s.Info(side) != null) s.DeleteFile(side); s.Move(to, side); try { s.Move(half, to); } catch { s.Move(side, to); throw; } s.DeleteFile(side); } else s.Move(half, to); ok = true; }
             finally { if (!ok) try { if (s.Info(half) != null) s.DeleteFile(half); } catch { } Remember(half, false); }
         }
@@ -79,11 +80,11 @@ namespace Vitro
                 if (rest.Count == 0) return; foreach (var (p, i) in rest) Count(w, p, i); Room(to, w.Total - w.Bytes); foreach (var (p, i) in rest) { var n = i.Name; if (same == "both" || Store.Same(Store.Parent(p), to)) if (st.Info(Store.Join(to, n)) != null) n = Store.Other(to, n, i.Dir); One(w, p, i, Store.Join(to, n), move, same ?? "replace"); }
             }); return new Dictionary<string, object> { ["id"] = j.Id };
         }
-        static void One(Job w, string p, Item i, string t, bool move, string same)
+        static void One(Job w, string p, Item i, string t, bool move, string same, bool fresh = false)
         {
             var a = Store.For(p); var b = Store.For(t); w.Tick(); if (i.Link && i.Dir) return;
-            if (i.Dir) { var have = b.Info(t); if (have != null && !have.Dir) throw new Said("“" + i.Name + "” is a file there, but a folder here."); if (have == null) b.MkDir(t); foreach (var x in a.List(p).ToList()) One(w, Store.Join(p, x.Name), x, Store.Join(t, x.Name), move, same); if ((i.Attr & (Native.Hid | Native.Sys)) != 0 && !t.StartsWith("@")) Native.Attr(t, Native.Dir | i.Attr & (Native.Hid | Native.Sys)); if (move) try { a.DeleteDir(p); } catch (IOException) when (a.List(p).Any()) { } return; }
-            w.Name = i.Name; var old = b.Info(t); if (old != null && same == "skip") { w.Bytes += i.Size; w.Nf++; return; } FatCheck(t, i.Size);
+            if (i.Dir) { var have = fresh ? null : b.Info(t); if (have != null && !have.Dir) throw new Said("“" + i.Name + "” is a file there, but a folder here."); if (have == null) b.MkDir(t); foreach (var x in a.List(p).ToList()) One(w, Store.Join(p, x.Name), x, Store.Join(t, x.Name), move, same, have == null); if ((i.Attr & (Native.Hid | Native.Sys)) != 0 && !t.StartsWith("@")) Native.Attr(t, Native.Dir | i.Attr & (Native.Hid | Native.Sys)); if (move) try { a.DeleteDir(p); } catch (IOException) when (a.List(p).Any()) { } return; }
+            w.Name = i.Name; var old = fresh ? null : b.Info(t); if (old != null && same == "skip") { w.Bytes += i.Size; w.Nf++; return; } if (move && old == null && a == b) { a.Move(p, t); w.Bytes += i.Size; w.Nf++; w.Tick(); return; } FatCheck(t, i.Size);
             using (var r = a.Read(p)) Whole(t, i.Size, i.Time, i.Made, o => { if (i.Size > 4 << 20) Pour(w, r, o); else PourSmall(w, r, o); if (o.Position != i.Size && i.Size >= 0) throw new IOException("“" + i.Name + "” was not read completely."); }, old != null);
             if ((i.Attr & Native.Hid) != 0 && !t.StartsWith("@")) Native.Attr(t, 32 | Native.Hid); if (move) a.DeleteFile(p); w.Nf++; w.Tick();
         }

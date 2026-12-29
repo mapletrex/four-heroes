@@ -85,12 +85,14 @@ namespace Vitro
         static void W(Windows.Foundation.IAsyncAction o) { try { o.AsTask().GetAwaiter().GetResult(); } catch (FileNotFoundException) { throw new Said(Native.Why(2)); } catch (UnauthorizedAccessException) { throw new Said(Native.Why(5)); } }
         string Rel(string p) => p.Length <= Key.Length ? "" : p.Substring(Key.Length).Trim('\\');
         IStorageItem At(string p) { var r = Rel(p); return r.Length == 0 ? root : W(root.TryGetItemAsync(r)); }
-        StorageFolder Folder(string p) => At(p) as StorageFolder ?? throw new Said(Native.Why(3, p));
+        // asking the Xbox for a folder takes time: the last ones are remembered
+        readonly Dictionary<string, StorageFolder> near = new Dictionary<string, StorageFolder>(StringComparer.OrdinalIgnoreCase); void Forget_() { lock (near) near.Clear(); }
+        StorageFolder Folder(string p) { var k = Rel(p); lock (near) if (near.TryGetValue(k, out var f)) return f; var g = At(p) as StorageFolder ?? throw new Said(Native.Why(3, p)); lock (near) { if (near.Count > 40) near.Clear(); near[k] = g; } return g; }
         StorageFile File_(string p) => At(p) as StorageFile ?? throw new Said(Native.Why(2, p));
         static Item Make(IStorageItem i) { var b = W(i.GetBasicPropertiesAsync()); bool d = i.IsOfType(StorageItemTypes.Folder); return new Item { Name = i.Name, Dir = d, Size = d ? -1 : (long)b.Size, Time = b.DateModified.ToUnixTimeMilliseconds(), Made = i.DateCreated.ToUnixTimeMilliseconds(), Hidden = i.Name.StartsWith("."), Locked = (i.Attributes & Windows.Storage.FileAttributes.ReadOnly) != 0 && !d, Attr = (uint)i.Attributes }; }
         public override IEnumerable<Item> List(string d)
         {
-            var f = Folder(d); try { var q = new Windows.Storage.Search.QueryOptions { FolderDepth = Windows.Storage.Search.FolderDepth.Shallow, IndexerOption = Windows.Storage.Search.IndexerOption.DoNotUseIndexer }; q.SetPropertyPrefetch(Windows.Storage.FileProperties.PropertyPrefetchOptions.BasicProperties, null); return W(f.CreateItemQueryWithOptions(q).GetItemsAsync()).Select(Make).ToList(); }
+            StorageFolder f; f = Folder(d); try { var q = new Windows.Storage.Search.QueryOptions { FolderDepth = Windows.Storage.Search.FolderDepth.Shallow, IndexerOption = Windows.Storage.Search.IndexerOption.DoNotUseIndexer }; q.SetPropertyPrefetch(Windows.Storage.FileProperties.PropertyPrefetchOptions.BasicProperties, null); return W(f.CreateItemQueryWithOptions(q).GetItemsAsync()).Select(Make).ToList(); }
             catch (Exception e) when (!(e is Said)) { return W(f.GetItemsAsync()).Select(Make).ToList(); }
         }
         public void Room(out long free, out long total) { free = total = 0; try { var r = W(root.Properties.RetrievePropertiesAsync(new[] { "System.FreeSpace", "System.Capacity" })); free = Convert.ToInt64(r["System.FreeSpace"] ?? 0UL); total = Convert.ToInt64(r["System.Capacity"] ?? 0UL); } catch { } }
@@ -102,8 +104,8 @@ namespace Vitro
         public override void Done(Stream s, long time, long made) { s.Flush(); }
         public override void MkDir(string p) { if (Info(p) != null) throw new Said(Native.Why(183)); W(Folder(Parent(p)).CreateFolderAsync(Name(p), CreationCollisionOption.FailIfExists)); }
         public override void DeleteFile(string p) => W(File_(p).DeleteAsync(StorageDeleteOption.PermanentDelete));
-        public override void DeleteDir(string p) => W(Folder(p).DeleteAsync(StorageDeleteOption.PermanentDelete));
-        public override void Move(string a, string b) { var i = At(a) ?? throw new Said(Native.Why(2, a)); if (!Same(Parent(a), Parent(b))) { if (i is StorageFile f) W(f.MoveAsync(Folder(Parent(b)), Name(b), NameCollisionOption.FailIfExists)); else throw new NotSupportedException(); return; } W(i.RenameAsync(Name(b), NameCollisionOption.FailIfExists)); }
+        public override void DeleteDir(string p) { var f = At(p) as StorageFolder ?? throw new Said(Native.Why(3, p)); Forget_(); W(f.DeleteAsync(StorageDeleteOption.PermanentDelete)); }
+        public override void Move(string a, string b) { var i = At(a) ?? throw new Said(Native.Why(2, a)); if (i is StorageFolder) Forget_(); if (!Same(Parent(a), Parent(b))) { if (i is StorageFile f) W(f.MoveAsync(Folder(Parent(b)), Name(b), NameCollisionOption.FailIfExists)); else throw new NotSupportedException(); return; } W(i.RenameAsync(Name(b), NameCollisionOption.FailIfExists)); }
     }
 
     /// The left side: what there is

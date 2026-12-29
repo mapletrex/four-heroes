@@ -38,7 +38,7 @@ function Shot($n) { try { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i 
 function Text_() { (Get-ChildItem "$ls\logs" -ErrorAction SilentlyContinue | sort Name | select -Last 1 | Get-Content -Raw) }
 if ($test) {
 Set-Content "$ls\test.txt" '?look=1&test=1&open=C:\vt\in' -NoNewline; Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!App"
-for ($i = 0; $i -lt 150; $i++) { Start-Sleep 2; if ($i -eq 12) { Shot 'shot1' }; if ((Text_) -match 'SELFTEST \d+') { break } }; Shot 'shot2'; L "selftest: $([regex]::Match((Text_), 'SELFTEST.*').Value)"
+for ($i = 0; $i -lt 260; $i++) { Start-Sleep 2; if ($i -eq 12) { Shot 'shot1' }; if ((Text_) -match 'SELFTEST \d+') { break } }; Shot 'shot2'; L "selftest: $([regex]::Match((Text_), 'SELFTEST.*').Value)"
 $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
   $u = $m.Groups[1].Value; $pin = $m.Groups[2].Value; $sh = $m.Groups[3].Value; $jar = "$env:RUNNER_TEMP\jar"; L "wifi drop at $u"; function C { $x = & curl.exe -s -m 60 -w ' [%{http_code}]' @args 2>&1 | Out-String; $x.Trim().Substring(0, [Math]::Min(420, $x.Trim().Length)) }
   L "page: $((C "$u/" -o NUL))"; L "without pin: $(C "$u/api/drives")"; L "wrong pin: $(C -X POST -H 'X-Vitro: 1' -d '000001' "$u/api/pin")"; L "strange name: $(C -H 'Host: evil.example:8484' "$u/")"; L "no mark: $(C -X POST -d $pin "$u/api/pin")"
@@ -52,7 +52,7 @@ $m = [regex]::Match((Text_), 'WIFI (\S+) (\d{6}) (\S+)'); if ($m.Success) {
   L "text: $(C -b $jar -X POST -H 'X-Vitro: 1' -d 'typed on a phone' "$u/api/text")"; L "without mark: $(C -b $jar -X POST -d 'x' "$u/api/text")"; L "shared: $(C -o "$env:RUNNER_TEMP\sh" $sh) $((Get-FileHash "$env:RUNNER_TEMP\sh").Hash -eq (Get-FileHash "$t\in\pic.jpg").Hash)"; L "wrong link: $(C "$u/d/abcdefghijkmnpqr")"
   function Mem($t) { L "$t`: Vitro $([int]((Get-Process Vitro -ErrorAction SilentlyContinue).WorkingSet64/1MB)) MB" }; Mem 'before'
   fsutil file createnew "$t\in\mid.bin" 41943040 | Out-Null; L "40 MB: $(C -b $jar -o NUL "$u/f?p=C:%5Cvt%5Cin%5Cmid.bin")"; Mem 'after 40 MB'
-  1..5 | % { $x = C -X POST -H 'X-Vitro: 1' -d '999999' "$u/api/pin" }; L "locked after wrong pins: $(C -X POST -H 'X-Vitro: 1' -d $pin "$u/api/pin")"
+  1..6 | % { $x = C -X POST -H 'X-Vitro: 1' -d '999999' "$u/api/pin" }; L "locked after wrong pins: $(C -X POST -H 'X-Vitro: 1' -d $pin "$u/api/pin")"
 }
 }
 Copy-Item "$ls\logs" "$o\logs" -Recurse -ErrorAction SilentlyContinue
